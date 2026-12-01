@@ -1,8 +1,45 @@
 const Q = '';
-const C = 'shape12-c48622c6';
+const C = 'shape12-b7d1954c';
 const CORE = './index.html' + Q;
+const TIMEOUT = 3000;
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png']
   .map(u => u + Q);
+
+function fromCache(req) {
+  return caches.match(CORE).then(r => r || caches.match(req));
+}
+function put(key, res) {
+  if (!res || !res.ok) return;          /* 404/500 不写进缓存，否则会被永久固化 */
+  const cp = res.clone();
+  caches.open(C).then(c => c.put(key, cp)).catch(() => {});
+}
+/* 导航：优先网络，但最多等 TIMEOUT；只有缓存里确实有副本才提前回退，
+   否则继续等网络，避免离线首访直接白屏。 */
+function navFirst(req) {
+  return new Promise(resolve => {
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) return;
+      fromCache(req).then(r => {
+        if (!r || done) return;
+        done = true;
+        resolve(r);
+      }).catch(() => {});
+    }, TIMEOUT);
+    fetch(req, { cache: 'no-store' }).then(res => {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      put(CORE, res);
+      resolve(res);
+    }).catch(() => {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      fromCache(req).then(r => resolve(r || new Response('离线，且没有可用的缓存副本。',
+        { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })));
+    });
+  });
+}
+
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C)
     .then(c => Promise.all(ASSETS.map(u => c.add(u).catch(() => {}))))
@@ -16,18 +53,11 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(res => {
-        const cp = res.clone();
-        caches.open(C).then(c => c.put(CORE, cp));
-        return res;
-      }).catch(() => caches.match(CORE).then(r => r || caches.match(req)))
-    );
+    e.respondWith(navFirst(req));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-    const cp = res.clone();
-    caches.open(C).then(c => c.put(req, cp));
+    put(req, res);
     return res;
   })));
 });

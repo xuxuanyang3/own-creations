@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="12周塑形">
 <meta name="format-detection" content="telephone=no">
+<meta name="app-version" content="b7d1954c">
 <title>12 周塑形</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -345,6 +346,8 @@ footer{margin-top:34px;}
 }
 @media print{.mhead,.totop{display:none;}}
 
+  .num-cell .kg{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:5px;background:#e6f3ea;color:#2c7a52;font-size:11px;font-weight:600;white-space:nowrap;letter-spacing:0}
+
 /* ================= app shell ================= */
 html{-webkit-text-size-adjust:100%;}
 body{padding:0 16px calc(94px + env(safe-area-inset-bottom));
@@ -417,7 +420,7 @@ h3{font-size:15.5px;margin:24px 0 8px;}
 .drow .nm{flex:1;font-weight:500;line-height:1.4;}
 .drow .nm em{font-style:normal;font-size:11.5px;color:var(--ink-3);display:block;font-weight:400;}
 .drow .ss{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;}
-.drow .go{color:var(--teal);font-size:16px;line-height:1;opacity:.55;}
+.drow .rt{display:flex;flex-direction:column;align-items:flex-end;gap:2px;}.drow .kg{font-size:10.5px;font-weight:600;color:#2c7a52;background:#e6f3ea;border-radius:4px;padding:1px 5px;white-space:nowrap;font-variant-numeric:tabular-nums;}.drow .go{color:var(--teal);font-size:16px;line-height:1;opacity:.55;}
 .chk{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .chk button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 13px;
   text-align:left;font-family:inherit;display:flex;align-items:center;gap:10px;
@@ -580,18 +583,18 @@ h3{font-size:15.5px;margin:24px 0 8px;}
   </div>
 </section><section id="s2">
   <h2><span class="num">02</span>每周训练安排</h2>
-  <p class="lead">5 个训练日（4 天力量 + 1 天体态专项），2 天恢复。每次 60–75 分钟，你有 2 小时可用，留出缓冲不必塞满。</p>
+  <p class="lead">4 个力量日 + 1 天体态专项 + 1 天主动恢复 + 1 天全休。每次 60–75 分钟。你有 2 小时可用，但力量训练 70 分钟就到饱和点了，多出来的时间拿去走路比硬耗更划算。</p>
 
   <div class="week">
     <div class="day train">
       <div class="dow">周一</div>
-      <span class="tag">上肢 A<br>推 + 肩</span>
-      <div class="meta">70 min<br>6 个动作<br>收尾有氧 15′</div>
+      <span class="tag">背<br>拉 + 二头</span>
+      <div class="meta">65 min<br>5 个动作<br>17 组</div>
     </div>
     <div class="day train">
       <div class="dow">周二</div>
-      <span class="tag">下肢 A<br>股四头主导</span>
-      <div class="meta">65 min<br>6 个动作<br>核心收尾</div>
+      <span class="tag">肩 + 核心<br>推 + 纠正</span>
+      <div class="meta">65 min<br>6 个动作<br>21 组</div>
     </div>
     <div class="day rest">
       <div class="dow">周三</div>
@@ -600,17 +603,17 @@ h3{font-size:15.5px;margin:24px 0 8px;}
     </div>
     <div class="day train">
       <div class="dow">周四</div>
-      <span class="tag">上肢 B<br>拉 + 后链</span>
-      <div class="meta">70 min<br>6 个动作<br>单侧补偿</div>
+      <span class="tag">臀腿<br>髋 + 后链</span>
+      <div class="meta">70 min<br>6 个动作<br>20 组</div>
     </div>
     <div class="day train">
       <div class="dow">周五</div>
-      <span class="tag">下肢 B<br>髋主导</span>
-      <div class="meta">65 min<br>6 个动作<br>HIIT 12′</div>
+      <span class="tag">胸 + 三头<br>推的两个肌群</span>
+      <div class="meta">60 min<br>5 个动作<br>17 组</div>
     </div>
     <div class="day post">
       <div class="dow">周六</div>
-      <span class="tag">体态专项<br>+ 核心</span>
+      <span class="tag">体态专项<br>+ 有氧</span>
       <div class="meta">50 min<br>纠正训练<br>LISS 30′</div>
     </div>
     <div class="day rest">
@@ -619,71 +622,73 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <div class="meta">睡够<br>走 6000 步<br>备餐</div>
     </div>
   </div>
-  <p class="legend">蓝色 = 低强度专项日；绿色 = 力量日。若某周只能来 3 天，优先保留周二、周四、周六。</p>
+  <p class="legend">绿色 = 力量日；蓝色 = 低强度专项日。若某周只能来 3 天，优先保留周一、周四、周五。</p>
 
   <div class="note">
-    <b>为什么上肢排在周一和周四、下肢排在周二和周五？</b>上下肢交替，同一肌群间隔 72 小时，恢复更充分；同时避免连续两天练腿导致下背和膝的疲劳累积。
+    <b>为什么这么排？</b>背和肩连着两天，但一个是拉、一个是推，肌群不重叠，24 小时足够恢复；腿单独隔到周四，是因为腿日疲劳最重，不能被前后的训练拖累；胸放周五，周六只有低强度体态训练，不影响胸的恢复。唯一要避免的是把腿日和背日排在一起——硬拉和深蹲都吃下背，连着练会让腰先垮。
+  </div>
+
+  <div class="note warn">
+    <b>总组数和原来基本持平（75 对 76），但换了地方：</b>砍掉重复的三个蹲、两个划船，腾出的组数全部补到原来的缺口上——腿后侧、肩后束、肩外旋、核心抗旋。胸背腿的组数一组没加。如果第二周觉得恢复不过来，先砍孤立动作（侧平举、弯举、下压），别砍腿后侧和核心。
   </div>
 </section><section id="s3">
   <h2><span class="num">03</span>四个力量日的动作清单</h2>
-  <p class="lead">RPE 是主观强度：RPE 7 = 还能再做 3 次，RPE 8 = 还能再做 2 次。新手一律从 RPE 6–7 起步，前两周宁轻不重。</p>
+  <p class="lead">组 × 次 后面的绿色标签是你现在的工作重量，按它练，能标准做满上限再加一档。RPE 是主观强度：RPE 7 = 还能再做 3 次，RPE 8 = 还能再做 2 次。新手一律从 RPE 6–7 起步，前两周宁轻不重。</p>
 
-  <div class="card">
-    <div class="card-h"><strong>周一 · 上肢 A（推 + 肩）</strong><span>70 min · 热身 8′ + 力量 45′ + 有氧 15′</span></div>
+    <div class="card">
+    <div class="card-h"><strong>周一 · 背（拉 + 二头）</strong><span>65 min · 热身 8′ + 力量 45′ + 拉伸 8′</span></div>
     <table class="tight stack">
       <thead><tr><th>动作</th><th>组 × 次</th><th>RPE</th><th>休息</th><th>要领</th></tr></thead>
       <tbody>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-1">哑铃卧推</a><span class="en"> Dumbbell Bench Press</span></td><td class="num-cell" data-l="组 × 次">4 × 8–10</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">肩胛骨后收下沉贴凳，哑铃落到胸侧，肘与躯干约 45–60°，别把肩顶出去</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-2">坐姿哑铃肩推</a><span class="en"> Seated DB Shoulder Press</span></td><td class="num-cell" data-l="组 × 次">3 × 10–12</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">收腹、别过度挺腰；推到手臂接近伸直即止，肩不要耸起来</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-3">高位下拉</a><span class="en"> Lat Pulldown</span></td><td class="num-cell" data-l="组 × 次">3 × 12</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">75″</td><td data-l="要领">先沉肩再拉，拉到锁骨附近，别用身体后仰借力</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-4">哑铃侧平举</a><span class="en"> Lateral Raise</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">小重量，肘微屈，抬到与肩同高就停，靠肩侧发力不是靠甩</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-5">绳索面拉</a><span class="en"> Face Pull</span></td><td class="num-cell" data-l="组 × 次">3 × 15</td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">绳索拉到额头高度，双手向外打开，想象把肩胛骨往后下方收——圆肩的核心动作</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-6">绳索下压</a><span class="en"> Triceps Pushdown</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">大臂夹紧身体不动，只动小臂，底端停 1 秒</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-1">正手宽握高位下拉</a><span class="en"> Lat Pulldown (Pronated)</span></td><td class="num-cell" data-l="组 × 次">4 × 8–10<span class="kg">30 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">先沉肩再拉，杆拉到锁骨上沿，身体别后仰借力</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-2">单臂坐姿划船</a><span class="en"> Single-Arm Seated Row</span></td><td class="num-cell" data-l="组 × 次">4 × 10–12 / 侧<span class="kg">25 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">躯干别跟着转，肘贴身体往后拉，末端把肩胛挤紧</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-3">绳索直臂下压</a><span class="en"> Straight-Arm Pulldown</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15<span class="kg">17.5 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">75″</td><td data-l="要领">手臂几乎伸直，用背阔把杆压向大腿前侧，肘角不变</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-4">绳索面拉</a><span class="en"> Face Pull</span></td><td class="num-cell" data-l="组 × 次">3 × 15<span class="kg">12.5 kg</span></td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">拉到额头高度，末端外旋（拳心朝上），肩胛往后下收</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-5">哑铃弯举</a><span class="en"> Dumbbell Curl</span></td><td class="num-cell" data-l="组 × 次">3 × 12<span class="kg">6 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">大臂夹紧身体不动，只动小臂，别用腰甩起来</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="card">
-    <div class="card-h"><strong>周二 · 下肢 A（股四头主导）</strong><span>65 min · 热身 8′ + 力量 45′ + 核心 8′</span></div>
+    <div class="card-h"><strong>周二 · 肩 + 核心（推 + 纠正）</strong><span>65 min · 热身 8′ + 肩 35′ + 核心 20′</span></div>
     <table class="tight stack">
       <thead><tr><th>动作</th><th>组 × 次</th><th>RPE</th><th>休息</th><th>要领</th></tr></thead>
       <tbody>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-7">高脚杯深蹲</a><span class="en"> Goblet Squat</span></td><td class="num-cell" data-l="组 × 次">4 × 10–12</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">哑铃抱胸前，髋部向后坐，膝盖跟脚尖同向，下蹲到大腿接近平行</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-8">腿举</a><span class="en"> Leg Press</span></td><td class="num-cell" data-l="组 × 次">3 × 12</td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">腰背贴紧靠垫，膝盖别完全锁死，下放到大腿贴近腹部</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-9">腿屈伸</a><span class="en"> Leg Extension</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">顶端停 1 秒收缩，回落控制 2 秒，别靠惯性甩</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-10">坐姿腿弯举</a><span class="en"> Seated Leg Curl</span></td><td class="num-cell" data-l="组 × 次">3 × 12</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">脚踝放松，用大腿后侧发力拉，别拱腰</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-11">站姿提踵</a><span class="en"> Standing Calf Raise</span></td><td class="num-cell" data-l="组 × 次">3 × 15</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">全脚掌踩稳，最低点充分下沉拉伸，最高点停 1 秒</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-12">死虫</a><span class="en"> Dead Bug</span></td><td class="num-cell" data-l="组 × 次">3 × 10 / 侧</td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">下背始终贴地，对侧手脚缓慢伸出，呼气时伸</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-6">坐姿推肩机</a><span class="en"> Machine Shoulder Press</span></td><td class="num-cell" data-l="组 × 次">4 × 8–10<span class="kg">20 kg</span></td><td class="num-cell" data-l="RPE">8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">背贴靠垫，推到手臂接近伸直即止，顶住时肩不要耸</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-7">绳索侧平举</a><span class="en"> Cable Lateral Raise</span></td><td class="num-cell" data-l="组 × 次">4 × 12–15<span class="kg">5 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">肘微屈，抬到与肩同高就停，靠肩侧发力不是靠甩</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-8">绳索后束飞鸟</a><span class="en"> Cable Rear Delt Fly</span></td><td class="num-cell" data-l="组 × 次">4 × 12–15<span class="kg">5 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">往两侧打开，不是往后拉；肘的高度不低于手腕</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-9">绳索肩外旋</a><span class="en"> Cable External Rotation</span></td><td class="num-cell" data-l="组 × 次">3 × 15 / 侧<span class="kg">2.5 kg</span></td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">大臂夹紧躯干，只转小臂，重量轻到能慢放 3 秒</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-10">Pallof press 抗旋推</a><span class="en"> Pallof Press</span></td><td class="num-cell" data-l="组 × 次">3 × 10 / 侧<span class="kg">7.5 kg</span></td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">侧对滑轮，双手向前推出，抗住把身体拉转的力，骨盆不转</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-11">死虫</a><span class="en"> Dead Bug</span></td><td class="num-cell" data-l="组 × 次">3 × 10 / 侧<span class="kg">自重</span></td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">腰全程贴地，对侧手脚慢慢伸出，别憋气</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="card">
-    <div class="card-h"><strong>周四 · 上肢 B（拉 + 后链，纠正重点日）</strong><span>70 min · 热身 8′ + 力量 50′ + 拉伸 8′</span></div>
+    <div class="card-h"><strong>周四 · 臀腿（髋主导 + 后链）</strong><span>70 min · 热身 10′ + 力量 50′ + 拉伸 10′</span></div>
     <table class="tight stack">
       <thead><tr><th>动作</th><th>组 × 次</th><th>RPE</th><th>休息</th><th>要领</th></tr></thead>
       <tbody>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-13">坐姿绳索划船</a><span class="en"> Seated Cable Row</span></td><td class="num-cell" data-l="组 × 次">4 × 10–12</td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">先收肩胛再屈肘，胸口挺起，别用腰前后晃</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-14">单臂哑铃划船</a><span class="en"> One-arm DB Row</span></td><td class="num-cell" data-l="组 × 次">3 × 10 / 侧</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领"><b>弱侧先做，弱侧次数为准</b>；躯干不要旋转，肘贴身体往后拉</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-15">上斜哑铃卧推</a><span class="en"> Incline DB Press</span></td><td class="num-cell" data-l="组 × 次">3 × 10–12</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">凳角 30°，肩胛后收，哑铃落到锁骨外侧</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-16">俯身反向飞鸟</a><span class="en"> Reverse Fly</span></td><td class="num-cell" data-l="组 × 次">3 × 15</td><td class="num-cell" data-l="RPE">6–7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">小重量，肘微屈，靠后三角和中背打开，别耸肩</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-17">哑铃弯举</a><span class="en"> DB Curl</span></td><td class="num-cell" data-l="组 × 次">3 × 12</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">大臂固定，顶端不甩，回落 2 秒控制</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-18">农夫行走</a><span class="en"> Farmer's Carry</span></td><td class="num-cell" data-l="组 × 次">3 × 30 m</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">两侧重量一致，肩膀下沉、别一高一低，走的距离用同一条路线</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-12">杠铃罗马尼亚硬拉</a><span class="en"> Romanian Deadlift</span></td><td class="num-cell" data-l="组 × 次">4 × 8–10<span class="kg">30 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">120″</td><td data-l="要领">髋往后推、背保持平，下到膝下就起，别做成深蹲</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-13">反向哈克深蹲</a><span class="en"> Reverse Hack Squat</span></td><td class="num-cell" data-l="组 × 次">4 × 8–10<span class="kg">25 kg</span></td><td class="num-cell" data-l="RPE">8</td><td class="num-cell" data-l="休息">120″</td><td data-l="要领">脚踩实踏板，膝跟脚尖同向，蹲到大腿与踏板平行</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-14">哑铃高脚杯深蹲</a><span class="en"> Goblet Squat</span></td><td class="num-cell" data-l="组 × 次">3 × 10–12<span class="kg">14 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">抱哑铃贴胸，蹲到底，膝盖别内扣</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-15">坐姿腿弯举</a><span class="en"> Seated Leg Curl</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15<span class="kg">22.5 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">75″</td><td data-l="要领">脚尖勾起，慢放 3 秒，别靠惯性甩</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-16">站姿提踵</a><span class="en"> Standing Calf Raise</span></td><td class="num-cell" data-l="组 × 次">3 × 15<span class="kg">40 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">踮到最高停 1 秒，缓慢下放到小腿有拉伸感</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-17">保加利亚分腿蹲</a><span class="en"> Bulgarian Split Squat</span></td><td class="num-cell" data-l="组 × 次">3 × 10 / 腿<span class="kg">8 kg × 2</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">后脚搭凳，前脚踩稳，下蹲时骨盆保持水平——两侧差异会在这里暴露</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="card">
-    <div class="card-h"><strong>周五 · 下肢 B（髋主导 + 单侧）</strong><span>65 min · 热身 8′ + 力量 45′ + HIIT 12′</span></div>
+    <div class="card-h"><strong>周五 · 胸 + 三头（两个推的肌群）</strong><span>60 min · 热身 8′ + 力量 45′ + 拉伸 5′</span></div>
     <table class="tight stack">
       <thead><tr><th>动作</th><th>组 × 次</th><th>RPE</th><th>休息</th><th>要领</th></tr></thead>
       <tbody>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-19">罗马尼亚硬拉</a><span class="en"> Romanian Deadlift</span></td><td class="num-cell" data-l="组 × 次">4 × 8–10</td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">膝微屈固定，髋向后推、杠贴腿走，背保持中立，感觉大腿后侧拉伸</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-20">臀推</a><span class="en"> Hip Thrust</span></td><td class="num-cell" data-l="组 × 次">4 × 10–12</td><td class="num-cell" data-l="RPE">8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">肩靠凳、脚在膝正下方，顶到膝–髋–肩成一条线，顶端夹臀停 1 秒</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-21">保加利亚分腿蹲</a><span class="en"> Bulgarian Split Squat</span></td><td class="num-cell" data-l="组 × 次">3 × 10 / 腿</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">75″</td><td data-l="要领"><b>弱侧先做</b>；前脚踩稳、后脚搭凳，躯干略前倾，膝盖跟脚尖同向</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-22">俯卧腿弯举</a><span class="en"> Lying Leg Curl</span></td><td class="num-cell" data-l="组 × 次">3 × 12</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">髋部贴垫不抬起，只用腿后侧拉</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-23">弹力带侧向行走</a><span class="en"> Lateral Band Walk</span></td><td class="num-cell" data-l="组 × 次">3 × 15 步 / 向</td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">带子套膝上，半蹲位侧移，脚尖朝前，练臀中肌——改善骨盆侧倾</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-24">平板支撑</a><span class="en"> Plank</span></td><td class="num-cell" data-l="组 × 次">3 × 40″</td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">肘在肩正下方，臀不塌不翘，肋骨收紧，正常呼吸</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-18">杠铃卧推</a><span class="en"> Barbell Bench Press</span></td><td class="num-cell" data-l="组 × 次">4 × 6–8<span class="kg">35 kg</span></td><td class="num-cell" data-l="RPE">8</td><td class="num-cell" data-l="休息">120″</td><td data-l="要领">肩胛后收贴凳，杠落到乳线附近，肘与躯干约 45–60°</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-19">坐姿上斜卧推</a><span class="en"> Incline Dumbbell Press</span></td><td class="num-cell" data-l="组 × 次">4 × 8–12<span class="kg">25 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">靠背 30–45°，别推太高，用胸上侧发力</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-20">辅助双杠臂屈伸</a><span class="en"> Assisted Dip</span></td><td class="num-cell" data-l="组 × 次">3 × 8–12<span class="kg">辅助 25 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">肘朝后不外张，身体前倾练胸、直立练三头，肩别耸</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-21">蝴蝶机夹胸</a><span class="en"> Pec Deck</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15<span class="kg">18 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">肘角固定不变成推，夹到胸前停 1 秒</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-22">直杆绳索下压</a><span class="en"> Triceps Pushdown</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15<span class="kg">25 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">大臂夹紧身体不动，只动小臂，底端停 1 秒</td></tr>
       </tbody>
     </table>
   </div>
@@ -807,12 +812,383 @@ h3{font-size:15.5px;margin:24px 0 8px;}
   </div>
 
   <h3>动作索引（点击跳转）</h3>
-  <div class="exidx"><a href="#ex-1"><span class="i">01</span>哑铃卧推</a><a href="#ex-2"><span class="i">02</span>坐姿哑铃肩推</a><a href="#ex-3"><span class="i">03</span>高位下拉</a><a href="#ex-4"><span class="i">04</span>哑铃侧平举</a><a href="#ex-5"><span class="i">05</span>绳索面拉</a><a href="#ex-6"><span class="i">06</span>绳索下压</a><a href="#ex-7"><span class="i">07</span>高脚杯深蹲</a><a href="#ex-8"><span class="i">08</span>腿举</a><a href="#ex-9"><span class="i">09</span>腿屈伸</a><a href="#ex-10"><span class="i">10</span>坐姿腿弯举</a><a href="#ex-11"><span class="i">11</span>站姿提踵</a><a href="#ex-12"><span class="i">12</span>死虫</a><a href="#ex-13"><span class="i">13</span>坐姿绳索划船</a><a href="#ex-14"><span class="i">14</span>单臂哑铃划船</a><a href="#ex-15"><span class="i">15</span>上斜哑铃卧推</a><a href="#ex-16"><span class="i">16</span>俯身反向飞鸟</a><a href="#ex-17"><span class="i">17</span>哑铃弯举</a><a href="#ex-18"><span class="i">18</span>农夫行走</a><a href="#ex-19"><span class="i">19</span>罗马尼亚硬拉</a><a href="#ex-20"><span class="i">20</span>臀推</a><a href="#ex-21"><span class="i">21</span>保加利亚分腿蹲</a><a href="#ex-22"><span class="i">22</span>俯卧腿弯举</a><a href="#ex-23"><span class="i">23</span>弹力带侧向行走</a><a href="#ex-24"><span class="i">24</span>平板支撑</a></div>
+  <div class="exidx"><a href="#ex-1"><span class="i">01</span>高位下拉</a><a href="#ex-2"><span class="i">02</span>单臂哑铃划船</a><a href="#ex-3"><span class="i">03</span>绳索直臂下压</a><a href="#ex-4"><span class="i">04</span>绳索面拉</a><a href="#ex-5"><span class="i">05</span>哑铃弯举</a><a href="#ex-6"><span class="i">06</span>坐姿推肩机</a><a href="#ex-7"><span class="i">07</span>哑铃侧平举</a><a href="#ex-8"><span class="i">08</span>绳索后束飞鸟</a><a href="#ex-9"><span class="i">09</span>绳索肩外旋</a><a href="#ex-10"><span class="i">10</span>Pallof press 抗旋推</a><a href="#ex-11"><span class="i">11</span>死虫</a><a href="#ex-12"><span class="i">12</span>罗马尼亚硬拉</a><a href="#ex-13"><span class="i">13</span>反向哈克深蹲</a><a href="#ex-14"><span class="i">14</span>高脚杯深蹲</a><a href="#ex-15"><span class="i">15</span>坐姿腿弯举</a><a href="#ex-16"><span class="i">16</span>站姿提踵</a><a href="#ex-17"><span class="i">17</span>保加利亚分腿蹲</a><a href="#ex-18"><span class="i">18</span>杠铃卧推</a><a href="#ex-19"><span class="i">19</span>上斜哑铃卧推</a><a href="#ex-20"><span class="i">20</span>辅助双杠臂屈伸</a><a href="#ex-21"><span class="i">21</span>蝴蝶机夹胸</a><a href="#ex-22"><span class="i">22</span>绳索下压</a><a href="#ex-23"><span class="i">23</span>哑铃卧推</a><a href="#ex-24"><span class="i">24</span>坐姿哑铃肩推</a><a href="#ex-25"><span class="i">25</span>腿举</a><a href="#ex-26"><span class="i">26</span>腿屈伸</a><a href="#ex-27"><span class="i">27</span>坐姿绳索划船</a><a href="#ex-28"><span class="i">28</span>俯身反向飞鸟</a><a href="#ex-29"><span class="i">29</span>农夫行走</a><a href="#ex-30"><span class="i">30</span>臀推</a><a href="#ex-31"><span class="i">31</span>俯卧腿弯举</a><a href="#ex-32"><span class="i">32</span>弹力带侧向行走</a><a href="#ex-33"><span class="i">33</span>平板支撑</a></div>
 </section><section id="s10">
-  <h2><span class="num">10</span>24 个动作的三段拆解</h2>
-  <p class="lead">按四个训练日的顺序排列。每个动作都有起始位、执行、还原三段，配自检点、常见错误和一句口诀。</p>
-  <div class="daytag">周一 · 上肢 A</div><article class="ex" id="ex-1">
-    <div class="ex-h"><span class="idx">01</span><strong>哑铃卧推</strong><span class="en">Dumbbell Bench Press</span></div>
+  <h2><span class="num">10</span>33 个动作的三段拆解</h2>
+  <p class="lead">按训练日排列，最后 11 个是备选动作，某个动作练不下去时从里面换。每个动作都有起始位、执行、还原三段，配自检点、常见错误和一句口诀。</p>
+<div class="daytag">周一 · 背（拉 + 二头）</div>
+<article class="ex" id="ex-1">
+    <div class="ex-h"><span class="idx">01</span><strong>高位下拉</strong><span class="en">Lat Pulldown</span></div>
+    <div class="ex-meta">目标肌群：<em>背阔肌 / 大圆肌 / 肱二头</em></div>
+    
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>调好腿垫固定大腿，握距略宽于肩，坐正挺胸。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气先沉肩，再把横杆拉到锁骨上方位置。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气控制回到手臂伸直、肩胛上回旋。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>躯干后仰不超过 15°</li><li>肘朝下走，不是朝后</li><li>拉的时候肩不耸、不缩脖子</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>大幅后仰靠体重把杆拽下来</li><li>拉到颈后，肩关节被迫外旋</li><li>只用手臂硬拉，背没感觉</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>先沉肩，再用背拉</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E9%AB%98%E4%BD%8D%E4%B8%8B%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E9%AB%98%E4%BD%8D%E4%B8%8B%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<article class="ex" id="ex-2">
+    <div class="ex-h"><span class="idx">02</span><strong>单臂哑铃划船</strong><span class="en">One-arm DB Row</span></div>
+    <div class="ex-meta">目标肌群：<em>背阔肌 / 中背（单侧）</em></div>
+    
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>一手一膝撑凳，背平如桌面，另一手持哑铃自然垂下。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，肘贴身体向后上方拉，哑铃到腰侧。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气缓慢下放，让肩胛前伸。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>躯干不旋转，肩膀保持水平</li><li>弱侧先做，以弱侧次数为准</li><li>拉的时候肩不耸</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>身体扭转借力</li><li>拉向胸口而不是腰侧</li><li>甩重量，离心完全失控</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>背平、肘贴腰</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%8D%95%E8%87%82%E5%93%91%E9%93%83%E5%88%92%E8%88%B9%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%8D%95%E8%87%82%E5%93%91%E9%93%83%E5%88%92%E8%88%B9%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<article class="ex" id="ex-3">
+    <div class="ex-h"><span class="idx">03</span><strong>绳索直臂下压</strong><span class="en">Straight-Arm Pulldown</span></div>
+    <div class="ex-meta">目标肌群：<em>背阔肌 / 大圆肌</em></div>
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>滑轮调到最高，双手正握手柄，退半步让绳索有张力，手臂前伸过头，躯干略前倾。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，手臂基本保持伸直，用背阔把杆压向大腿前侧，肘角全程不变。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气，控制回到手臂过头，感受背阔被拉长，不要耸肩。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>手臂全程几乎伸直（肘微屈约 10°）</li><li>肩胛下沉，不跟着耸起来</li><li>躯干角度固定，不靠体重往下压</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>肘在动，做成了三头下压</li><li>重量太大，靠后仰借力</li><li>还原时耸肩，背阔的张力松掉</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>手不弯，背发力，压到大腿前</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%BB%B3%E7%B4%A2%E7%9B%B4%E8%87%82%E4%B8%8B%E5%8E%8B%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=Straight-Arm%20Pulldown%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
+<article class="ex" id="ex-4">
+    <div class="ex-h"><span class="idx">04</span><strong>绳索面拉</strong><span class="en">Face Pull</span></div>
+    <div class="ex-meta">目标肌群：<em>三角肌后束 / 中下斜方 / 肩外旋肌群</em></div>
+    
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>滑轮调到面部高度，双手抓绳，后退一步让绳有张力。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，把绳拉向额头，双手向两侧打开，末端拳心朝上。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气缓慢回放，肩胛前伸但不塌胸。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>肘高于腕，肘向两侧打开</li><li>末端有外旋（拳心朝上）</li><li>颈部不前伸、不耸肩</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>重量太大，变成俯身划船</li><li>只用手臂拉，肩胛不动</li><li>耸肩，斜方代偿</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>拉向额头，末端外旋</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%BB%B3%E7%B4%A2%E9%9D%A2%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E5%9C%86%E8%82%A9" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E7%BB%B3%E7%B4%A2%E9%9D%A2%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E5%9C%86%E8%82%A9%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<article class="ex" id="ex-5">
+    <div class="ex-h"><span class="idx">05</span><strong>哑铃弯举</strong><span class="en">Dumbbell Curl</span></div>
+    <div class="ex-meta">目标肌群：<em>肱二头肌</em></div>
+    
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>站姿，哑铃垂于体侧，掌心朝前，大臂贴紧身体。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，大臂固定，屈肘弯到肩前。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气用 2 秒缓慢下放至手臂伸直。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>大臂不前后摆动</li><li>手腕中立不后折</li><li>顶端不甩、不借力</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>用腰摆动把重量甩起来</li><li>肘向前抬，变成前平举</li><li>下放失控</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>大臂钉住，慢放</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%93%91%E9%93%83%E5%BC%AF%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%93%91%E9%93%83%E5%BC%AF%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<div class="daytag">周二 · 肩 + 核心</div>
+<article class="ex" id="ex-6">
+    <div class="ex-h"><span class="idx">06</span><strong>坐姿推肩机</strong><span class="en">Machine Shoulder Press</span></div>
+    <div class="ex-meta">目标肌群：<em>三角肌前束 / 中束</em></div>
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>调座椅让把手与肩同高，背贴靠垫，收腹，双手握把。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气推起，手臂接近伸直即止，顶住时肩不耸。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气缓慢下放，到把手与耳垂同高。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>背不离靠垫，别过度挺腰</li><li>推到顶时肩不耸起来</li><li>下放到底不停顿，保持张力</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>腰拱起来借力</li><li>推到肘锁死</li><li>重量太大，只做半程</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>背贴垫，推到肩不耸</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%9D%90%E5%A7%BF%E6%8E%A8%E8%82%A9%E6%9C%BA%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=Machine%20Shoulder%20Press%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
+<article class="ex" id="ex-7">
+    <div class="ex-h"><span class="idx">07</span><strong>哑铃侧平举</strong><span class="en">Lateral Raise</span></div>
+    <div class="ex-meta">目标肌群：<em>三角肌中束</em></div>
+    
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>站姿，哑铃垂于体侧，肘微屈 10–15°，上身略前倾。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，用肩侧把手臂向两侧抬起，肘略高于腕。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气用 2–3 秒缓慢下放，底端不完全放松。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>抬到与肩同高即止</li><li>全程肩不耸、斜方不上提</li><li>躯干不前后晃</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>甩身体借力把重量荡起来</li><li>抬过肩高变成耸肩</li><li>重量太大导致全程用斜方</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>小重量，抬到肩高</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%93%91%E9%93%83%E4%BE%A7%E5%B9%B3%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%93%91%E9%93%83%E4%BE%A7%E5%B9%B3%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<article class="ex" id="ex-8">
+    <div class="ex-h"><span class="idx">08</span><strong>绳索后束飞鸟</strong><span class="en">Cable Rear Delt Fly</span></div>
+    <div class="ex-meta">目标肌群：<em>三角肌后束 / 中下斜方</em></div>
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>双侧滑轮调到肩高，交叉握把（右手抓左侧、左手抓右侧），手臂前伸、肘微屈。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，手臂向两侧打开到与躯干接近成一条线，肘保持微屈。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气缓慢回位，全程保持绳索张力不松掉。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>肘的高度不低于手腕</li><li>肩胛不用夹死——这里要的是后束，不是斜方</li><li>躯干不后仰，也不跟着甩</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>重量过大，变成用背阔拉</li><li>耸肩，斜方代偿</li><li>把「往两侧开」做成了「往后划船」</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>往两侧开，不是往后拉</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%BB%B3%E7%B4%A2%E5%90%8E%E6%9D%9F%E9%A3%9E%E9%B8%9F%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=Cable%20Rear%20Delt%20Fly%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
+<article class="ex" id="ex-9">
+    <div class="ex-h"><span class="idx">09</span><strong>绳索肩外旋</strong><span class="en">Cable External Rotation</span></div>
+    <div class="ex-meta">目标肌群：<em>冈下肌 / 小圆肌（肩袖）</em></div>
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>滑轮调到肘高，侧对器械站立，大臂夹紧躯干、屈肘 90°，手握把在体前。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，只转小臂向外，像把门往外推，转到最大幅度停 1 秒。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气慢慢回位，全程大臂不离开身体。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>肘始终贴住躯干，可以夹一条毛巾</li><li>重量轻到能慢放 3 秒</li><li>肩不耸、躯干不跟着转</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>重量太大，变成全身发力</li><li>肘离开身体，动作变形</li><li>转的是整个肩膀，不是小臂</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>肘夹紧，只转小臂</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%BB%B3%E7%B4%A2%E8%82%A9%E5%A4%96%E6%97%8B%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=Cable%20External%20Rotation%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
+<article class="ex" id="ex-10">
+    <div class="ex-h"><span class="idx">10</span><strong>Pallof press 抗旋推</strong><span class="en">Pallof Press</span></div>
+    <div class="ex-meta">目标肌群：<em>腹斜肌 / 深层核心（抗旋转）</em></div>
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>侧对滑轮站立，双脚与肩同宽，双手握把收在胸前，滑轮在胸口高度。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，双手向正前方推到手臂伸直，抗住绳索把身体拉转的力，停 1–2 秒。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气收回胸前，全程骨盆和胸廓都朝正前方。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>骨盆不转、两侧肩膀不歪</li><li>推出去时呼气，核心绷住</li><li>双脚踩实，重心均匀</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>身体被拉得转过去了</li><li>憋气做，越做越紧</li><li>手臂推出时耸肩</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>推出去，别被转走</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=Pallof%20press%20%E6%8A%97%E6%97%8B%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=Pallof%20Press%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
+<article class="ex" id="ex-11">
+    <div class="ex-h"><span class="idx">11</span><strong>死虫</strong><span class="en">Dead Bug</span></div>
+    <div class="ex-meta">目标肌群：<em>腹横肌 / 核心稳定</em></div>
+    
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>仰卧，双臂指向天花板，髋膝各屈 90°，小腿平行地面。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，对侧手脚缓慢下放，腰始终保持贴地。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气收回，换另一侧。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>下背全程贴地，不出现空隙</li><li>速度慢，配合呼吸</li><li>颈部放松，不抬头使劲</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>腰离地拱起</li><li>速度太快变成踢腿</li><li>全程憋气</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>腰贴地，呼气伸手</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E6%AD%BB%E8%99%AB%20%E6%A0%B8%E5%BF%83%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E6%AD%BB%E8%99%AB%20%E6%A0%B8%E5%BF%83%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<div class="daytag">周四 · 臀腿</div>
+<article class="ex" id="ex-12">
+    <div class="ex-h"><span class="idx">12</span><strong>罗马尼亚硬拉</strong><span class="en">Romanian Deadlift</span></div>
+    <div class="ex-meta">目标肌群：<em>腘绳肌 / 臀大肌 / 竖脊肌</em></div>
+    <figure class="diagram"><svg viewBox="0 0 340 180" width="100%" role="img" aria-label="髋铰链起始位与前倾位对照">
+    <line x1="24" y1="152" x2="316" y2="152" stroke="#d5dade" stroke-width="1" stroke-dasharray="4 4"/>
+    <g stroke="#33404a" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <circle cx="56" cy="42" r="8.5" fill="#fff"/>
+      <path d="M56 51 L56 100"/><path d="M56 100 L54 124 L54 152"/><path d="M54 152 L74 152"/>
+      <path d="M56 62 L56 84 L56 104"/>
+      <line x1="40" y1="106" x2="72" y2="106" stroke="#9fb3c0" stroke-width="4"/>
+    </g>
+    <g transform="translate(120,0)" stroke="#33404a" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <circle cx="92" cy="66" r="8.5" fill="#fff"/>
+      <path d="M88 75 L46 98"/><path d="M46 98 L54 122 L56 152"/><path d="M56 152 L76 152"/>
+      <path d="M86 79 L86 100 L86 116"/>
+      <line x1="70" y1="118" x2="102" y2="118" stroke="#9fb3c0" stroke-width="4"/>
+    </g>
+    <path d="M108 100 Q130 112 156 122" stroke="#0f6e56" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#a2)"/>
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L7 5L1 9" fill="none" stroke="#0f6e56" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+    <text x="78" y="172" font-size="11" fill="#7c848d" text-anchor="middle">起始：膝微屈锁定</text>
+    <text x="216" y="172" font-size="11" fill="#7c848d" text-anchor="middle">前倾：髋后推，膝角不变</text>
+  </svg><figcaption>起始位 / 终点位对照（示意）</figcaption></figure>
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>站姿与髋同宽，杠贴大腿，膝微屈并固定。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>吸气，髋向后推，杠贴腿下滑到膝下或小腿中段。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>呼气，臀腿发力把髋推回，站直但不后仰。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>背全程中立，不弓不塌</li><li>杠贴腿走，不远离身体</li><li>膝角基本不变（不是深蹲）</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>膝屈太多，变成深蹲</li><li>弓背，腰椎承受剪切力</li><li>用腰把重量「拉」起来</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>髋后推，杠贴腿</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%BD%97%E9%A9%AC%E5%B0%BC%E4%BA%9A%E7%A1%AC%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E7%BD%97%E9%A9%AC%E5%B0%BC%E4%BA%9A%E7%A1%AC%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<article class="ex" id="ex-13">
+    <div class="ex-h"><span class="idx">13</span><strong>反向哈克深蹲</strong><span class="en">Reverse Hack Squat</span></div>
+    <div class="ex-meta">目标肌群：<em>股四头肌 / 臀大肌</em></div>
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>背贴靠垫、肩顶肩托，双脚与肩同宽踩在踏板中部偏上，脚尖略外。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>吸气，屈膝下蹲到大腿与踏板平行或略低，膝盖跟脚尖同向。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>呼气蹬起，膝盖不锁死，全程背不离垫。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>膝别内扣</li><li>脚跟踩实，不抬起来</li><li>下背贴紧靠垫</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>蹲得太浅，只做四分之一</li><li>膝盖往里夹</li><li>用脚尖发力，小腿代偿</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>膝跟脚尖，蹲到大腿平</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%8F%8D%E5%90%91%E5%93%88%E5%85%8B%E6%B7%B1%E8%B9%B2%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=Reverse%20Hack%20Squat%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
+<article class="ex" id="ex-14">
+    <div class="ex-h"><span class="idx">14</span><strong>高脚杯深蹲</strong><span class="en">Goblet Squat</span></div>
+    <div class="ex-meta">目标肌群：<em>股四头 / 臀大肌 / 核心</em></div>
+    <figure class="diagram"><svg viewBox="0 0 340 180" width="100%" role="img" aria-label="深蹲起始位与底部位对照">
+    <line x1="24" y1="152" x2="316" y2="152" stroke="#d5dade" stroke-width="1" stroke-dasharray="4 4"/>
+    <g stroke="#33404a" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <circle cx="62" cy="44" r="8.5" fill="#fff"/>
+      <path d="M62 53 L62 100"/><path d="M62 100 L54 124 L54 152"/><path d="M54 152 L74 152"/>
+      <path d="M62 62 L51 80 L58 95"/>
+      <circle cx="60" cy="97" r="6" fill="#9fb3c0" stroke="none"/>
+    </g>
+    <g transform="translate(120,0)" stroke="#33404a" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <circle cx="80" cy="59" r="8.5" fill="#fff"/>
+      <path d="M80 68 L52 110"/><path d="M52 110 L80 123 L56 152"/><path d="M56 152 L76 152"/>
+      <path d="M76 75 L68 90 L72 101"/>
+      <circle cx="74" cy="103" r="6" fill="#9fb3c0" stroke="none"/>
+    </g>
+    <path d="M104 114 Q126 128 150 136" stroke="#0f6e56" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#a1)"/>
+    <defs><marker id="a1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L7 5L1 9" fill="none" stroke="#0f6e56" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
+    <text x="78" y="172" font-size="11" fill="#7c848d" text-anchor="middle">起始：脚掌压实</text>
+    <text x="200" y="172" font-size="11" fill="#7c848d" text-anchor="middle">底部：膝跟脚尖同向</text>
+  </svg><figcaption>起始位 / 终点位对照（示意）</figcaption></figure>
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>双手抱哑铃于胸前，脚与肩同宽、脚尖略外展 10–15°。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>吸气，髋向后向下坐，蹲到大腿接近与地面平行。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>呼气，脚掌压地起身，髋膝同时伸展回站姿。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>膝盖方向跟脚尖一致</li><li>全程脚掌压实，脚跟不离地</li><li>胸口朝前，不塌背不含胸</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>膝盖内扣（蹲起时最明显）</li><li>起身时臀先起，变成早安式</li><li>脚跟离地，重心全压前脚掌</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>髋后坐，膝跟脚尖走</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E9%AB%98%E8%84%9A%E6%9D%AF%E6%B7%B1%E8%B9%B2%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E9%AB%98%E8%84%9A%E6%9D%AF%E6%B7%B1%E8%B9%B2%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<article class="ex" id="ex-15">
+    <div class="ex-h"><span class="idx">15</span><strong>坐姿腿弯举</strong><span class="en">Seated Leg Curl</span></div>
+    <div class="ex-meta">目标肌群：<em>腘绳肌</em></div>
+    
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>背贴靠垫，膝对准转轴，脚踝垫在滚垫上方。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，用大腿后侧把脚跟往下压。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气缓慢回放，膝盖不完全伸直。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>髋贴垫不抬起</li><li>只用腿后侧发力，脚跟放松</li><li>动作全程可控</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>拱腰借力</li><li>幅度过大引起膝后侧不适</li><li>回放太快，肌肉没被拉长</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>脚跟下压，髋别抬</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%9D%90%E5%A7%BF%E8%85%BF%E5%BC%AF%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%9D%90%E5%A7%BF%E8%85%BF%E5%BC%AF%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<article class="ex" id="ex-16">
+    <div class="ex-h"><span class="idx">16</span><strong>站姿提踵</strong><span class="en">Standing Calf Raise</span></div>
+    <div class="ex-meta">目标肌群：<em>腓肠肌 / 比目鱼肌</em></div>
+    
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>前脚掌踩在踏板边缘，脚跟悬空，膝微屈固定。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，脚跟尽量抬高，顶端停 1 秒。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气缓慢下放，脚跟低于踏板形成拉伸。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>膝角保持固定，不跟着屈伸</li><li>重心在前脚掌内侧</li><li>全程有控制，不弹震</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>靠弹震完成次数</li><li>幅度太小，只在中段晃</li><li>身体前倾过多，用体重压</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>顶点停 1 秒，底部拉满</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%AB%99%E5%A7%BF%E6%8F%90%E8%B8%B5%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E7%AB%99%E5%A7%BF%E6%8F%90%E8%B8%B5%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<article class="ex" id="ex-17">
+    <div class="ex-h"><span class="idx">17</span><strong>保加利亚分腿蹲</strong><span class="en">Bulgarian Split Squat</span></div>
+    <div class="ex-meta">目标肌群：<em>股四头 / 臀大肌（单侧）</em></div>
+    
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>后脚搭凳，前脚向前迈一步，重心放在前脚。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>吸气，垂直下蹲到前腿大腿接近平行。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>呼气，前脚掌压地起身。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>前膝方向跟脚尖一致</li><li>躯干略前倾，不后仰</li><li>弱侧先做，弱侧次数为准</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>前脚离凳太近，膝盖压力大</li><li>身体左右晃</li><li>后腿发力过多，前腿没练到</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>前脚踩稳，垂直下沉</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E4%BF%9D%E5%8A%A0%E5%88%A9%E4%BA%9A%E5%88%86%E8%85%BF%E8%B9%B2%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E4%BF%9D%E5%8A%A0%E5%88%A9%E4%BA%9A%E5%88%86%E8%85%BF%E8%B9%B2%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<div class="daytag">周五 · 胸 + 三头</div>
+<article class="ex" id="ex-18">
+    <div class="ex-h"><span class="idx">18</span><strong>杠铃卧推</strong><span class="en">Barbell Bench Press</span></div>
+    <div class="ex-meta">目标肌群：<em>胸大肌 / 三角肌前束 / 肱三头</em></div>
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>躺平，肩胛后收下沉贴凳，双脚踩实地面，握距略宽于肩，出杠到肩正上方。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>吸气，控制下放到胸中下部（乳线附近），肘与躯干约 45–60°。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>呼气推起，杠回到肩正上方，肘不锁死。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>肩胛全程后收下沉，别让肩往前顶</li><li>臀不离凳，双脚踩实</li><li>落点在乳线，不在锁骨</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>肘完全外展成 90°，肩前侧压力大</li><li>杠弹胸（bouncing）借力</li><li>屁股离凳，用腰拱起来推</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>肩胛夹紧，落到乳线</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E6%9D%A0%E9%93%83%E5%8D%A7%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=Barbell%20Bench%20Press%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
+<article class="ex" id="ex-19">
+    <div class="ex-h"><span class="idx">19</span><strong>上斜哑铃卧推</strong><span class="en">Incline DB Press</span></div>
+    <div class="ex-meta">目标肌群：<em>胸大肌上部 / 前三角</em></div>
+    
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>凳角 30°，臀背贴凳，哑铃举到锁骨外侧。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>吸气下放到锁骨两侧，肘保持 45°。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>呼气推起，顶端不锁肘。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>凳角不超过 45°</li><li>肩胛后收下沉</li><li>腰不反弓离凳</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>角度太高，变成肩推</li><li>下放到颈部位置</li><li>耸肩推</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>30° 角，推到锁骨上方</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E4%B8%8A%E6%96%9C%E5%93%91%E9%93%83%E5%8D%A7%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E4%B8%8A%E6%96%9C%E5%93%91%E9%93%83%E5%8D%A7%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<article class="ex" id="ex-20">
+    <div class="ex-h"><span class="idx">20</span><strong>辅助双杠臂屈伸</strong><span class="en">Assisted Dip</span></div>
+    <div class="ex-meta">目标肌群：<em>胸大肌下侧 / 肱三头</em></div>
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>调好辅助重量，双手撑杠，肩胛下沉，身体略前倾（前倾越多越偏胸）。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>吸气，屈肘下放到大臂接近与地面平行，肘朝后不外张。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>呼气撑起，不锁死肘，全程肩胛稳定。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>肩不耸到耳朵</li><li>下放深度以肩不痛为准，别贪深</li><li>前倾角度决定练胸还是练三头</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>下太深，压到肩前侧</li><li>身体太直，变成纯三头</li><li>耸肩，斜方代偿</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>肘朝后，肩下沉</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E8%BE%85%E5%8A%A9%E5%8F%8C%E6%9D%A0%E8%87%82%E5%B1%88%E4%BC%B8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=Assisted%20Dip%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
+<article class="ex" id="ex-21">
+    <div class="ex-h"><span class="idx">21</span><strong>蝴蝶机夹胸</strong><span class="en">Pec Deck</span></div>
+    <div class="ex-meta">目标肌群：<em>胸大肌（内侧 / 中缝）</em></div>
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>调座椅让把手与胸同高，背贴靠垫，肩胛后收，手臂微屈。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，用胸把两侧把手向中间夹，末端停 1 秒，感受胸中缝收紧。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气缓慢打开，到胸有拉伸感即止，别让配重砸回去。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>肘角固定，不要变成推</li><li>背不离靠垫</li><li>肩不往前顶</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>重量太大靠惯性甩</li><li>打开过度，拉到肩前侧</li><li>耸肩</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>肘角不动，用胸夹</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E8%9D%B4%E8%9D%B6%E6%9C%BA%E5%A4%B9%E8%83%B8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=Pec%20Deck%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
+<article class="ex" id="ex-22">
+    <div class="ex-h"><span class="idx">22</span><strong>绳索下压</strong><span class="en">Triceps Pushdown</span></div>
+    <div class="ex-meta">目标肌群：<em>肱三头肌</em></div>
+    
+    <div class="flow">
+      <div class="step"><div class="k">① 起始位</div><p>滑轮高位，大臂夹紧体侧，身体略前倾站稳。</p></div>
+      <div class="step"><div class="k">② 执行</div><p>呼气，只动小臂向下压，底端停 1 秒收缩。</p></div>
+      <div class="step"><div class="k gray">③ 还原</div><p>吸气用 2 秒回到前臂与地面平行。</p></div>
+    </div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>大臂全程不动</li><li>肘不外张、不前后摆</li><li>肩不耸</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>用体重往下压</li><li>肘前后摆动变成划船</li><li>底端甩手腕</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>大臂钉死，只动小臂</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%BB%B3%E7%B4%A2%E4%B8%8B%E5%8E%8B%20%E4%B8%89%E5%A4%B4%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E7%BB%B3%E7%B4%A2%E4%B8%8B%E5%8E%8B%20%E4%B8%89%E5%A4%B4%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+<div class="daytag">备选动作（替换用）</div>
+<article class="ex" id="ex-23">
+    <div class="ex-h"><span class="idx">23</span><strong>哑铃卧推</strong><span class="en">Dumbbell Bench Press</span></div>
     <div class="ex-meta">目标肌群：<em>胸大肌 / 三角肌前束 / 肱三头</em></div>
     <figure class="diagram"><svg viewBox="0 0 340 180" width="100%" role="img" aria-label="卧推起始位与下放位对照">
     <rect x="26" y="104" width="104" height="7" rx="2" fill="#dbe1e5"/>
@@ -844,8 +1220,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <div class="blk errs"><h4>常见错误</h4><ul><li>肘外展接近 90°，肩前侧吃痛</li><li>顶端猛锁肘 + 耸肩，胸反而没发力</li><li>下放过深，肩关节被拉出安全范围</li></ul></div>
     </div>
     <div class="cue"><span><b>口诀：</b>沉肩挺胸，肘 45°</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%93%91%E9%93%83%E5%8D%A7%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%93%91%E9%93%83%E5%8D%A7%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-2">
-    <div class="ex-h"><span class="idx">02</span><strong>坐姿哑铃肩推</strong><span class="en">Seated DB Shoulder Press</span></div>
+  </article>
+<article class="ex" id="ex-24">
+    <div class="ex-h"><span class="idx">24</span><strong>坐姿哑铃肩推</strong><span class="en">Seated DB Shoulder Press</span></div>
     <div class="ex-meta">目标肌群：<em>三角肌前中束 / 肱三头</em></div>
     
     <div class="flow">
@@ -858,96 +1235,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <div class="blk errs"><h4>常见错误</h4><ul><li>过度挺腰，变成上斜卧推</li><li>下放过低压迫肩关节</li><li>用腿蹬地借力起第一下</li></ul></div>
     </div>
     <div class="cue"><span><b>口诀：</b>肋骨收住，别用腰推</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%9D%90%E5%A7%BF%E5%93%91%E9%93%83%E8%82%A9%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%9D%90%E5%A7%BF%E5%93%91%E9%93%83%E8%82%A9%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-3">
-    <div class="ex-h"><span class="idx">03</span><strong>高位下拉</strong><span class="en">Lat Pulldown</span></div>
-    <div class="ex-meta">目标肌群：<em>背阔肌 / 大圆肌 / 肱二头</em></div>
-    
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>调好腿垫固定大腿，握距略宽于肩，坐正挺胸。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>呼气先沉肩，再把横杆拉到锁骨上方位置。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>吸气控制回到手臂伸直、肩胛上回旋。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>躯干后仰不超过 15°</li><li>肘朝下走，不是朝后</li><li>拉的时候肩不耸、不缩脖子</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>大幅后仰靠体重把杆拽下来</li><li>拉到颈后，肩关节被迫外旋</li><li>只用手臂硬拉，背没感觉</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>先沉肩，再用背拉</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E9%AB%98%E4%BD%8D%E4%B8%8B%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E9%AB%98%E4%BD%8D%E4%B8%8B%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-4">
-    <div class="ex-h"><span class="idx">04</span><strong>哑铃侧平举</strong><span class="en">Lateral Raise</span></div>
-    <div class="ex-meta">目标肌群：<em>三角肌中束</em></div>
-    
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>站姿，哑铃垂于体侧，肘微屈 10–15°，上身略前倾。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>呼气，用肩侧把手臂向两侧抬起，肘略高于腕。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>吸气用 2–3 秒缓慢下放，底端不完全放松。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>抬到与肩同高即止</li><li>全程肩不耸、斜方不上提</li><li>躯干不前后晃</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>甩身体借力把重量荡起来</li><li>抬过肩高变成耸肩</li><li>重量太大导致全程用斜方</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>小重量，抬到肩高</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%93%91%E9%93%83%E4%BE%A7%E5%B9%B3%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%93%91%E9%93%83%E4%BE%A7%E5%B9%B3%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-5">
-    <div class="ex-h"><span class="idx">05</span><strong>绳索面拉</strong><span class="en">Face Pull</span></div>
-    <div class="ex-meta">目标肌群：<em>三角肌后束 / 中下斜方 / 肩外旋肌群</em></div>
-    
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>滑轮调到面部高度，双手抓绳，后退一步让绳有张力。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>呼气，把绳拉向额头，双手向两侧打开，末端拳心朝上。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>吸气缓慢回放，肩胛前伸但不塌胸。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>肘高于腕，肘向两侧打开</li><li>末端有外旋（拳心朝上）</li><li>颈部不前伸、不耸肩</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>重量太大，变成俯身划船</li><li>只用手臂拉，肩胛不动</li><li>耸肩，斜方代偿</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>拉向额头，末端外旋</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%BB%B3%E7%B4%A2%E9%9D%A2%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E5%9C%86%E8%82%A9" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E7%BB%B3%E7%B4%A2%E9%9D%A2%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E5%9C%86%E8%82%A9%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-6">
-    <div class="ex-h"><span class="idx">06</span><strong>绳索下压</strong><span class="en">Triceps Pushdown</span></div>
-    <div class="ex-meta">目标肌群：<em>肱三头肌</em></div>
-    
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>滑轮高位，大臂夹紧体侧，身体略前倾站稳。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>呼气，只动小臂向下压，底端停 1 秒收缩。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>吸气用 2 秒回到前臂与地面平行。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>大臂全程不动</li><li>肘不外张、不前后摆</li><li>肩不耸</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>用体重往下压</li><li>肘前后摆动变成划船</li><li>底端甩手腕</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>大臂钉死，只动小臂</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%BB%B3%E7%B4%A2%E4%B8%8B%E5%8E%8B%20%E4%B8%89%E5%A4%B4%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E7%BB%B3%E7%B4%A2%E4%B8%8B%E5%8E%8B%20%E4%B8%89%E5%A4%B4%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><div class="daytag">周二 · 下肢 A</div><article class="ex" id="ex-7">
-    <div class="ex-h"><span class="idx">07</span><strong>高脚杯深蹲</strong><span class="en">Goblet Squat</span></div>
-    <div class="ex-meta">目标肌群：<em>股四头 / 臀大肌 / 核心</em></div>
-    <figure class="diagram"><svg viewBox="0 0 340 180" width="100%" role="img" aria-label="深蹲起始位与底部位对照">
-    <line x1="24" y1="152" x2="316" y2="152" stroke="#d5dade" stroke-width="1" stroke-dasharray="4 4"/>
-    <g stroke="#33404a" stroke-width="2.2" stroke-linecap="round" fill="none">
-      <circle cx="62" cy="44" r="8.5" fill="#fff"/>
-      <path d="M62 53 L62 100"/><path d="M62 100 L54 124 L54 152"/><path d="M54 152 L74 152"/>
-      <path d="M62 62 L51 80 L58 95"/>
-      <circle cx="60" cy="97" r="6" fill="#9fb3c0" stroke="none"/>
-    </g>
-    <g transform="translate(120,0)" stroke="#33404a" stroke-width="2.2" stroke-linecap="round" fill="none">
-      <circle cx="80" cy="59" r="8.5" fill="#fff"/>
-      <path d="M80 68 L52 110"/><path d="M52 110 L80 123 L56 152"/><path d="M56 152 L76 152"/>
-      <path d="M76 75 L68 90 L72 101"/>
-      <circle cx="74" cy="103" r="6" fill="#9fb3c0" stroke="none"/>
-    </g>
-    <path d="M104 114 Q126 128 150 136" stroke="#0f6e56" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#a1)"/>
-    <defs><marker id="a1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L7 5L1 9" fill="none" stroke="#0f6e56" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
-    <text x="78" y="172" font-size="11" fill="#7c848d" text-anchor="middle">起始：脚掌压实</text>
-    <text x="200" y="172" font-size="11" fill="#7c848d" text-anchor="middle">底部：膝跟脚尖同向</text>
-  </svg><figcaption>起始位 / 终点位对照（示意）</figcaption></figure>
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>双手抱哑铃于胸前，脚与肩同宽、脚尖略外展 10–15°。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>吸气，髋向后向下坐，蹲到大腿接近与地面平行。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>呼气，脚掌压地起身，髋膝同时伸展回站姿。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>膝盖方向跟脚尖一致</li><li>全程脚掌压实，脚跟不离地</li><li>胸口朝前，不塌背不含胸</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>膝盖内扣（蹲起时最明显）</li><li>起身时臀先起，变成早安式</li><li>脚跟离地，重心全压前脚掌</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>髋后坐，膝跟脚尖走</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E9%AB%98%E8%84%9A%E6%9D%AF%E6%B7%B1%E8%B9%B2%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E9%AB%98%E8%84%9A%E6%9D%AF%E6%B7%B1%E8%B9%B2%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-8">
-    <div class="ex-h"><span class="idx">08</span><strong>腿举</strong><span class="en">Leg Press</span></div>
+  </article>
+<article class="ex" id="ex-25">
+    <div class="ex-h"><span class="idx">25</span><strong>腿举</strong><span class="en">Leg Press</span></div>
     <div class="ex-meta">目标肌群：<em>股四头 / 臀大肌</em></div>
     
     <div class="flow">
@@ -960,8 +1250,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <div class="blk errs"><h4>常见错误</h4><ul><li>下放过深导致骨盆后倾（腰离垫）</li><li>顶端锁死膝盖</li><li>用手推膝盖辅助</li></ul></div>
     </div>
     <div class="cue"><span><b>口诀：</b>腰贴垫，膝别锁</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E8%85%BF%E4%B8%BE%20%E5%99%A8%E6%A2%B0%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E8%85%BF%E4%B8%BE%20%E5%99%A8%E6%A2%B0%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-9">
-    <div class="ex-h"><span class="idx">09</span><strong>腿屈伸</strong><span class="en">Leg Extension</span></div>
+  </article>
+<article class="ex" id="ex-26">
+    <div class="ex-h"><span class="idx">26</span><strong>腿屈伸</strong><span class="en">Leg Extension</span></div>
     <div class="ex-meta">目标肌群：<em>股四头肌</em></div>
     
     <div class="flow">
@@ -974,50 +1265,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <div class="blk errs"><h4>常见错误</h4><ul><li>用惯性甩起</li><li>重量太大导致抬臀</li><li>下放失控，膝关节被冲击</li></ul></div>
     </div>
     <div class="cue"><span><b>口诀：</b>顶端停 1 秒，慢慢放</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E8%85%BF%E5%B1%88%E4%BC%B8%20%E5%99%A8%E6%A2%B0%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E8%85%BF%E5%B1%88%E4%BC%B8%20%E5%99%A8%E6%A2%B0%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-10">
-    <div class="ex-h"><span class="idx">10</span><strong>坐姿腿弯举</strong><span class="en">Seated Leg Curl</span></div>
-    <div class="ex-meta">目标肌群：<em>腘绳肌</em></div>
-    
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>背贴靠垫，膝对准转轴，脚踝垫在滚垫上方。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>呼气，用大腿后侧把脚跟往下压。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>吸气缓慢回放，膝盖不完全伸直。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>髋贴垫不抬起</li><li>只用腿后侧发力，脚跟放松</li><li>动作全程可控</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>拱腰借力</li><li>幅度过大引起膝后侧不适</li><li>回放太快，肌肉没被拉长</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>脚跟下压，髋别抬</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%9D%90%E5%A7%BF%E8%85%BF%E5%BC%AF%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%9D%90%E5%A7%BF%E8%85%BF%E5%BC%AF%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-11">
-    <div class="ex-h"><span class="idx">11</span><strong>站姿提踵</strong><span class="en">Standing Calf Raise</span></div>
-    <div class="ex-meta">目标肌群：<em>腓肠肌 / 比目鱼肌</em></div>
-    
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>前脚掌踩在踏板边缘，脚跟悬空，膝微屈固定。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>呼气，脚跟尽量抬高，顶端停 1 秒。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>吸气缓慢下放，脚跟低于踏板形成拉伸。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>膝角保持固定，不跟着屈伸</li><li>重心在前脚掌内侧</li><li>全程有控制，不弹震</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>靠弹震完成次数</li><li>幅度太小，只在中段晃</li><li>身体前倾过多，用体重压</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>顶点停 1 秒，底部拉满</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%AB%99%E5%A7%BF%E6%8F%90%E8%B8%B5%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E7%AB%99%E5%A7%BF%E6%8F%90%E8%B8%B5%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-12">
-    <div class="ex-h"><span class="idx">12</span><strong>死虫</strong><span class="en">Dead Bug</span></div>
-    <div class="ex-meta">目标肌群：<em>腹横肌 / 核心稳定</em></div>
-    
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>仰卧，双臂指向天花板，髋膝各屈 90°，小腿平行地面。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>呼气，对侧手脚缓慢下放，腰始终保持贴地。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>吸气收回，换另一侧。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>下背全程贴地，不出现空隙</li><li>速度慢，配合呼吸</li><li>颈部放松，不抬头使劲</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>腰离地拱起</li><li>速度太快变成踢腿</li><li>全程憋气</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>腰贴地，呼气伸手</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E6%AD%BB%E8%99%AB%20%E6%A0%B8%E5%BF%83%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E6%AD%BB%E8%99%AB%20%E6%A0%B8%E5%BF%83%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><div class="daytag">周四 · 上肢 B</div><article class="ex" id="ex-13">
-    <div class="ex-h"><span class="idx">13</span><strong>坐姿绳索划船</strong><span class="en">Seated Cable Row</span></div>
+  </article>
+<article class="ex" id="ex-27">
+    <div class="ex-h"><span class="idx">27</span><strong>坐姿绳索划船</strong><span class="en">Seated Cable Row</span></div>
     <div class="ex-meta">目标肌群：<em>背阔肌 / 菱形肌 / 中背</em></div>
     <figure class="diagram"><svg viewBox="0 0 340 180" width="100%" role="img" aria-label="坐姿划船起始位与终点位对照">
     <line x1="24" y1="152" x2="316" y2="152" stroke="#d5dade" stroke-width="1" stroke-dasharray="4 4"/>
@@ -1050,36 +1300,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <div class="blk errs"><h4>常见错误</h4><ul><li>用腰前后晃把重量荡过来</li><li>耸肩拉，脖子变短</li><li>只用手臂，背没参与</li></ul></div>
     </div>
     <div class="cue"><span><b>口诀：</b>先收肩胛，再拉肘</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%9D%90%E5%A7%BF%E7%BB%B3%E7%B4%A2%E5%88%92%E8%88%B9%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%9D%90%E5%A7%BF%E7%BB%B3%E7%B4%A2%E5%88%92%E8%88%B9%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-14">
-    <div class="ex-h"><span class="idx">14</span><strong>单臂哑铃划船</strong><span class="en">One-arm DB Row</span></div>
-    <div class="ex-meta">目标肌群：<em>背阔肌 / 中背（单侧）</em></div>
-    
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>一手一膝撑凳，背平如桌面，另一手持哑铃自然垂下。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>呼气，肘贴身体向后上方拉，哑铃到腰侧。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>吸气缓慢下放，让肩胛前伸。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>躯干不旋转，肩膀保持水平</li><li>弱侧先做，以弱侧次数为准</li><li>拉的时候肩不耸</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>身体扭转借力</li><li>拉向胸口而不是腰侧</li><li>甩重量，离心完全失控</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>背平、肘贴腰</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%8D%95%E8%87%82%E5%93%91%E9%93%83%E5%88%92%E8%88%B9%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%8D%95%E8%87%82%E5%93%91%E9%93%83%E5%88%92%E8%88%B9%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-15">
-    <div class="ex-h"><span class="idx">15</span><strong>上斜哑铃卧推</strong><span class="en">Incline DB Press</span></div>
-    <div class="ex-meta">目标肌群：<em>胸大肌上部 / 前三角</em></div>
-    
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>凳角 30°，臀背贴凳，哑铃举到锁骨外侧。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>吸气下放到锁骨两侧，肘保持 45°。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>呼气推起，顶端不锁肘。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>凳角不超过 45°</li><li>肩胛后收下沉</li><li>腰不反弓离凳</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>角度太高，变成肩推</li><li>下放到颈部位置</li><li>耸肩推</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>30° 角，推到锁骨上方</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E4%B8%8A%E6%96%9C%E5%93%91%E9%93%83%E5%8D%A7%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E4%B8%8A%E6%96%9C%E5%93%91%E9%93%83%E5%8D%A7%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-16">
-    <div class="ex-h"><span class="idx">16</span><strong>俯身反向飞鸟</strong><span class="en">Reverse Fly</span></div>
+  </article>
+<article class="ex" id="ex-28">
+    <div class="ex-h"><span class="idx">28</span><strong>俯身反向飞鸟</strong><span class="en">Reverse Fly</span></div>
     <div class="ex-meta">目标肌群：<em>三角肌后束 / 菱形肌 / 中斜方</em></div>
     
     <div class="flow">
@@ -1092,22 +1315,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <div class="blk errs"><h4>常见错误</h4><ul><li>重量太大变成划船</li><li>耸肩发力</li><li>用斜方把手臂「提」起来</li></ul></div>
     </div>
     <div class="cue"><span><b>口诀：</b>小重量，打开不耸肩</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E4%BF%AF%E8%BA%AB%E5%8F%8D%E5%90%91%E9%A3%9E%E9%B8%9F%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E4%BF%AF%E8%BA%AB%E5%8F%8D%E5%90%91%E9%A3%9E%E9%B8%9F%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-17">
-    <div class="ex-h"><span class="idx">17</span><strong>哑铃弯举</strong><span class="en">Dumbbell Curl</span></div>
-    <div class="ex-meta">目标肌群：<em>肱二头肌</em></div>
-    
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>站姿，哑铃垂于体侧，掌心朝前，大臂贴紧身体。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>呼气，大臂固定，屈肘弯到肩前。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>吸气用 2 秒缓慢下放至手臂伸直。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>大臂不前后摆动</li><li>手腕中立不后折</li><li>顶端不甩、不借力</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>用腰摆动把重量甩起来</li><li>肘向前抬，变成前平举</li><li>下放失控</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>大臂钉住，慢放</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%93%91%E9%93%83%E5%BC%AF%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%93%91%E9%93%83%E5%BC%AF%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-18">
-    <div class="ex-h"><span class="idx">18</span><strong>农夫行走</strong><span class="en">Farmer's Carry</span></div>
+  </article>
+<article class="ex" id="ex-29">
+    <div class="ex-h"><span class="idx">29</span><strong>农夫行走</strong><span class="en">Farmer's Carry</span></div>
     <div class="ex-meta">目标肌群：<em>前臂 / 斜方 / 核心抗侧屈</em></div>
     
     <div class="flow">
@@ -1120,40 +1330,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <div class="blk errs"><h4>常见错误</h4><ul><li>一侧重量偏大（高低肩最怕这个）</li><li>耸肩驼背走</li><li>步幅过大导致身体左右晃</li></ul></div>
     </div>
     <div class="cue"><span><b>口诀：</b>肩沉、身正、等重</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%86%9C%E5%A4%AB%E8%A1%8C%E8%B5%B0%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%86%9C%E5%A4%AB%E8%A1%8C%E8%B5%B0%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><div class="daytag">周五 · 下肢 B</div><article class="ex" id="ex-19">
-    <div class="ex-h"><span class="idx">19</span><strong>罗马尼亚硬拉</strong><span class="en">Romanian Deadlift</span></div>
-    <div class="ex-meta">目标肌群：<em>腘绳肌 / 臀大肌 / 竖脊肌</em></div>
-    <figure class="diagram"><svg viewBox="0 0 340 180" width="100%" role="img" aria-label="髋铰链起始位与前倾位对照">
-    <line x1="24" y1="152" x2="316" y2="152" stroke="#d5dade" stroke-width="1" stroke-dasharray="4 4"/>
-    <g stroke="#33404a" stroke-width="2.2" stroke-linecap="round" fill="none">
-      <circle cx="56" cy="42" r="8.5" fill="#fff"/>
-      <path d="M56 51 L56 100"/><path d="M56 100 L54 124 L54 152"/><path d="M54 152 L74 152"/>
-      <path d="M56 62 L56 84 L56 104"/>
-      <line x1="40" y1="106" x2="72" y2="106" stroke="#9fb3c0" stroke-width="4"/>
-    </g>
-    <g transform="translate(120,0)" stroke="#33404a" stroke-width="2.2" stroke-linecap="round" fill="none">
-      <circle cx="92" cy="66" r="8.5" fill="#fff"/>
-      <path d="M88 75 L46 98"/><path d="M46 98 L54 122 L56 152"/><path d="M56 152 L76 152"/>
-      <path d="M86 79 L86 100 L86 116"/>
-      <line x1="70" y1="118" x2="102" y2="118" stroke="#9fb3c0" stroke-width="4"/>
-    </g>
-    <path d="M108 100 Q130 112 156 122" stroke="#0f6e56" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#a2)"/>
-    <defs><marker id="a2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L7 5L1 9" fill="none" stroke="#0f6e56" stroke-width="1.6" stroke-linecap="round"/></marker></defs>
-    <text x="78" y="172" font-size="11" fill="#7c848d" text-anchor="middle">起始：膝微屈锁定</text>
-    <text x="216" y="172" font-size="11" fill="#7c848d" text-anchor="middle">前倾：髋后推，膝角不变</text>
-  </svg><figcaption>起始位 / 终点位对照（示意）</figcaption></figure>
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>站姿与髋同宽，杠贴大腿，膝微屈并固定。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>吸气，髋向后推，杠贴腿下滑到膝下或小腿中段。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>呼气，臀腿发力把髋推回，站直但不后仰。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>背全程中立，不弓不塌</li><li>杠贴腿走，不远离身体</li><li>膝角基本不变（不是深蹲）</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>膝屈太多，变成深蹲</li><li>弓背，腰椎承受剪切力</li><li>用腰把重量「拉」起来</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>髋后推，杠贴腿</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%BD%97%E9%A9%AC%E5%B0%BC%E4%BA%9A%E7%A1%AC%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E7%BD%97%E9%A9%AC%E5%B0%BC%E4%BA%9A%E7%A1%AC%E6%8B%89%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-20">
-    <div class="ex-h"><span class="idx">20</span><strong>臀推</strong><span class="en">Hip Thrust</span></div>
+  </article>
+<article class="ex" id="ex-30">
+    <div class="ex-h"><span class="idx">30</span><strong>臀推</strong><span class="en">Hip Thrust</span></div>
     <div class="ex-meta">目标肌群：<em>臀大肌 / 腘绳肌</em></div>
     
     <div class="flow">
@@ -1166,22 +1345,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <div class="blk errs"><h4>常见错误</h4><ul><li>用腰顶上去（练完腰酸而不是臀酸）</li><li>脚放太远导致腘绳代偿</li><li>幅度过大反弓腰椎</li></ul></div>
     </div>
     <div class="cue"><span><b>口诀：</b>顶到一条线，夹臀</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E8%87%80%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E8%87%80%E6%8E%A8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20%E6%95%99%E5%AD%A6%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-21">
-    <div class="ex-h"><span class="idx">21</span><strong>保加利亚分腿蹲</strong><span class="en">Bulgarian Split Squat</span></div>
-    <div class="ex-meta">目标肌群：<em>股四头 / 臀大肌（单侧）</em></div>
-    
-    <div class="flow">
-      <div class="step"><div class="k">① 起始位</div><p>后脚搭凳，前脚向前迈一步，重心放在前脚。</p></div>
-      <div class="step"><div class="k">② 执行</div><p>吸气，垂直下蹲到前腿大腿接近平行。</p></div>
-      <div class="step"><div class="k gray">③ 还原</div><p>呼气，前脚掌压地起身。</p></div>
-    </div>
-    <div class="two">
-      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>前膝方向跟脚尖一致</li><li>躯干略前倾，不后仰</li><li>弱侧先做，弱侧次数为准</li></ul></div>
-      <div class="blk errs"><h4>常见错误</h4><ul><li>前脚离凳太近，膝盖压力大</li><li>身体左右晃</li><li>后腿发力过多，前腿没练到</li></ul></div>
-    </div>
-    <div class="cue"><span><b>口诀：</b>前脚踩稳，垂直下沉</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E4%BF%9D%E5%8A%A0%E5%88%A9%E4%BA%9A%E5%88%86%E8%85%BF%E8%B9%B2%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E4%BF%9D%E5%8A%A0%E5%88%A9%E4%BA%9A%E5%88%86%E8%85%BF%E8%B9%B2%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-22">
-    <div class="ex-h"><span class="idx">22</span><strong>俯卧腿弯举</strong><span class="en">Lying Leg Curl</span></div>
+  </article>
+<article class="ex" id="ex-31">
+    <div class="ex-h"><span class="idx">31</span><strong>俯卧腿弯举</strong><span class="en">Lying Leg Curl</span></div>
     <div class="ex-meta">目标肌群：<em>腘绳肌</em></div>
     
     <div class="flow">
@@ -1194,8 +1360,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <div class="blk errs"><h4>常见错误</h4><ul><li>抬髋借力</li><li>甩腿完成</li><li>幅度不足，只做中段</li></ul></div>
     </div>
     <div class="cue"><span><b>口诀：</b>髋压住，脚跟拉向臀</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E4%BF%AF%E5%8D%A7%E8%85%BF%E5%BC%AF%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E4%BF%AF%E5%8D%A7%E8%85%BF%E5%BC%AF%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-23">
-    <div class="ex-h"><span class="idx">23</span><strong>弹力带侧向行走</strong><span class="en">Lateral Band Walk</span></div>
+  </article>
+<article class="ex" id="ex-32">
+    <div class="ex-h"><span class="idx">32</span><strong>弹力带侧向行走</strong><span class="en">Lateral Band Walk</span></div>
     <div class="ex-meta">目标肌群：<em>臀中肌 / 臀小肌</em></div>
     
     <div class="flow">
@@ -1208,8 +1375,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <div class="blk errs"><h4>常见错误</h4><ul><li>站太直，带子没张力</li><li>上体左右晃</li><li>步幅太大变成跨步</li></ul></div>
     </div>
     <div class="cue"><span><b>口诀：</b>半蹲、脚尖朝前、慢走</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%BC%B9%E5%8A%9B%E5%B8%A6%E4%BE%A7%E5%90%91%E8%A1%8C%E8%B5%B0%20%E8%87%80%E4%B8%AD%E8%82%8C%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%BC%B9%E5%8A%9B%E5%B8%A6%E4%BE%A7%E5%90%91%E8%A1%8C%E8%B5%B0%20%E8%87%80%E4%B8%AD%E8%82%8C%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
-  </article><article class="ex" id="ex-24">
-    <div class="ex-h"><span class="idx">24</span><strong>平板支撑</strong><span class="en">Plank</span></div>
+  </article>
+<article class="ex" id="ex-33">
+    <div class="ex-h"><span class="idx">33</span><strong>平板支撑</strong><span class="en">Plank</span></div>
     <div class="ex-meta">目标肌群：<em>腹横肌 / 腹直肌 / 核心稳定</em></div>
     <figure class="diagram"><svg viewBox="0 0 340 180" width="100%" role="img" aria-label="平板支撑身体一条线示意">
     <line x1="24" y1="152" x2="316" y2="152" stroke="#d5dade" stroke-width="1" stroke-dasharray="4 4"/>
@@ -1398,9 +1566,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
 
 <script>
 (function () {
-  var SECTIONS = {"plan": [["s1", "01", "身体数据"], ["s2", "02", "每周安排"], ["s3", "03", "动作清单"], ["s4", "04", "体态纠正"], ["s5", "05", "有氧"]], "ex": [["s9", "09", "图鉴导览"], ["s10", "10", "24 个动作"], ["s11", "11", "体态动作"]], "diet": [["s6", "06", "食堂饮食"]], "log": [["logtools", "", "打卡"], ["s7", "07", "睡眠"], ["s8", "08", "进度跟踪"]], "today": []};
-  var DAYS = {"1": {"n": "周一", "h": "上肢 A", "sub": "推 + 肩", "meta": "70 min · 热身 8′ + 力量 45′ + 有氧 15′", "items": [["哑铃卧推", "ex-1", "4 × 8–10", "7"], ["坐姿哑铃肩推", "ex-2", "3 × 10–12", "7"], ["高位下拉", "ex-3", "3 × 12", "7"], ["哑铃侧平举", "ex-4", "3 × 12–15", "7"], ["绳索面拉", "ex-5", "3 × 15", "6"], ["绳索下压", "ex-6", "3 × 12–15", "7"]], "rest": false}, "2": {"n": "周二", "h": "下肢 A", "sub": "股四头主导", "meta": "65 min · 热身 8′ + 力量 45′ + 核心 8′", "items": [["高脚杯深蹲", "ex-7", "4 × 10–12", "7"], ["腿举", "ex-8", "3 × 12", "7–8"], ["腿屈伸", "ex-9", "3 × 12–15", "7"], ["坐姿腿弯举", "ex-10", "3 × 12", "7"], ["站姿提踵", "ex-11", "3 × 15", "7"], ["死虫", "ex-12", "3 × 10 / 侧", "6"]], "rest": false}, "4": {"n": "周四", "h": "上肢 B", "sub": "拉 + 后链，纠正重点日", "meta": "70 min · 热身 8′ + 力量 50′ + 拉伸 8′", "items": [["坐姿绳索划船", "ex-13", "4 × 10–12", "7–8"], ["单臂哑铃划船", "ex-14", "3 × 10 / 侧", "7"], ["上斜哑铃卧推", "ex-15", "3 × 10–12", "7"], ["俯身反向飞鸟", "ex-16", "3 × 15", "6–7"], ["哑铃弯举", "ex-17", "3 × 12", "7"], ["农夫行走", "ex-18", "3 × 30 m", "7"]], "rest": false}, "5": {"n": "周五", "h": "下肢 B", "sub": "髋主导 + 单侧", "meta": "65 min · 热身 8′ + 力量 45′ + HIIT 12′", "items": [["罗马尼亚硬拉", "ex-19", "4 × 8–10", "7–8"], ["臀推", "ex-20", "4 × 10–12", "8"], ["保加利亚分腿蹲", "ex-21", "3 × 10 / 腿", "7"], ["俯卧腿弯举", "ex-22", "3 × 12", "7"], ["弹力带侧向行走", "ex-23", "3 × 15 步 / 向", "6"], ["平板支撑", "ex-24", "3 × 40″", "7"]], "rest": false}, "3": {"n": "周三", "h": "主动恢复", "sub": "不给身体加负荷，只做灵活性与纠正", "meta": "30–40 min · 快走 + 胸椎 + 圆肩纠正", "rest": false, "items": [["快走 / 椭圆", "", "30 分钟", "能说话"], ["门框胸部拉伸", "post-1", "2 × 30″/侧", "—"], ["靠墙天使 Wall Angel", "post-2", "3 × 10", "慢"], ["收下巴 Chin Tuck", "post-3", "3 × 10", "停 5″"]]}, "6": {"n": "周六", "h": "体态专项 + 核心", "sub": "圆肩与高低肩的针对性训练日", "meta": "50 min · 纠正训练 30′ + LISS 30′", "rest": false, "items": [["门框胸部拉伸", "post-1", "2 × 30″/侧", "—"], ["靠墙天使 Wall Angel", "post-2", "3 × 10", "慢"], ["俯卧 Y-T-W", "post-4", "3 × 10/字母", "小重量"], ["肩胛俯卧撑", "post-5", "3 × 12", "—"], ["侧平板（弱侧多 1 组）", "post-6", "3 × 30″/侧", "—"], ["快走 LISS", "", "30 分钟", "60–70%"]]}, "0": {"n": "周日", "h": "全休", "sub": "今天不训练。散步、拉伸、把下周的饭想好。", "meta": "完全休息 · 睡够 8 小时", "rest": true, "items": [["散步", "", "20–30 分钟", "随意"], ["全身静态拉伸", "", "10 分钟", "不痛"], ["备餐 / 采购", "", "—", "—"]]}};
-  var TABOF = {"s1": "plan", "s2": "plan", "s3": "plan", "s4": "plan", "s5": "plan", "s6": "diet", "s7": "log", "s8": "log", "s9": "ex", "s10": "ex", "s11": "ex", "ex-1": "ex", "ex-2": "ex", "ex-3": "ex", "ex-4": "ex", "ex-5": "ex", "ex-6": "ex", "ex-7": "ex", "ex-8": "ex", "ex-9": "ex", "ex-10": "ex", "ex-11": "ex", "ex-12": "ex", "ex-13": "ex", "ex-14": "ex", "ex-15": "ex", "ex-16": "ex", "ex-17": "ex", "ex-18": "ex", "ex-19": "ex", "ex-20": "ex", "ex-21": "ex", "ex-22": "ex", "ex-23": "ex", "ex-24": "ex", "post-1": "ex", "post-2": "ex", "post-3": "ex", "post-4": "ex", "post-5": "ex", "post-6": "ex"};
+  var SECTIONS = {"plan": [["s1", "01", "身体数据"], ["s2", "02", "每周安排"], ["s3", "03", "动作清单"], ["s4", "04", "体态纠正"], ["s5", "05", "有氧"]], "ex": [["s9", "09", "图鉴导览"], ["s10", "10", "33 个动作"], ["s11", "11", "体态动作"]], "diet": [["s6", "06", "食堂饮食"]], "log": [["logtools", "", "打卡"], ["s7", "07", "睡眠"], ["s8", "08", "进度跟踪"]], "today": []};
+  var DAYS = {"1": {"n": "周一", "h": "背", "sub": "拉 + 二头", "meta": "65 min · 热身 8′ + 力量 45′ + 拉伸 8′", "items": [["正手宽握高位下拉", "ex-1", "4 × 8–10", "7–8", "30 kg"], ["单臂坐姿划船", "ex-2", "4 × 10–12 / 侧", "7–8", "25 kg"], ["绳索直臂下压", "ex-3", "3 × 12–15", "7", "17.5 kg"], ["绳索面拉", "ex-4", "3 × 15", "6", "12.5 kg"], ["哑铃弯举", "ex-5", "3 × 12", "7", "6 kg"]], "rest": false}, "2": {"n": "周二", "h": "肩 + 核心", "sub": "推 + 纠正", "meta": "65 min · 热身 8′ + 肩 35′ + 核心 20′", "items": [["坐姿推肩机", "ex-6", "4 × 8–10", "8", "20 kg"], ["绳索侧平举", "ex-7", "4 × 12–15", "7", "5 kg"], ["绳索后束飞鸟", "ex-8", "4 × 12–15", "7", "5 kg"], ["绳索肩外旋", "ex-9", "3 × 15 / 侧", "6", "2.5 kg"], ["Pallof press 抗旋推", "ex-10", "3 × 10 / 侧", "6", "7.5 kg"], ["死虫", "ex-11", "3 × 10 / 侧", "6", "自重"]], "rest": false}, "4": {"n": "周四", "h": "臀腿", "sub": "髋主导 + 后链", "meta": "70 min · 热身 10′ + 力量 50′ + 拉伸 10′", "items": [["杠铃罗马尼亚硬拉", "ex-12", "4 × 8–10", "7–8", "30 kg"], ["反向哈克深蹲", "ex-13", "4 × 8–10", "8", "25 kg"], ["哑铃高脚杯深蹲", "ex-14", "3 × 10–12", "7", "14 kg"], ["坐姿腿弯举", "ex-15", "3 × 12–15", "7", "22.5 kg"], ["站姿提踵", "ex-16", "3 × 15", "7", "40 kg"], ["保加利亚分腿蹲", "ex-17", "3 × 10 / 腿", "7", "8 kg × 2"]], "rest": false}, "5": {"n": "周五", "h": "胸 + 三头", "sub": "两个推的肌群", "meta": "60 min · 热身 8′ + 力量 45′ + 拉伸 5′", "items": [["杠铃卧推", "ex-18", "4 × 6–8", "8", "35 kg"], ["坐姿上斜卧推", "ex-19", "4 × 8–12", "7–8", "25 kg"], ["辅助双杠臂屈伸", "ex-20", "3 × 8–12", "7", "辅助 25 kg"], ["蝴蝶机夹胸", "ex-21", "3 × 12–15", "7", "18 kg"], ["直杆绳索下压", "ex-22", "3 × 12–15", "7", "25 kg"]], "rest": false}, "3": {"n": "周三", "h": "主动恢复", "sub": "不给身体加负荷，只做灵活性与纠正", "meta": "30–40 min · 快走 + 胸椎 + 圆肩纠正", "rest": false, "items": [["快走 / 椭圆", "", "30 分钟", "能说话"], ["门框胸部拉伸", "post-1", "2 × 30″/侧", "—"], ["靠墙天使 Wall Angel", "post-2", "3 × 10", "慢"], ["收下巴 Chin Tuck", "post-3", "3 × 10", "停 5″"]]}, "6": {"n": "周六", "h": "体态专项 + 核心", "sub": "圆肩与高低肩的针对性训练日", "meta": "50 min · 纠正训练 30′ + LISS 30′", "rest": false, "items": [["门框胸部拉伸", "post-1", "2 × 30″/侧", "—"], ["靠墙天使 Wall Angel", "post-2", "3 × 10", "慢"], ["俯卧 Y-T-W", "post-4", "3 × 10/字母", "小重量"], ["肩胛俯卧撑", "post-5", "3 × 12", "—"], ["侧平板（弱侧多 1 组）", "post-6", "3 × 30″/侧", "—"], ["快走 LISS", "", "30 分钟", "60–70%"]]}, "0": {"n": "周日", "h": "全休", "sub": "今天不训练。散步、拉伸、把下周的饭想好。", "meta": "完全休息 · 睡够 8 小时", "rest": true, "items": [["散步", "", "20–30 分钟", "随意"], ["全身静态拉伸", "", "10 分钟", "不痛"], ["备餐 / 采购", "", "—", "—"]]}};
+  var TABOF = {"s1": "plan", "s2": "plan", "s3": "plan", "s4": "plan", "s5": "plan", "s6": "diet", "s7": "log", "s8": "log", "s9": "ex", "s10": "ex", "s11": "ex", "ex-1": "ex", "ex-2": "ex", "ex-3": "ex", "ex-4": "ex", "ex-5": "ex", "ex-6": "ex", "ex-7": "ex", "ex-8": "ex", "ex-9": "ex", "ex-10": "ex", "ex-11": "ex", "ex-12": "ex", "ex-13": "ex", "ex-14": "ex", "ex-15": "ex", "ex-16": "ex", "ex-17": "ex", "ex-18": "ex", "ex-19": "ex", "ex-20": "ex", "ex-21": "ex", "ex-22": "ex", "ex-23": "ex", "ex-24": "ex", "ex-25": "ex", "ex-26": "ex", "ex-27": "ex", "ex-28": "ex", "ex-29": "ex", "ex-30": "ex", "ex-31": "ex", "ex-32": "ex", "ex-33": "ex", "post-1": "ex", "post-2": "ex", "post-3": "ex", "post-4": "ex", "post-5": "ex", "post-6": "ex"};
   var TITLES = { today: '今天', plan: '训练计划', ex: '动作库', diet: '饮食', log: '记录' };
   var KEY = 'shape12.v1';
   var $ = function (s) { return document.querySelector(s); };
@@ -1412,10 +1580,25 @@ h3{font-size:15.5px;margin:24px 0 8px;}
   /* ---------- 存储 ---------- */
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   var DB = load();
-  if (!DB.start) DB.start = TODAY;
   if (!DB.checks) DB.checks = {};
   if (!DB.weights) DB.weights = [];
   function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
+  /* 首次启动必须落盘：否则用户隔几天才第一次打卡时，开始日会被写成那天，
+     前几天的进度凭空消失；一直不打卡则永远停在第 1 周第 1 天。 */
+  if (!DB.start) { DB.start = TODAY; save(); }
+
+  /* ---------- 跨日自愈 ----------
+     PWA 从后台恢复不会重新加载脚本，NOW/TODAY 还是打开那一刻的值，
+     第二天早上看到的是昨天的日期和昨天的训练日。日期一变就重载。 */
+  function dayChanged() { return ds(new Date()) !== TODAY; }
+  function checkRollover() {
+    if (document.hidden) return;
+    if (dayChanged()) location.reload();
+  }
+  document.addEventListener('visibilitychange', checkRollover);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) checkRollover(); });
+  /* 页面一直开着跨过零点，没有 visibilitychange 事件，靠定时器兜底 */
+  setInterval(checkRollover, 60000);
 
   /* ---------- 标签切换 ---------- */
   var cur = 'today';
@@ -1443,6 +1626,8 @@ h3{font-size:15.5px;margin:24px 0 8px;}
   function goTo(id) {
     var tab = TABOF[id];
     if (tab && tab !== cur) switchTab(tab, false);
+    /* 记下位置：刷新不丢、也能把某个动作的链接直接发出去 */
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
     requestAnimationFrame(function () {
       var el = document.getElementById(id);
       if (!el) return;
@@ -1462,7 +1647,11 @@ h3{font-size:15.5px;margin:24px 0 8px;}
     goTo(id);
   });
   document.querySelectorAll('.tabbar button').forEach(function (b) {
-    b.addEventListener('click', function () { switchTab(b.getAttribute('data-t')); });
+    b.addEventListener('click', function () {
+      /* 手动切页时清掉残留的 #ex-n，否则刷新会跳回上一个动作 */
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      switchTab(b.getAttribute('data-t'));
+    });
   });
   $('#toTop').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   window.addEventListener('scroll', function () {
@@ -1476,7 +1665,7 @@ h3{font-size:15.5px;margin:24px 0 8px;}
     var diff = Math.floor((t - s) / 86400000);
     if (diff < 0) diff = 0;
     var wk = Math.floor(diff / 7) + 1;
-    return { week: Math.min(wk, 12), day: diff + 1, raw: wk, pct: Math.min(100, Math.round(diff / 84 * 100)) };
+    return { week: Math.min(wk, 12), day: Math.min(diff + 1, 84), raw: wk, pct: Math.min(100, Math.round(diff / 84 * 100)) };
   }
 
   /* ---------- 今天 ---------- */
@@ -1499,7 +1688,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
     var rows = d.items.map(function (it, i) {
       var num = ('0' + (i + 1)).slice(-2);
       var inner = '<span class="i">' + num + '</span><span class="nm">' + it[0] + '</span>' +
-        '<span class="ss">' + it[2] + '</span>' + (it[1] ? '<span class="go">›</span>' : '');
+        '<span class="rt"><span class="ss">' + it[2] + '</span>' +
+        (it[4] ? '<span class="kg">' + it[4] + '</span>' : '') + '</span>' +
+        (it[1] ? '<span class="go">›</span>' : '');
       return it[1]
         ? '<a class="drow" href="#' + it[1] + '">' + inner + '</a>'
         : '<div class="drow">' + inner + '</div>';
@@ -1629,7 +1820,8 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       '<div class="setrow"><label>计划开始日期</label>' +
       '<input type="date" id="startDate" value="' + DB.start + '">' +
       '<button class="ghost" id="clearData" type="button">清空记录</button></div>' +
-      '<div class="hint">开始日期只影响「第几周」的显示和计划进度。打卡和体重按自然日期存，改日期不会丢数据。</div></div>';
+      '<div class="hint">开始日期只影响「第几周」的显示和计划进度。打卡和体重按自然日期存，改日期不会丢数据。</div>' +
+      '<div class="hint" style="margin:6px 0 0">版本 <b>b7d1954c</b>　·　打开时自动检查更新，有新版会自己刷新</div></div>';
 
     $('#logtools').innerHTML =
       '<div class="sec-h">体重趋势 <span class="badge soft">近 14 次</span></div>' + wHtml +
@@ -1673,6 +1865,26 @@ h3{font-size:15.5px;margin:24px 0 8px;}
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+
+  /* ---------- 自动更新 ----------
+     每次打开浏览器都会比对 sw.js 的字节，发现变化就装新 SW；
+     skipWaiting + clients.claim 让它立刻接管；接管那一刻刷新页面，
+     用户只管打开，不用手动清缓存。 */
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    var hadSW = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadSW) { hadSW = true; return; }      /* 首次安装不该多刷一次 */
+      var a = document.activeElement;
+      if (a && a.tagName === 'INPUT' && a.value) return;   /* 正在填体重，不打断 */
+      location.reload();
+    });
+    /* 从后台切回时主动查一次，不必等浏览器自己的轮询 */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      navigator.serviceWorker.getRegistration()
+        .then(function (r) { if (r) r.update(); }).catch(function () {});
     });
   }
 })();
