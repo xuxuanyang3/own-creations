@@ -1,5 +1,5 @@
 const Q = '';
-const C = 'shape12-b7d1954c';
+const C = 'shape12-0e6f4057';
 const CORE = './index.html' + Q;
 const TIMEOUT = 3000;
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png']

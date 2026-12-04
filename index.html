@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="12周塑形">
 <meta name="format-detection" content="telephone=no">
-<meta name="app-version" content="b7d1954c">
+<meta name="app-version" content="0e6f4057">
 <title>12 周塑形</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -420,6 +420,16 @@ h3{font-size:15.5px;margin:24px 0 8px;}
 .drow .nm{flex:1;font-weight:500;line-height:1.4;}
 .drow .nm em{font-style:normal;font-size:11.5px;color:var(--ink-3);display:block;font-weight:400;}
 .drow .ss{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.prep{margin:12px 0 10px;padding:11px 13px;border-radius:11px;background:#f2f8f5;border:1px solid #dfeae4;}
+.prep.cool{background:#f6f7f9;border-color:#e5e8ec;}
+.prep-h{font-size:11px;font-weight:600;letter-spacing:.06em;color:#0f6e56;margin-bottom:7px;}
+.prep.cool .prep-h{color:#66707a;}
+.prep-h span{font-weight:400;color:#8d959d;letter-spacing:0;margin-left:6px;}
+.prep ul{list-style:none;margin:0;padding:0;}
+.prep li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  font-size:12.5px;line-height:1.85;color:#33414b;}
+.prep li em{font-style:normal;color:#8d959d;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.prep li a{color:#0f6e56;text-decoration:none;border-bottom:1px dotted rgba(15,110,86,.45);}
 .drow .rt{display:flex;flex-direction:column;align-items:flex-end;gap:2px;}.drow .kg{font-size:10.5px;font-weight:600;color:#2c7a52;background:#e6f3ea;border-radius:4px;padding:1px 5px;white-space:nowrap;font-variant-numeric:tabular-nums;}.drow .go{color:var(--teal);font-size:16px;line-height:1;opacity:.55;}
 .chk{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .chk button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 13px;
@@ -452,7 +462,7 @@ h3{font-size:15.5px;margin:24px 0 8px;}
   color:var(--ink);background:#fff;display:block;}
 .quick a b{font-size:13.5px;font-weight:600;display:block;margin-bottom:3px;}
 .quick a span{font-size:11.5px;color:var(--ink-3);}
-/* 记录工具 */
+/* 我的工具 */
 .card-soft{border:1px solid var(--line);border-radius:13px;padding:15px 16px;background:#fff;margin:0 0 14px;}
 .wsum{display:flex;align-items:baseline;gap:10px;margin:2px 0 2px;}
 .wsum .big{font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
@@ -542,7 +552,7 @@ h3{font-size:15.5px;margin:24px 0 8px;}
 <div class="sec-h">快速进入</div>
 <div class="quick">
   <a href="#s3"><b>今天的动作清单</b><span>组数 · RPE · 要领</span></a>
-  <a href="#s10"><b>动作怎么做</b><span>24 个动作三段拆解</span></a>
+  <a href="#s10"><b>动作怎么做</b><span>36 个动作图解</span></a>
   <a href="#s4"><b>圆肩 / 高低肩</b><span>先松解再强化</span></a>
   <a href="#s8"><b>进度怎么跟踪</b><span>指标与调整规则</span></a>
 </div>
@@ -581,20 +591,25 @@ h3{font-size:15.5px;margin:24px 0 8px;}
   <div class="note ok">
     <b>判断进度不要只看体重。</b>12 周后你可能只轻了 2–3 kg，但腰围少 5 cm、肩背变宽、体脂降 4 个点——这才是塑形成功的样子。体重秤每周只波动一次参考值，看周平均。
   </div>
+
+  <div class="note">
+    <b>方法说明：</b>BMR 用 Mifflin-St Jeor 公式（1670 kcal），TDEE = BMR × 1.55（每周 3–5 练），目标摄入 = TDEE − 340 kcal。体脂取自手动测量，误差约 ±3–5%。食物热量按常见食物成分表近似值计算，实际有 ±10% 波动。</div>
+  <div class="note warn">
+    <b>安全边界：</b>本方案是训练与营养框架，不构成医疗建议。出现关节持续疼痛、麻木、夜间痛，或高低肩伴随脊柱外观异常，请先就诊骨科/康复科。所有动作在无痛范围内完成，疼痛不是「练到位」。</div>
 </section><section id="s2">
   <h2><span class="num">02</span>每周训练安排</h2>
-  <p class="lead">4 个力量日 + 1 天体态专项 + 1 天主动恢复 + 1 天全休。每次 60–75 分钟。你有 2 小时可用，但力量训练 70 分钟就到饱和点了，多出来的时间拿去走路比硬耗更划算。</p>
+  <p class="lead">4 个力量日 + 1 天体态专项 + 1 天主动恢复 + 1 天全休。每次 65–70 分钟，热身和放松单独列出。你有 2 小时可用，但力量训练 70 分钟就到饱和点了，多出来的时间拿去走路比硬耗更划算。</p>
 
   <div class="week">
     <div class="day train">
       <div class="dow">周一</div>
       <span class="tag">背<br>拉 + 二头</span>
-      <div class="meta">65 min<br>5 个动作<br>17 组</div>
+      <div class="meta">70 min<br>7 个动作<br>21 组</div>
     </div>
     <div class="day train">
       <div class="dow">周二</div>
       <span class="tag">肩 + 核心<br>推 + 纠正</span>
-      <div class="meta">65 min<br>6 个动作<br>21 组</div>
+      <div class="meta">70 min<br>6 个动作<br>21 组</div>
     </div>
     <div class="day rest">
       <div class="dow">周三</div>
@@ -609,7 +624,7 @@ h3{font-size:15.5px;margin:24px 0 8px;}
     <div class="day train">
       <div class="dow">周五</div>
       <span class="tag">胸 + 三头<br>推的两个肌群</span>
-      <div class="meta">60 min<br>5 个动作<br>17 组</div>
+      <div class="meta">65 min<br>5 个动作<br>16 组</div>
     </div>
     <div class="day post">
       <div class="dow">周六</div>
@@ -625,47 +640,54 @@ h3{font-size:15.5px;margin:24px 0 8px;}
   <p class="legend">绿色 = 力量日；蓝色 = 低强度专项日。若某周只能来 3 天，优先保留周一、周四、周五。</p>
 
   <div class="note">
-    <b>为什么这么排？</b>背和肩连着两天，但一个是拉、一个是推，肌群不重叠，24 小时足够恢复；腿单独隔到周四，是因为腿日疲劳最重，不能被前后的训练拖累；胸放周五，周六只有低强度体态训练，不影响胸的恢复。唯一要避免的是把腿日和背日排在一起——硬拉和深蹲都吃下背，连着练会让腰先垮。
+    <b>为什么这么排？</b>背和肩连着两天，<b>主项</b>不重叠——一个是拉、一个是推。但后束、肩袖和肩胛稳定肌这两天都在练（周一面拉 + Y 举 + 外旋，周二后束飞鸟 + 外旋），这是刻意安排的：体态纠正靠频率不靠单次容量，每次 2–4 组、两天合计控制在 15 组以内，比一次练到力竭有效得多。腿单独隔到周四，是因为腿日疲劳最重，不能被前后训练拖累；胸放周五，周六只有低强度体态训练，不影响胸的恢复。唯一要避免的是把腿日和背日排在一起——硬拉和深蹲都吃下背，连着练会让腰先垮。
   </div>
 
   <div class="note warn">
-    <b>总组数和原来基本持平（75 对 76），但换了地方：</b>砍掉重复的三个蹲、两个划船，腾出的组数全部补到原来的缺口上——腿后侧、肩后束、肩外旋、核心抗旋。胸背腿的组数一组没加。如果第二周觉得恢复不过来，先砍孤立动作（侧平举、弯举、下压），别砍腿后侧和核心。
+    <b>力量组数 78（原 76）：</b>背日把单臂坐姿划船<b>换成</b>胸支撑划船（卸掉腰部压力），另加俯卧 Y 举 3 组、肩外旋 2 组；胸日把蝴蝶机夹胸<b>换成</b>绳索交叉夹胸，并把上斜提到第一位；腿日只补热身与拉伸，动作没动。如果第二周觉得恢复不过来，先砍孤立动作（侧平举、弯举、下压），别砍腿后侧和核心。
   </div>
 </section><section id="s3">
   <h2><span class="num">03</span>四个力量日的动作清单</h2>
   <p class="lead">组 × 次 后面的绿色标签是你现在的工作重量，按它练，能标准做满上限再加一档。RPE 是主观强度：RPE 7 = 还能再做 3 次，RPE 8 = 还能再做 2 次。新手一律从 RPE 6–7 起步，前两周宁轻不重。</p>
 
     <div class="card">
-    <div class="card-h"><strong>周一 · 背（拉 + 二头）</strong><span>65 min · 热身 8′ + 力量 45′ + 拉伸 8′</span></div>
+    <div class="card-h"><strong>周一 · 背（拉 + 二头）</strong><span>70 min · 热身 8′ + 力量 57′ + 拉伸 5′</span></div>
+    <div class="warm"><div class="prep-h">热身 · 激活 <span>8 分钟</span></div><ul><li>快走 / 椭圆<em>3 分钟</em></li><li><a class="xlink" href="#post-1">门框胸部拉伸</a><em>30″ / 侧</em></li><li><a class="xlink" href="#post-2">靠墙天使 Wall Angel</a><em>2 × 10</em></li><li><a class="xlink" href="#ex-4">弹力带面拉（轻）</a><em>2 × 15</em></li><li><a class="xlink" href="#ex-35">俯卧 Y 举（空手）</a><em>1 × 10</em></li></ul></div>
     <table class="tight stack">
       <thead><tr><th>动作</th><th>组 × 次</th><th>RPE</th><th>休息</th><th>要领</th></tr></thead>
       <tbody>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-1">正手宽握高位下拉</a><span class="en"> Lat Pulldown (Pronated)</span></td><td class="num-cell" data-l="组 × 次">4 × 8–10<span class="kg">30 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">先沉肩再拉，杆拉到锁骨上沿，身体别后仰借力</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-2">单臂坐姿划船</a><span class="en"> Single-Arm Seated Row</span></td><td class="num-cell" data-l="组 × 次">4 × 10–12 / 侧<span class="kg">25 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">躯干别跟着转，肘贴身体往后拉，末端把肩胛挤紧</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-3">绳索直臂下压</a><span class="en"> Straight-Arm Pulldown</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15<span class="kg">17.5 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">75″</td><td data-l="要领">手臂几乎伸直，用背阔把杆压向大腿前侧，肘角不变</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-4">绳索面拉</a><span class="en"> Face Pull</span></td><td class="num-cell" data-l="组 × 次">3 × 15<span class="kg">12.5 kg</span></td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">拉到额头高度，末端外旋（拳心朝上），肩胛往后下收</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-5">哑铃弯举</a><span class="en"> Dumbbell Curl</span></td><td class="num-cell" data-l="组 × 次">3 × 12<span class="kg">6 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">大臂夹紧身体不动，只动小臂，别用腰甩起来</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-4">绳索面拉</a><span class="en"> Face Pull</span></td><td class="num-cell" data-l="组 × 次">3 × 15<span class="kg">10 kg</span></td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">拉到额头高度，末端拳心朝上，肩胛往后下收</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-1">正手宽握高位下拉</a><span class="en"> Lat Pulldown (Pronated)</span></td><td class="num-cell" data-l="组 × 次">4 × 8–10<span class="kg">30 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">先沉肩再拉，杆到锁骨上沿，身体别后仰借力</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-34">胸支撑划船</a><span class="en"> Chest-Supported Row</span></td><td class="num-cell" data-l="组 × 次">3 × 10–12<span class="kg">25 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">胸口贴死垫子，肘往口袋方向拉，末端停 1 秒</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-35">俯卧 Y 举</a><span class="en"> Prone Y Raise</span></td><td class="num-cell" data-l="组 × 次">3 × 12<span class="kg">2 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">拇指朝上，只用肩胛抬起，脖子别后仰</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-3">绳索直臂下压</a><span class="en"> Straight-Arm Pulldown</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15<span class="kg">17.5 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">75″</td><td data-l="要领">手臂几乎伸直，用背阔压向大腿前侧，肘角不变</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-9">绳索肩外旋</a><span class="en"> Cable External Rotation</span></td><td class="num-cell" data-l="组 × 次">2 × 15 / 侧<span class="kg">2.5 kg</span></td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">大臂夹紧身体，只转小臂，轻到能慢放 3 秒</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-5">哑铃弯举</a><span class="en"> Dumbbell Curl</span></td><td class="num-cell" data-l="组 × 次">3 × 12<span class="kg">6 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">大臂固定不动，只动小臂，别用腰甩起来</td></tr>
       </tbody>
     </table>
+    <div class="cool"><div class="prep-h">放松 · 拉伸 <span>5 分钟</span></div><ul><li>背阔肌拉伸<em>30″ / 侧</em></li><li>跪姿胸椎旋转<em>8 / 侧</em></li><li>婴儿式<em>60″</em></li><li>腹式呼吸<em>5 次</em></li></ul></div>
   </div>
 
   <div class="card">
-    <div class="card-h"><strong>周二 · 肩 + 核心（推 + 纠正）</strong><span>65 min · 热身 8′ + 肩 35′ + 核心 20′</span></div>
+    <div class="card-h"><strong>周二 · 肩 + 核心（推 + 纠正）</strong><span>70 min · 热身 7′ + 力量 58′ + 拉伸 5′</span></div>
+    <div class="warm"><div class="prep-h">热身 · 激活 <span>7 分钟</span></div><ul><li>快走 / 椭圆<em>3 分钟</em></li><li>手臂画圈<em>前后各 10</em></li><li><a class="xlink" href="#ex-4">弹力带面拉（轻）</a><em>2 × 15</em></li><li><a class="xlink" href="#post-4">俯卧 Y-T-W</a><em>1 × 8 / 字母</em></li></ul></div>
     <table class="tight stack">
       <thead><tr><th>动作</th><th>组 × 次</th><th>RPE</th><th>休息</th><th>要领</th></tr></thead>
       <tbody>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-6">坐姿推肩机</a><span class="en"> Machine Shoulder Press</span></td><td class="num-cell" data-l="组 × 次">4 × 8–10<span class="kg">20 kg</span></td><td class="num-cell" data-l="RPE">8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">背贴靠垫，推到手臂接近伸直即止，顶住时肩不要耸</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-7">绳索侧平举</a><span class="en"> Cable Lateral Raise</span></td><td class="num-cell" data-l="组 × 次">4 × 12–15<span class="kg">5 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">肘微屈，抬到与肩同高就停，靠肩侧发力不是靠甩</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-8">绳索后束飞鸟</a><span class="en"> Cable Rear Delt Fly</span></td><td class="num-cell" data-l="组 × 次">4 × 12–15<span class="kg">5 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">往两侧打开，不是往后拉；肘的高度不低于手腕</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-9">绳索肩外旋</a><span class="en"> Cable External Rotation</span></td><td class="num-cell" data-l="组 × 次">3 × 15 / 侧<span class="kg">2.5 kg</span></td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">大臂夹紧躯干，只转小臂，重量轻到能慢放 3 秒</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-10">Pallof press 抗旋推</a><span class="en"> Pallof Press</span></td><td class="num-cell" data-l="组 × 次">3 × 10 / 侧<span class="kg">7.5 kg</span></td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">侧对滑轮，双手向前推出，抗住把身体拉转的力，骨盆不转</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-11">死虫</a><span class="en"> Dead Bug</span></td><td class="num-cell" data-l="组 × 次">3 × 10 / 侧<span class="kg">自重</span></td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">腰全程贴地，对侧手脚慢慢伸出，别憋气</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-6">坐姿推肩机</a><span class="en"> Machine Shoulder Press</span></td><td class="num-cell" data-l="组 × 次">4 × 8–10<span class="kg">20 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">背贴靠垫，下放到耳侧高度，肘不锁死</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-7">哑铃侧平举</a><span class="en"> DB Lateral Raise</span></td><td class="num-cell" data-l="组 × 次">4 × 12–15<span class="kg">5 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">小指略高于拇指，抬到肩高即停，别甩</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-8">绳索后束飞鸟</a><span class="en"> Cable Rear Delt Fly</span></td><td class="num-cell" data-l="组 × 次">4 × 12–15<span class="kg">5 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">拉向斜后方，末端肩胛后收，别耸肩</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-9">绳索肩外旋</a><span class="en"> Cable External Rotation</span></td><td class="num-cell" data-l="组 × 次">3 × 15 / 侧<span class="kg">2.5 kg</span></td><td class="num-cell" data-l="RPE">6</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">大臂夹紧身体，只转小臂，慢放</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-10">Pallof press 抗旋推</a><span class="en"> Pallof Press</span></td><td class="num-cell" data-l="组 × 次">3 × 10 / 侧<span class="kg">7.5 kg</span></td><td class="num-cell" data-l="RPE">6–7</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">侧对绳索，双手前推抗住旋转，骨盆不跟着转</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-11">死虫</a><span class="en"> Dead Bug</span></td><td class="num-cell" data-l="组 × 次">3 × 10 / 侧<span class="kg">自重</span></td><td class="num-cell" data-l="RPE">5–6</td><td class="num-cell" data-l="休息">45″</td><td data-l="要领">腰全程贴地，对侧手脚缓慢伸展</td></tr>
       </tbody>
     </table>
+    <div class="cool"><div class="prep-h">放松 · 拉伸 <span>5 分钟</span></div><ul><li>上斜方肌拉伸<em>20″ / 侧</em></li><li><a class="xlink" href="#post-1">门框胸部拉伸</a><em>30″ / 侧</em></li><li>颈后侧拉伸<em>20″ / 侧</em></li><li>腹式呼吸<em>5 次</em></li></ul></div>
   </div>
 
   <div class="card">
-    <div class="card-h"><strong>周四 · 臀腿（髋主导 + 后链）</strong><span>70 min · 热身 10′ + 力量 50′ + 拉伸 10′</span></div>
+    <div class="card-h"><strong>周四 · 臀腿（髋主导 + 后链）</strong><span>70 min · 热身 10′ + 力量 55′ + 拉伸 5′</span></div>
+    <div class="warm"><div class="prep-h">热身 · 激活 <span>10 分钟</span></div><ul><li>快走 / 椭圆<em>4 分钟</em></li><li>髋绕环<em>10 / 侧</em></li><li><a class="xlink" href="#ex-30">臀桥（空手）</a><em>2 × 15</em></li><li><a class="xlink" href="#ex-32">弹力带侧向行走</a><em>2 × 12 / 侧</em></li><li><a class="xlink" href="#ex-12">空杆罗马尼亚硬拉</a><em>1 × 10</em></li></ul></div>
     <table class="tight stack">
       <thead><tr><th>动作</th><th>组 × 次</th><th>RPE</th><th>休息</th><th>要领</th></tr></thead>
       <tbody>
@@ -677,21 +699,26 @@ h3{font-size:15.5px;margin:24px 0 8px;}
         <tr><td data-l="动作"><a class="xlink" href="#ex-17">保加利亚分腿蹲</a><span class="en"> Bulgarian Split Squat</span></td><td class="num-cell" data-l="组 × 次">3 × 10 / 腿<span class="kg">8 kg × 2</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">后脚搭凳，前脚踩稳，下蹲时骨盆保持水平——两侧差异会在这里暴露</td></tr>
       </tbody>
     </table>
+  <div class="cool"><div class="prep-h">放松 · 拉伸 <span>5 分钟</span></div><ul><li>髋屈肌拉伸（半跪）<em>30″ / 侧</em></li><li>腘绳肌拉伸<em>30″ / 侧</em></li><li>臀肌拉伸（4 字）<em>30″ / 侧</em></li><li>小腿拉伸<em>30″ / 侧</em></li></ul></div>
   </div>
 
   <div class="card">
-    <div class="card-h"><strong>周五 · 胸 + 三头（两个推的肌群）</strong><span>60 min · 热身 8′ + 力量 45′ + 拉伸 5′</span></div>
+    <div class="card-h"><strong>周五 · 胸 + 三头（上胸优先）</strong><span>65 min · 热身 8′ + 力量 52′ + 拉伸 5′</span></div>
+    <div class="warm"><div class="prep-h">热身 · 激活 <span>8 分钟</span></div><ul><li>快走 / 椭圆<em>3 分钟</em></li><li>手臂画圈<em>前后各 10</em></li><li><a class="xlink" href="#ex-9">弹力带肩外旋</a><em>2 × 15 / 侧</em></li><li><a class="xlink" href="#post-4">俯卧 Y-T-W</a><em>1 × 8 / 字母</em></li><li><a class="xlink" href="#ex-18">空杆卧推</a><em>1 × 15</em></li></ul></div>
     <table class="tight stack">
       <thead><tr><th>动作</th><th>组 × 次</th><th>RPE</th><th>休息</th><th>要领</th></tr></thead>
       <tbody>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-18">杠铃卧推</a><span class="en"> Barbell Bench Press</span></td><td class="num-cell" data-l="组 × 次">4 × 6–8<span class="kg">35 kg</span></td><td class="num-cell" data-l="RPE">8</td><td class="num-cell" data-l="休息">120″</td><td data-l="要领">肩胛后收贴凳，杠落到乳线附近，肘与躯干约 45–60°</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-19">坐姿上斜卧推</a><span class="en"> Incline Dumbbell Press</span></td><td class="num-cell" data-l="组 × 次">4 × 8–12<span class="kg">25 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">靠背 30–45°，别推太高，用胸上侧发力</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-20">辅助双杠臂屈伸</a><span class="en"> Assisted Dip</span></td><td class="num-cell" data-l="组 × 次">3 × 8–12<span class="kg">辅助 25 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">肘朝后不外张，身体前倾练胸、直立练三头，肩别耸</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-21">蝴蝶机夹胸</a><span class="en"> Pec Deck</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15<span class="kg">18 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">肘角固定不变成推，夹到胸前停 1 秒</td></tr>
-        <tr><td data-l="动作"><a class="xlink" href="#ex-22">直杆绳索下压</a><span class="en"> Triceps Pushdown</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15<span class="kg">25 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">大臂夹紧身体不动，只动小臂，底端停 1 秒</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-19">上斜哑铃卧推</a><span class="en"> Incline DB Press</span></td><td class="num-cell" data-l="组 × 次">4 × 8–12<span class="kg">12 kg / 只</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">凳角 30°，下放到锁骨两侧，肘保持 45°</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-18">杠铃卧推</a><span class="en"> Bench Press</span></td><td class="num-cell" data-l="组 × 次">3 × 6–8<span class="kg">35 kg</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">120″</td><td data-l="要领">肩胛后收下沉贴凳，杠落在乳头连线，不塌肩</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-20">辅助双杠臂屈伸</a><span class="en"> Assisted Dip</span></td><td class="num-cell" data-l="组 × 次">3 × 8–12<span class="kg">25 kg 辅助</span></td><td class="num-cell" data-l="RPE">7–8</td><td class="num-cell" data-l="休息">90″</td><td data-l="要领">上身前倾约 30°，下到肩略低于肘，别耸肩</td></tr>
+        
+        <tr><td data-l="动作"><a class="xlink" href="#ex-36">绳索交叉夹胸</a><span class="en"> Cable Crossover (High-to-Low)</span></td><td class="num-cell" data-l="组 × 次">3 × 12–15<span class="kg">7.5 kg / 侧</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">从高处往腹前画弧夹紧，末端停 1 秒</td></tr>
+        <tr><td data-l="动作"><a class="xlink" href="#ex-22">绳索下压</a><span class="en"> Cable Pushdown</span></td><td class="num-cell" data-l="组 × 次">3 × 10–12<span class="kg">20 kg</span></td><td class="num-cell" data-l="RPE">7</td><td class="num-cell" data-l="休息">60″</td><td data-l="要领">大臂夹紧身体不动，只动小臂，末端不锁死</td></tr>
       </tbody>
     </table>
+    <div class="cool"><div class="prep-h">放松 · 拉伸 <span>5 分钟</span></div><ul><li><a class="xlink" href="#post-1">门框胸部拉伸（低/中/高）</a><em>各 30″ / 侧</em></li><li>三头过顶拉伸<em>20″ / 侧</em></li><li>跪姿胸椎伸展<em>60″</em></li><li>腹式呼吸<em>5 次</em></li></ul></div>
   </div>
+
 
   <h3>进阶规则（12 周怎么加重量）</h3>
   <ul class="plain">
@@ -812,9 +839,9 @@ h3{font-size:15.5px;margin:24px 0 8px;}
   </div>
 
   <h3>动作索引（点击跳转）</h3>
-  <div class="exidx"><a href="#ex-1"><span class="i">01</span>高位下拉</a><a href="#ex-2"><span class="i">02</span>单臂哑铃划船</a><a href="#ex-3"><span class="i">03</span>绳索直臂下压</a><a href="#ex-4"><span class="i">04</span>绳索面拉</a><a href="#ex-5"><span class="i">05</span>哑铃弯举</a><a href="#ex-6"><span class="i">06</span>坐姿推肩机</a><a href="#ex-7"><span class="i">07</span>哑铃侧平举</a><a href="#ex-8"><span class="i">08</span>绳索后束飞鸟</a><a href="#ex-9"><span class="i">09</span>绳索肩外旋</a><a href="#ex-10"><span class="i">10</span>Pallof press 抗旋推</a><a href="#ex-11"><span class="i">11</span>死虫</a><a href="#ex-12"><span class="i">12</span>罗马尼亚硬拉</a><a href="#ex-13"><span class="i">13</span>反向哈克深蹲</a><a href="#ex-14"><span class="i">14</span>高脚杯深蹲</a><a href="#ex-15"><span class="i">15</span>坐姿腿弯举</a><a href="#ex-16"><span class="i">16</span>站姿提踵</a><a href="#ex-17"><span class="i">17</span>保加利亚分腿蹲</a><a href="#ex-18"><span class="i">18</span>杠铃卧推</a><a href="#ex-19"><span class="i">19</span>上斜哑铃卧推</a><a href="#ex-20"><span class="i">20</span>辅助双杠臂屈伸</a><a href="#ex-21"><span class="i">21</span>蝴蝶机夹胸</a><a href="#ex-22"><span class="i">22</span>绳索下压</a><a href="#ex-23"><span class="i">23</span>哑铃卧推</a><a href="#ex-24"><span class="i">24</span>坐姿哑铃肩推</a><a href="#ex-25"><span class="i">25</span>腿举</a><a href="#ex-26"><span class="i">26</span>腿屈伸</a><a href="#ex-27"><span class="i">27</span>坐姿绳索划船</a><a href="#ex-28"><span class="i">28</span>俯身反向飞鸟</a><a href="#ex-29"><span class="i">29</span>农夫行走</a><a href="#ex-30"><span class="i">30</span>臀推</a><a href="#ex-31"><span class="i">31</span>俯卧腿弯举</a><a href="#ex-32"><span class="i">32</span>弹力带侧向行走</a><a href="#ex-33"><span class="i">33</span>平板支撑</a></div>
+  <div class="exidx"><a href="#ex-1"><span class="i">01</span>高位下拉</a><a href="#ex-2"><span class="i">02</span>单臂哑铃划船</a><a href="#ex-3"><span class="i">03</span>绳索直臂下压</a><a href="#ex-4"><span class="i">04</span>绳索面拉</a><a href="#ex-5"><span class="i">05</span>哑铃弯举</a><a href="#ex-6"><span class="i">06</span>坐姿推肩机</a><a href="#ex-7"><span class="i">07</span>哑铃侧平举</a><a href="#ex-8"><span class="i">08</span>绳索后束飞鸟</a><a href="#ex-9"><span class="i">09</span>绳索肩外旋</a><a href="#ex-10"><span class="i">10</span>Pallof press 抗旋推</a><a href="#ex-11"><span class="i">11</span>死虫</a><a href="#ex-12"><span class="i">12</span>罗马尼亚硬拉</a><a href="#ex-13"><span class="i">13</span>反向哈克深蹲</a><a href="#ex-14"><span class="i">14</span>高脚杯深蹲</a><a href="#ex-15"><span class="i">15</span>坐姿腿弯举</a><a href="#ex-16"><span class="i">16</span>站姿提踵</a><a href="#ex-17"><span class="i">17</span>保加利亚分腿蹲</a><a href="#ex-18"><span class="i">18</span>杠铃卧推</a><a href="#ex-19"><span class="i">19</span>上斜哑铃卧推</a><a href="#ex-20"><span class="i">20</span>辅助双杠臂屈伸</a><a href="#ex-21"><span class="i">21</span>蝴蝶机夹胸</a><a href="#ex-22"><span class="i">22</span>绳索下压</a><a href="#ex-23"><span class="i">23</span>哑铃卧推</a><a href="#ex-24"><span class="i">24</span>坐姿哑铃肩推</a><a href="#ex-25"><span class="i">25</span>腿举</a><a href="#ex-26"><span class="i">26</span>腿屈伸</a><a href="#ex-27"><span class="i">27</span>坐姿绳索划船</a><a href="#ex-28"><span class="i">28</span>俯身反向飞鸟</a><a href="#ex-29"><span class="i">29</span>农夫行走</a><a href="#ex-30"><span class="i">30</span>臀推</a><a href="#ex-31"><span class="i">31</span>俯卧腿弯举</a><a href="#ex-32"><span class="i">32</span>弹力带侧向行走</a><a href="#ex-33"><span class="i">33</span>平板支撑</a><a href="#ex-34"><span class="i">34</span>胸支撑划船</a><a href="#ex-35"><span class="i">35</span>俯卧 Y 举</a><a href="#ex-36"><span class="i">36</span>绳索交叉夹胸</a></div>
 </section><section id="s10">
-  <h2><span class="num">10</span>33 个动作的三段拆解</h2>
+  <h2><span class="num">10</span>36 个动作的三段拆解</h2>
   <p class="lead">按训练日排列，最后 11 个是备选动作，某个动作练不下去时从里面换。每个动作都有起始位、执行、还原三段，配自检点、常见错误和一句口诀。</p>
 <div class="daytag">周一 · 背（拉 + 二头）</div>
 <article class="ex" id="ex-1">
@@ -1402,6 +1429,40 @@ h3{font-size:15.5px;margin:24px 0 8px;}
     </div>
     <div class="cue"><span><b>口诀：</b>一条直线，正常呼吸</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E5%B9%B3%E6%9D%BF%E6%94%AF%E6%92%91%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E5%B9%B3%E6%9D%BF%E6%94%AF%E6%92%91%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
   </article>
+
+  <article class="ex" id="ex-34">
+    <div class="ex-h"><span class="idx">34</span><strong>胸支撑划船</strong><span class="en">Chest-Supported Row</span></div>
+    <div class="ex-meta">目标肌群：<em>中背 / 菱形肌 / 后三角</em></div>
+    <div class="flow"><div class="step"><div class="k">① 起始位</div><p>胸口贴紧斜垫，双手握把，手臂自然下垂。</p></div><div class="step"><div class="k">② 执行</div><p>肩胛先收，肘贴着身体往腰侧拉。</p></div><div class="step"><div class="k gray">③ 还原</div><p>慢放 3 秒，肩胛不完全松开。</p></div></div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>胸口全程不离垫</li><li>肩不耸起来</li><li>末端停 1 秒夹紧</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>用腰把身体带起来</li><li>耸肩拉着走</li><li>只做半程就放</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>胸口贴死，肘往口袋拉</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E8%83%B8%E6%94%AF%E6%92%91%E5%88%92%E8%88%B9%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E8%83%B8%E6%94%AF%E6%92%91%E5%88%92%E8%88%B9%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
+  <article class="ex" id="ex-35">
+    <div class="ex-h"><span class="idx">35</span><strong>俯卧 Y 举</strong><span class="en">Prone Y Raise</span></div>
+    <div class="ex-meta">目标肌群：<em>下斜方肌</em></div>
+    <div class="flow"><div class="step"><div class="k">① 起始位</div><p>俯卧在上斜凳（30–45°），拇指朝上，手臂摆成 Y 字。</p></div><div class="step"><div class="k">② 执行</div><p>只靠肩胛下沉后收把手臂抬起来。</p></div><div class="step"><div class="k gray">③ 还原</div><p>慢放到底，肩胛保持轻微张力。</p></div></div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>脖子不后仰</li><li>拇指始终朝上</li><li>腰不发力顶起</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>用耸肩代替肩胛动作</li><li>抬成「飞鸟」那样外展</li><li>甩上去再掉下来</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>拇指朝上，抬到耳朵高度</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E4%BF%AF%E5%8D%A7%20Y%20%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E4%BF%AF%E5%8D%A7%20Y%20%E4%B8%BE%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
+  <article class="ex" id="ex-36">
+    <div class="ex-h"><span class="idx">36</span><strong>绳索交叉夹胸</strong><span class="en">Cable Crossover (High-to-Low)</span></div>
+    <div class="ex-meta">目标肌群：<em>胸大肌下束 / 内侧</em></div>
+    <div class="flow"><div class="step"><div class="k">① 起始位</div><p>两侧滑轮调到最高，前后站姿，身体略前倾。</p></div><div class="step"><div class="k">② 执行</div><p>把手从高处向腹前画弧夹紧，末端停 1 秒。</p></div><div class="step"><div class="k gray">③ 还原</div><p>慢放到胸口高度，全程保持张力。</p></div></div>
+    <div class="two">
+      <div class="blk"><h4>自检点（做之前先过一遍）</h4><ul><li>肘微屈且角度固定</li><li>身体前倾别过度</li><li>末端真的夹紧</li></ul></div>
+      <div class="blk errs"><h4>常见错误</h4><ul><li>用手臂推代替夹</li><li>重量过大失去控制</li><li>耸肩、塌腰</li></ul></div>
+    </div>
+    <div class="cue"><span><b>口诀：</b>高处往下夹，末端停一秒</span><div class="vid"><a href="https://search.bilibili.com/all?keyword=%E7%BB%B3%E7%B4%A2%E4%BA%A4%E5%8F%89%E5%A4%B9%E8%83%B8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C" target="_blank" rel="noopener">B站教学</a><a class="yt" href="https://www.youtube.com/results?search_query=%E7%BB%B3%E7%B4%A2%E4%BA%A4%E5%8F%89%E5%A4%B9%E8%83%B8%20%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%20tutorial" target="_blank" rel="noopener">YouTube</a></div></div>
+  </article>
+
 </section><section id="s11">
   <h2><span class="num">11</span>体态专项动作</h2>
   <p class="lead">这类动作幅度小、强度低，重点在「位置对不对」，不在次数。做的时候慢，能感觉到目标区域在工作才算数。</p>
@@ -1470,7 +1531,7 @@ h3{font-size:15.5px;margin:24px 0 8px;}
   <div class="note warn">
     <b>酒精优先减掉。</b>它是唯一「零营养、优先代谢、还抑制蛋白合成」的热量来源。一周 3 瓶啤酒 ≈ 600 kcal，相当于白练一次腿。
   </div>
-</section></div><div class="view" id="view-log"><div id="logtools"></div><section id="s7">
+</section></div><div class="view" id="view-me"><div id="metools"></div><section id="s7">
   <h2><span class="num">07</span>睡眠：1 点睡、9 点起，问题在哪</h2>
   <p class="lead">先说结论：8 小时卧床，<b>时长够了</b>，问题在于入睡时间偏晚和节律后移，这会直接影响你的训练质量和食欲控制。</p>
 
@@ -1535,11 +1596,7 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       <tr><td data-l="阶段">第 12 周末</td><td data-l="重点">减量 1 周 + 重测全部指标</td><td data-l="预期">决定下一轮：继续减脂 or 转增肌</td></tr>
     </tbody>
   </table>
-</section><footer>
-  <p><b>怎么用这份文件：</b>上半部分看训练与饮食怎么安排，下半部分是每个动作怎么做。表格里动作名是链接，点一下跳到对应拆解；看完点右下角按钮回顶部。</p>
-  <p><b>方法说明：</b>BMR 用 Mifflin-St Jeor 公式（1670 kcal），TDEE = BMR × 1.55（每周 3–5 练），目标摄入 = TDEE − 340 kcal。体脂取自手动测量，误差约 ±3–5%。食物热量按常见食物成分表近似值计算，实际有 ±10% 波动。</p>
-  <p><b>安全边界：</b>本方案是训练与营养框架，不构成医疗建议。出现关节持续疼痛、麻木、夜间痛，或高低肩伴随脊柱外观异常，请先就诊骨科/康复科。所有动作在无痛范围内完成，疼痛不是「练到位」。</p>
-</footer></div></main>
+</section></div></main>
 
 <nav class="tabbar" id="tabbar">
   <button type="button" data-t="today" class="on" aria-label="今天">
@@ -1558,24 +1615,30 @@ h3{font-size:15.5px;margin:24px 0 8px;}
     <svg viewBox="0 0 24 24"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0Z"/><path d="M9 7.4c0-1.5 1.2-1.9 1.2-3M13.2 7.4c0-1.5 1.2-1.9 1.2-3"/></svg>
     <span>饮食</span>
   </button>
-  <button type="button" data-t="log" aria-label="记录">
-    <svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7.5 15.5l3.6-4.2 3 2.6L19 8.4"/></svg>
-    <span>记录</span>
+  <button type="button" data-t="me" aria-label="我的">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.9 20c.55-3.9 3.5-6 7.1-6s6.55 2.1 7.1 6"/></svg>
+    <span>我的</span>
   </button>
 </nav>
 
 <script>
 (function () {
-  var SECTIONS = {"plan": [["s1", "01", "身体数据"], ["s2", "02", "每周安排"], ["s3", "03", "动作清单"], ["s4", "04", "体态纠正"], ["s5", "05", "有氧"]], "ex": [["s9", "09", "图鉴导览"], ["s10", "10", "33 个动作"], ["s11", "11", "体态动作"]], "diet": [["s6", "06", "食堂饮食"]], "log": [["logtools", "", "打卡"], ["s7", "07", "睡眠"], ["s8", "08", "进度跟踪"]], "today": []};
-  var DAYS = {"1": {"n": "周一", "h": "背", "sub": "拉 + 二头", "meta": "65 min · 热身 8′ + 力量 45′ + 拉伸 8′", "items": [["正手宽握高位下拉", "ex-1", "4 × 8–10", "7–8", "30 kg"], ["单臂坐姿划船", "ex-2", "4 × 10–12 / 侧", "7–8", "25 kg"], ["绳索直臂下压", "ex-3", "3 × 12–15", "7", "17.5 kg"], ["绳索面拉", "ex-4", "3 × 15", "6", "12.5 kg"], ["哑铃弯举", "ex-5", "3 × 12", "7", "6 kg"]], "rest": false}, "2": {"n": "周二", "h": "肩 + 核心", "sub": "推 + 纠正", "meta": "65 min · 热身 8′ + 肩 35′ + 核心 20′", "items": [["坐姿推肩机", "ex-6", "4 × 8–10", "8", "20 kg"], ["绳索侧平举", "ex-7", "4 × 12–15", "7", "5 kg"], ["绳索后束飞鸟", "ex-8", "4 × 12–15", "7", "5 kg"], ["绳索肩外旋", "ex-9", "3 × 15 / 侧", "6", "2.5 kg"], ["Pallof press 抗旋推", "ex-10", "3 × 10 / 侧", "6", "7.5 kg"], ["死虫", "ex-11", "3 × 10 / 侧", "6", "自重"]], "rest": false}, "4": {"n": "周四", "h": "臀腿", "sub": "髋主导 + 后链", "meta": "70 min · 热身 10′ + 力量 50′ + 拉伸 10′", "items": [["杠铃罗马尼亚硬拉", "ex-12", "4 × 8–10", "7–8", "30 kg"], ["反向哈克深蹲", "ex-13", "4 × 8–10", "8", "25 kg"], ["哑铃高脚杯深蹲", "ex-14", "3 × 10–12", "7", "14 kg"], ["坐姿腿弯举", "ex-15", "3 × 12–15", "7", "22.5 kg"], ["站姿提踵", "ex-16", "3 × 15", "7", "40 kg"], ["保加利亚分腿蹲", "ex-17", "3 × 10 / 腿", "7", "8 kg × 2"]], "rest": false}, "5": {"n": "周五", "h": "胸 + 三头", "sub": "两个推的肌群", "meta": "60 min · 热身 8′ + 力量 45′ + 拉伸 5′", "items": [["杠铃卧推", "ex-18", "4 × 6–8", "8", "35 kg"], ["坐姿上斜卧推", "ex-19", "4 × 8–12", "7–8", "25 kg"], ["辅助双杠臂屈伸", "ex-20", "3 × 8–12", "7", "辅助 25 kg"], ["蝴蝶机夹胸", "ex-21", "3 × 12–15", "7", "18 kg"], ["直杆绳索下压", "ex-22", "3 × 12–15", "7", "25 kg"]], "rest": false}, "3": {"n": "周三", "h": "主动恢复", "sub": "不给身体加负荷，只做灵活性与纠正", "meta": "30–40 min · 快走 + 胸椎 + 圆肩纠正", "rest": false, "items": [["快走 / 椭圆", "", "30 分钟", "能说话"], ["门框胸部拉伸", "post-1", "2 × 30″/侧", "—"], ["靠墙天使 Wall Angel", "post-2", "3 × 10", "慢"], ["收下巴 Chin Tuck", "post-3", "3 × 10", "停 5″"]]}, "6": {"n": "周六", "h": "体态专项 + 核心", "sub": "圆肩与高低肩的针对性训练日", "meta": "50 min · 纠正训练 30′ + LISS 30′", "rest": false, "items": [["门框胸部拉伸", "post-1", "2 × 30″/侧", "—"], ["靠墙天使 Wall Angel", "post-2", "3 × 10", "慢"], ["俯卧 Y-T-W", "post-4", "3 × 10/字母", "小重量"], ["肩胛俯卧撑", "post-5", "3 × 12", "—"], ["侧平板（弱侧多 1 组）", "post-6", "3 × 30″/侧", "—"], ["快走 LISS", "", "30 分钟", "60–70%"]]}, "0": {"n": "周日", "h": "全休", "sub": "今天不训练。散步、拉伸、把下周的饭想好。", "meta": "完全休息 · 睡够 8 小时", "rest": true, "items": [["散步", "", "20–30 分钟", "随意"], ["全身静态拉伸", "", "10 分钟", "不痛"], ["备餐 / 采购", "", "—", "—"]]}};
-  var TABOF = {"s1": "plan", "s2": "plan", "s3": "plan", "s4": "plan", "s5": "plan", "s6": "diet", "s7": "log", "s8": "log", "s9": "ex", "s10": "ex", "s11": "ex", "ex-1": "ex", "ex-2": "ex", "ex-3": "ex", "ex-4": "ex", "ex-5": "ex", "ex-6": "ex", "ex-7": "ex", "ex-8": "ex", "ex-9": "ex", "ex-10": "ex", "ex-11": "ex", "ex-12": "ex", "ex-13": "ex", "ex-14": "ex", "ex-15": "ex", "ex-16": "ex", "ex-17": "ex", "ex-18": "ex", "ex-19": "ex", "ex-20": "ex", "ex-21": "ex", "ex-22": "ex", "ex-23": "ex", "ex-24": "ex", "ex-25": "ex", "ex-26": "ex", "ex-27": "ex", "ex-28": "ex", "ex-29": "ex", "ex-30": "ex", "ex-31": "ex", "ex-32": "ex", "ex-33": "ex", "post-1": "ex", "post-2": "ex", "post-3": "ex", "post-4": "ex", "post-5": "ex", "post-6": "ex"};
-  var TITLES = { today: '今天', plan: '训练计划', ex: '动作库', diet: '饮食', log: '记录' };
+  var SECTIONS = {"plan": [["s1", "01", "身体数据"], ["s2", "02", "每周安排"], ["s3", "03", "动作清单"], ["s4", "04", "体态纠正"], ["s5", "05", "有氧"]], "ex": [["s9", "09", "图鉴导览"], ["s10", "10", "36 个动作"], ["s11", "11", "体态动作"]], "diet": [["s6", "06", "食堂饮食"]], "me": [["metools", "", "打卡"], ["s7", "07", "睡眠"], ["s8", "08", "进度跟踪"]], "today": []};
+  var DAYS = {"1": {"n": "周一", "h": "背", "sub": "拉 + 二头", "meta": "70 min · 热身 8′ + 力量 57′ + 拉伸 5′", "items": [["绳索面拉", "ex-4", "3 × 15", "6", "10 kg"], ["正手宽握高位下拉", "ex-1", "4 × 8–10", "7–8", "30 kg"], ["胸支撑划船", "ex-34", "3 × 10–12", "7–8", "25 kg"], ["俯卧 Y 举", "ex-35", "3 × 12", "7", "2 kg"], ["绳索直臂下压", "ex-3", "3 × 12–15", "7", "17.5 kg"], ["绳索肩外旋", "ex-9", "2 × 15 / 侧", "6", "2.5 kg"], ["哑铃弯举", "ex-5", "3 × 12", "7", "6 kg"]], "rest": false, "warm": [["快走 / 椭圆", "", "3 分钟"], ["门框胸部拉伸", "post-1", "30″ / 侧"], ["靠墙天使 Wall Angel", "post-2", "2 × 10"], ["弹力带面拉（轻）", "ex-4", "2 × 15"], ["俯卧 Y 举（空手）", "ex-35", "1 × 10"]], "cool": [["背阔肌拉伸", "", "30″ / 侧"], ["跪姿胸椎旋转", "", "8 / 侧"], ["婴儿式", "", "60″"], ["腹式呼吸", "", "5 次"]]}, "2": {"n": "周二", "h": "肩 + 核心", "sub": "推 + 纠正", "meta": "70 min · 热身 7′ + 力量 58′ + 拉伸 5′", "items": [["坐姿推肩机", "ex-6", "4 × 8–10", "7–8", "20 kg"], ["哑铃侧平举", "ex-7", "4 × 12–15", "7–8", "5 kg"], ["绳索后束飞鸟", "ex-8", "4 × 12–15", "7–8", "5 kg"], ["绳索肩外旋", "ex-9", "3 × 15 / 侧", "6", "2.5 kg"], ["Pallof press 抗旋推", "ex-10", "3 × 10 / 侧", "6–7", "7.5 kg"], ["死虫", "ex-11", "3 × 10 / 侧", "5–6", "自重"]], "rest": false, "warm": [["快走 / 椭圆", "", "3 分钟"], ["手臂画圈", "", "前后各 10"], ["弹力带面拉（轻）", "ex-4", "2 × 15"], ["俯卧 Y-T-W", "post-4", "1 × 8 / 字母"]], "cool": [["上斜方肌拉伸", "", "20″ / 侧"], ["门框胸部拉伸", "post-1", "30″ / 侧"], ["颈后侧拉伸", "", "20″ / 侧"], ["腹式呼吸", "", "5 次"]]}, "4": {"n": "周四", "h": "臀腿", "sub": "髋主导 + 后链", "meta": "70 min · 热身 10′ + 力量 55′ + 拉伸 5′", "items": [["杠铃罗马尼亚硬拉", "ex-12", "4 × 8–10", "7–8", "30 kg"], ["反向哈克深蹲", "ex-13", "4 × 8–10", "8", "25 kg"], ["哑铃高脚杯深蹲", "ex-14", "3 × 10–12", "7", "14 kg"], ["坐姿腿弯举", "ex-15", "3 × 12–15", "7", "22.5 kg"], ["站姿提踵", "ex-16", "3 × 15", "7", "40 kg"], ["保加利亚分腿蹲", "ex-17", "3 × 10 / 腿", "7", "8 kg × 2"]], "rest": false, "warm": [["快走 / 椭圆", "", "4 分钟"], ["髋绕环", "", "10 / 侧"], ["臀桥（空手）", "ex-30", "2 × 15"], ["弹力带侧向行走", "ex-32", "2 × 12 / 侧"], ["空杆罗马尼亚硬拉", "ex-12", "1 × 10"]], "cool": [["髋屈肌拉伸（半跪）", "", "30″ / 侧"], ["腘绳肌拉伸", "", "30″ / 侧"], ["臀肌拉伸（4 字）", "", "30″ / 侧"], ["小腿拉伸", "", "30″ / 侧"]]}, "5": {"n": "周五", "h": "胸 + 三头", "sub": "上胸优先", "meta": "65 min · 热身 8′ + 力量 52′ + 拉伸 5′", "items": [["上斜哑铃卧推", "ex-19", "4 × 8–12", "7–8", "12 kg / 只"], ["杠铃卧推", "ex-18", "3 × 6–8", "7–8", "35 kg"], ["辅助双杠臂屈伸", "ex-20", "3 × 8–12", "7–8", "25 kg 辅助"], ["绳索交叉夹胸", "ex-36", "3 × 12–15", "7", "7.5 kg / 侧"], ["绳索下压", "ex-22", "3 × 10–12", "7", "20 kg"]], "rest": false, "warm": [["快走 / 椭圆", "", "3 分钟"], ["手臂画圈", "", "前后各 10"], ["弹力带肩外旋", "ex-9", "2 × 15 / 侧"], ["俯卧 Y-T-W", "post-4", "1 × 8 / 字母"], ["空杆卧推", "ex-18", "1 × 15"]], "cool": [["门框胸部拉伸（低/中/高）", "post-1", "各 30″ / 侧"], ["三头过顶拉伸", "", "20″ / 侧"], ["跪姿胸椎伸展", "", "60″"], ["腹式呼吸", "", "5 次"]]}, "3": {"n": "周三", "h": "主动恢复", "sub": "不给身体加负荷，只做灵活性与纠正", "meta": "30–40 min · 快走 + 胸椎 + 圆肩纠正", "rest": false, "warm": [], "cool": [], "items": [["快走 / 椭圆", "", "30 分钟", "能说话"], ["门框胸部拉伸", "post-1", "2 × 30″/侧", "—"], ["靠墙天使 Wall Angel", "post-2", "3 × 10", "慢"], ["收下巴 Chin Tuck", "post-3", "3 × 10", "停 5″"]]}, "6": {"n": "周六", "h": "体态专项 + 核心", "sub": "圆肩与高低肩的针对性训练日", "meta": "50 min · 纠正训练 30′ + LISS 30′", "rest": false, "warm": [], "cool": [], "items": [["门框胸部拉伸", "post-1", "2 × 30″/侧", "—"], ["靠墙天使 Wall Angel", "post-2", "3 × 10", "慢"], ["俯卧 Y-T-W", "post-4", "3 × 10/字母", "小重量"], ["肩胛俯卧撑", "post-5", "3 × 12", "—"], ["侧平板（弱侧多 1 组）", "post-6", "3 × 30″/侧", "—"], ["快走 LISS", "", "30 分钟", "60–70%"]]}, "0": {"n": "周日", "h": "全休", "sub": "今天不训练。散步、拉伸、把下周的饭想好。", "meta": "完全休息 · 睡够 8 小时", "rest": true, "warm": [], "cool": [], "items": [["散步", "", "20–30 分钟", "随意"], ["全身静态拉伸", "", "10 分钟", "不痛"], ["备餐 / 采购", "", "—", "—"]]}};
+  var TABOF = {"s1": "plan", "s2": "plan", "s3": "plan", "s4": "plan", "s5": "plan", "s6": "diet", "s7": "me", "s8": "me", "s9": "ex", "s10": "ex", "s11": "ex", "ex-1": "ex", "ex-2": "ex", "ex-3": "ex", "ex-4": "ex", "ex-5": "ex", "ex-6": "ex", "ex-7": "ex", "ex-8": "ex", "ex-9": "ex", "ex-10": "ex", "ex-11": "ex", "ex-12": "ex", "ex-13": "ex", "ex-14": "ex", "ex-15": "ex", "ex-16": "ex", "ex-17": "ex", "ex-18": "ex", "ex-19": "ex", "ex-20": "ex", "ex-21": "ex", "ex-22": "ex", "ex-23": "ex", "ex-24": "ex", "ex-25": "ex", "ex-26": "ex", "ex-27": "ex", "ex-28": "ex", "ex-29": "ex", "ex-30": "ex", "ex-31": "ex", "ex-32": "ex", "ex-33": "ex", "ex-34": "ex", "ex-35": "ex", "ex-36": "ex", "post-1": "ex", "post-2": "ex", "post-3": "ex", "post-4": "ex", "post-5": "ex", "post-6": "ex"};
+  var TITLES = { today: '今天', plan: '训练计划', ex: '动作库', diet: '饮食', me: '我的' };
   var KEY = 'shape12.v1';
   var $ = function (s) { return document.querySelector(s); };
   var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
   var ds = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   var NOW = new Date();
   var TODAY = ds(NOW);
+  /* 版本号来自构建时写入的 meta，和 Service Worker 的缓存名是同一个值 */
+  var VER = '—';
+  (function () {
+    var m = document.querySelector('meta[name="app-version"]');
+    if (m) VER = m.getAttribute('content') || '—';
+  })();
 
   /* ---------- 存储 ---------- */
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
@@ -1620,7 +1683,7 @@ h3{font-size:15.5px;margin:24px 0 8px;}
     $('#abSub').textContent = '第 ' + weekInfo().week + ' 周';
     renderChips(t);
     if (t === 'today') renderToday();
-    if (t === 'log') renderLog();
+    if (t === 'me') renderMe();
     if (toTop !== false) window.scrollTo(0, 0);
   }
   function goTo(id) {
@@ -1675,6 +1738,16 @@ h3{font-size:15.5px;margin:24px 0 8px;}
     for (var i = 0; i < k.length; i++) if (c[k[i]]) n++;
     return n;
   }
+  /* 热身与放松清单：结构与正式动作区分开，不改动组次显示 */
+  function prepBlock(list, kind) {
+    if (!list || !list.length) return '';
+    var title = kind === 'warm' ? '热身 · 激活' : '放松 · 拉伸';
+    return '<div class="prep ' + kind + '"><div class="prep-h">' + title + '</div><ul>' +
+      list.map(function (x) {
+        var nm = x[1] ? '<a href="#' + x[1] + '">' + x[0] + '</a>' : '<span>' + x[0] + '</span>';
+        return '<li>' + nm + '<em>' + (x[2] || '') + '</em></li>';
+      }).join('') + '</ul></div>';
+  }
   function renderToday() {
     var d = DAYS[NOW.getDay()] || DAYS[1];
     var w = weekInfo();
@@ -1698,7 +1771,8 @@ h3{font-size:15.5px;margin:24px 0 8px;}
 
     $('#tDay').innerHTML = '<div class="tday' + (d.rest ? ' rest' : '') + '">' +
       '<div class="tday-h"><div class="k">' + d.n + '</div><div class="n">' + d.h + '</div>' +
-      '<div class="m">' + d.meta + '</div></div>' + rows + '</div>' +
+      '<div class="m">' + d.meta + '</div></div>' +
+      prepBlock(d.warm, 'warm') + rows + prepBlock(d.cool, 'cool') + '</div>' +
       (d.rest ? '' : '<p class="hint">点动作名看三段拆解和自检点。练之前先把自检点过一遍。</p>');
 
     var items = [
@@ -1776,7 +1850,7 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       '<span>' + list[0].d.slice(5) + '　' + list[0].w + ' kg</span>' +
       '<span>' + list[list.length - 1].d.slice(5) + '　' + list[list.length - 1].w + ' kg</span></div>';
   }
-  function renderLog() {
+  function renderMe() {
     var ws = DB.weights.slice().sort(function (a, b) { return a.d < b.d ? -1 : 1; });
     var tail = ws.slice(-14);
     var avg = tail.length ? (tail.reduce(function (s, x) { return s + x.w; }, 0) / tail.length) : 0;
@@ -1820,22 +1894,54 @@ h3{font-size:15.5px;margin:24px 0 8px;}
       '<div class="setrow"><label>计划开始日期</label>' +
       '<input type="date" id="startDate" value="' + DB.start + '">' +
       '<button class="ghost" id="clearData" type="button">清空记录</button></div>' +
-      '<div class="hint">开始日期只影响「第几周」的显示和计划进度。打卡和体重按自然日期存，改日期不会丢数据。</div>' +
-      '<div class="hint" style="margin:6px 0 0">版本 <b>b7d1954c</b>　·　打开时自动检查更新，有新版会自己刷新</div></div>';
+      '<div class="hint">开始日期只影响「第几周」的显示和计划进度。打卡和体重按自然日期存，改日期不会丢数据。</div></div>';
 
-    $('#logtools').innerHTML =
+    var updHtml = '<div class="card-soft">' +
+      '<div class="setrow"><label>版本与更新</label>' +
+      '<button class="ghost" id="checkUpd" type="button">检查更新</button></div>' +
+      '<div class="hint" id="updMsg">当前版本 <b>' + VER + '</b>　·　打开时自动检查，有新版会自己刷新</div></div>';
+
+    $('#metools').innerHTML =
       '<div class="sec-h">体重趋势 <span class="badge soft">近 14 次</span></div>' + wHtml +
       '<div class="sec-h">每日打卡</div>' + logHtml +
       '<div class="sec-h">明细</div><div class="card-soft"><ul class="wlist">' + listHtml + '</ul></div>' +
-      '<div class="sec-h">设置</div>' + setHtml;
+      '<div class="sec-h">设置</div>' + setHtml +
+      '<div class="sec-h">关于</div>' + updHtml;
 
     $('#startDate').addEventListener('change', function () {
       if (!this.value) return;
-      DB.start = this.value; save(); renderToday(); renderLog();
+      DB.start = this.value; save(); renderToday(); renderMe();
     });
     $('#clearData').addEventListener('click', function () {
       if (!confirm('清空所有打卡与体重记录？此操作不可撤销。')) return;
-      DB.checks = {}; DB.weights = []; save(); renderToday(); renderLog();
+      DB.checks = {}; DB.weights = []; save(); renderToday(); renderMe();
+    });
+
+    /* ---------- 检查更新 ----------
+       有新版时 controllerchange 会直接刷新页面，用户走不到「已是最新」这句；
+       没有新版则 update() 正常结束，等 1.6 秒再提示，避免抢在安装完成前报错误结论。 */
+    var updBtn = $('#checkUpd');
+    if (updBtn) updBtn.addEventListener('click', function () {
+      var msg = $('#updMsg'), btn = this, done = false;
+      var reset = function (t) {
+        if (done) return; done = true;
+        btn.disabled = false; btn.textContent = '检查更新';
+        msg.innerHTML = t;
+      };
+      if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) {
+        msg.innerHTML = '当前不是以 https 打开，无法检查更新。装到桌面后再试。';
+        return;
+      }
+      btn.disabled = true; btn.textContent = '检查中…';
+      msg.textContent = '正在比对线上版本…';
+      navigator.serviceWorker.getRegistration().then(function (r) {
+        if (!r) { reset('还没有注册离线缓存，刷新一次页面就会装上。'); return; }
+        return r.update().then(function () {
+          setTimeout(function () { reset('已是最新版本 <b>' + VER + '</b>。'); }, 1600);
+        });
+      }).catch(function () {
+        reset('检查失败，可能是网络不通，稍后再试。');
+      });
     });
   }
 
