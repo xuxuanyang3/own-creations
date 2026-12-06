@@ -1,0 +1,2483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0d12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="深渊拾荒">
+<meta name="format-detection" content="telephone=no">
+<title>深渊拾荒 · 放置刷宝</title>
+<style>
+/* ============================================================
+ * 1. 主题变量与基础样式
+ *    改配色只改 :root 里的变量，不动下面的规则。
+ * ============================================================ */
+:root{
+  --bg:#0c0d12; --panel:#15171f; --panel2:#1b1e28; --panel3:#242838;
+  --line:#2c3040; --line2:#3c4257;
+  --tx:#e8eaf2; --tx2:#9aa1b8; --tx3:#666c85;
+  --gold:#e3b955; --stone:#67c9f5; --ticket:#b18cf7;
+  --hp:#e5484d; --exp:#3ba7e8; --ok:#46c97a; --bad:#f0616d; --warn:#f5b83d;
+  --q0:#b8bccb; --q1:#46c97a; --q2:#4f9df0; --q3:#b877f0; --q4:#f59a3c;
+  --r:10px;
+  --gap:16px;   /* 板块之间的间距 */
+  --pad:16px;   /* 板块内部的内边距 */
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg);color:var(--tx);
+  font:14px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  /* App 化：禁用长按菜单、文字选中、高亮闪烁与下拉回弹 */
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;
+}
+button{font:inherit}
+.hidden{display:none !important}
+/* 允许滚动但禁止双击缩放与捏合缩放，避免误触把界面放大 */
+#app{touch-action:pan-x pan-y}
+
+/* ---- 布局骨架 ---- */
+#app{display:flex;flex-direction:column;min-height:100%}
+#top{
+  display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;
+  padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:20;
+}
+#top .brand{font-weight:700;letter-spacing:.5px;color:var(--gold);margin-right:4px}
+#top .res{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+#top .res b{font-weight:600}
+#top .sp{flex:1}
+#body{display:flex;flex:1;min-height:0}
+#nav{
+  width:128px;flex:none;background:var(--panel);border-right:1px solid var(--line);
+  padding:10px 8px;display:flex;flex-direction:column;gap:4px;
+}
+#nav button{
+  display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:7px;
+  border:1px solid transparent;background:transparent;color:var(--tx2);
+  cursor:pointer;text-align:left;
+}
+#nav button.on{background:var(--panel3);border-color:var(--line2);color:var(--gold)}
+#nav button:disabled{opacity:.35;cursor:not-allowed}
+#main{flex:1;padding:var(--gap);overflow:auto;min-width:0}
+
+/* ============================================================
+ * 手机布局：顶栏固定 + 内容区独立滚动 + 底部标签栏
+ * 用 100dvh 适配移动端浏览器地址栏伸缩；用 env() 适配刘海与Home指示条。
+ * ============================================================ */
+@media (max-width:760px){
+  :root{--gap:12px;--pad:14px}
+  html,body{height:100%;overflow:hidden}
+  #app{height:100vh;height:100dvh}
+  #top{
+    position:static;flex:none;gap:6px 12px;
+    padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  }
+  #top .brand{font-size:13px}
+  /* 窄屏顶栏只留数值，隐藏品牌名与点数倒计时，避免折成两行 */
+  #top .brand,#top .eta{display:none}
+  #top{gap:6px 10px}
+  #body{flex:1;min-height:0;flex-direction:column}
+  #main{
+    flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;
+    padding:12px 12px calc(18px + env(safe-area-inset-bottom));
+  }
+  #nav{
+    order:2;flex:none;width:auto;flex-direction:row;gap:0;
+    border-right:none;border-top:1px solid var(--line);
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom));
+  }
+  #nav button{
+    flex:1;flex-direction:column;justify-content:center;gap:2px;
+    min-height:50px;padding:6px 2px;font-size:12px;border-radius:8px;
+  }
+  #nav button span:first-child{font-size:18px;line-height:1.15}
+  /* 触控目标不小于 44px */
+  .btn{min-height:44px;padding:10px 14px}
+  .btn.big{min-height:48px;padding:12px 18px;font-size:16px}
+  .slot-grid{gap:6px}
+  .pager-t{display:none}
+  /* 详情改用底部抽屉，避免落在长列表下方 */
+  .detail-block,.detail-host{display:none}
+}
+
+/* 超小屏（≤360px）再收一档内边距，保证 6 列格子仍可点 */
+@media (max-width:360px){
+  #main{padding-left:8px;padding-right:8px}
+  .block-body{padding:10px}
+  .slot-grid{gap:5px}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ---- 板块：标题栏与内容区分离，统一圆角与间距 ---- */
+.page{display:flex;flex-direction:column;gap:var(--gap)}
+.block{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.block-head{
+  display:flex;align-items:center;gap:10px;padding:10px var(--pad);
+  background:var(--panel2);border-bottom:1px solid var(--line);
+}
+.block-head h3{margin:0;font-size:14px;font-weight:600;color:var(--gold);letter-spacing:.5px}
+.block-head .sp{flex:1}
+.block-body{padding:var(--pad)}
+.block h4{margin:14px 0 8px;font-size:13px;color:var(--tx2);font-weight:600}
+.block h4:first-child{margin-top:0}
+
+/* 主页：宽屏两栏，窄屏单栏；span2 表示横跨两栏 */
+.home-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap)}
+.home-grid .span2{grid-column:1 / -1}
+@media (max-width:900px){.home-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* 背包 / 强化：左右等宽两栏 */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap)}
+@media (max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+
+.muted{color:var(--tx2)}
+.dim{color:var(--tx3)}
+.small{font-size:12px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:none}
+.kv span:first-child{color:var(--tx2)}
+.kv span:last-child{font-variant-numeric:tabular-nums}
+.up{color:var(--ok)}
+.down{color:var(--bad)}
+.tag{display:inline-block;padding:1px 7px;border-radius:4px;background:var(--panel3);color:var(--tx2);font-size:12px}
+.bar{height:10px;background:#0a0b10;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--exp);transition:width .15s linear}
+.bar.hp>i{background:var(--hp)}
+.bar.gold>i{background:var(--gold)}
+
+/* ---- 主页：冒险者 ---- */
+.hero-row{display:flex;align-items:center;gap:14px}
+.hero-ico{font-size:44px;line-height:1;flex:none}
+.hero-info{flex:1;min-width:0}
+.hero-power{font-size:14px;color:var(--tx2);margin-bottom:6px}
+.hero-power b{color:var(--gold);font-size:19px;font-weight:700;margin-left:4px}
+
+/* ---- 属性总览：等宽卡片网格，数值右对齐 ---- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.stat{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:8px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;
+}
+.stat span{color:var(--tx2);font-size:13px;white-space:nowrap}
+.stat b{font-variant-numeric:tabular-nums;font-weight:600}
+
+.btn{
+  padding:6px 12px;border-radius:7px;border:1px solid var(--line2);
+  background:var(--panel3);color:var(--tx);cursor:pointer;font-size:13px;
+  transition:transform .08s,filter .08s;
+}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.pri{background:linear-gradient(#b8893a,#8a6324);border-color:#c79a48;color:#fff;font-weight:600}
+/* 与主按钮同尺寸的次级按钮：描边金色，用于「任务」等并列入口 */
+.btn.alt{background:rgba(227,185,85,.10);border-color:var(--gold);color:var(--gold);font-weight:600}
+/* 悬停样式只在有鼠标的设备生效，避免触屏点击后样式「粘住」 */
+@media (hover:hover){
+  #nav button:hover:not(:disabled){background:var(--panel2);color:var(--tx)}
+  .btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+  .btn.pri:hover:not(:disabled){color:#fff;filter:brightness(1.12)}
+  .btn.alt:hover:not(:disabled){background:rgba(227,185,85,.20);color:var(--gold)}
+  .btn.danger:hover:not(:disabled){border-color:var(--bad);color:var(--bad)}
+}
+/* 触屏按压反馈 */
+.btn:active:not(:disabled){transform:scale(.97);filter:brightness(1.18)}
+.cell:active{transform:scale(.93)}
+#nav button:active:not(:disabled){background:var(--panel2)}
+.btn.big{padding:12px 22px;font-size:16px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{
+  display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:6px;
+  border-radius:10px;background:var(--bad);color:#fff;font-size:12px;font-weight:700;text-align:center;
+}
+
+/* ---- 装备格子：背包与装备栏共用同一套 6 列网格，保证列宽对齐 ---- */
+.slot-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:520px}
+.slot-grid.scroll{max-height:440px;overflow:auto;padding-right:4px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.cell{
+  aspect-ratio:1;border:1px solid var(--line);border-radius:7px;background:var(--panel2);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  position:relative;cursor:pointer;user-select:none;
+}
+.cell.empty{cursor:default;opacity:.45;font-size:16px;color:var(--tx3)}
+.cell.sel{outline:2px solid var(--gold);outline-offset:1px}
+.cell .en{position:absolute;left:3px;top:1px;font-size:10px;color:var(--gold);font-weight:700}
+.cell .lk{position:absolute;right:3px;bottom:1px;font-size:10px}
+.cell.q0{border-color:#4a5063}
+.cell.q1{border-color:var(--q1)}
+.cell.q2{border-color:var(--q2)}
+.cell.q3{border-color:var(--q3)}
+.cell.q4{border-color:var(--q4);box-shadow:0 0 8px rgba(245,154,60,.25) inset}
+.q0{color:var(--q0)} .q1{color:var(--q1)} .q2{color:var(--q2)} .q3{color:var(--q3)} .q4{color:var(--q4)}
+
+/* ---- 装备详情 ---- */
+.detail .name{font-size:15px;font-weight:600;margin-bottom:2px}
+.detail .sub{color:var(--tx2);font-size:12px;margin-bottom:8px}
+.detail .affix{color:var(--tx2);font-size:13px}
+.detail .affix b{color:var(--tx);font-weight:500}
+
+/* ---- 地下城层数 ---- */
+.layers{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.layer{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px}
+.layer.locked{opacity:.45}
+.layer.boss{border-color:#6b3a3a}
+.layer.cleared{border-color:#2f5a41}
+.layer .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.layer .t b{font-size:15px}
+
+/* ---- 探险中 ---- */
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fighter{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
+.fighter .ico{font-size:34px;line-height:1.2}
+.fighter .nm{font-weight:600;margin:2px 0 8px}
+.fighter .num{font-variant-numeric:tabular-nums;font-size:12px;color:var(--tx2);margin-top:4px}
+.fx{position:relative;height:0}
+.fx span{
+  position:absolute;left:50%;top:-18px;transform:translateX(-50%);
+  font-weight:700;font-size:15px;pointer-events:none;animation:fxUp .7s ease-out forwards;
+  text-shadow:0 1px 3px #000;
+}
+.fx span.crit{color:var(--warn);font-size:19px}
+.fx span.hurt{color:var(--bad)}
+@keyframes fxUp{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-26px)}}
+.loot{display:flex;gap:6px;flex-wrap:wrap;max-height:120px;overflow:auto}
+.loot .mini{
+  width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+}
+
+/* ---- 输入框 ---- */
+input,textarea{-webkit-user-select:text;user-select:text}
+.inp{
+  width:100%;min-height:44px;padding:10px 12px;border-radius:7px;
+  border:1px solid var(--line2);background:#0a0b10;color:var(--tx);
+  font-size:16px;            /* 16px 可避免 iOS 聚焦时自动放大页面 */
+  font-family:inherit;
+}
+.inp:focus{outline:none;border-color:var(--gold)}
+.upd-src{display:flex;gap:8px;align-items:center}
+.upd-src .inp{flex:1;min-width:0}
+.upd-src .btn{flex:none}
+
+/* ---- 版本与更新 ---- */
+.btn-row + .small{margin-top:10px}
+
+.pager{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+
+/* ---- 轻提示 ---- */
+#toast{
+  position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+  background:#232735;border:1px solid var(--line2);color:var(--tx);
+  padding:8px 16px;border-radius:8px;font-size:13px;z-index:60;
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---- 弹窗 ---- */
+#modal{position:fixed;inset:0;background:rgba(4,5,8,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal .box{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:18px;max-width:460px;width:100%}
+#modal h3{margin:0 0 8px;color:var(--gold);font-size:16px}
+#modal .opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+#modal .opts .btn{text-align:left;padding:10px 12px}
+#modal .opts .btn small{display:block;color:var(--tx2);margin-top:2px}
+#modal .opts .btn.rec{border-color:var(--line2)}
+/* 手机上事件弹窗改为贴底，选项落在拇指区 */
+@media (max-width:760px){
+  #modal{align-items:flex-end;padding:0}
+  #modal .box{
+    max-width:none;border-radius:14px 14px 0 0;border-bottom:none;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---- 底部抽屉：手机上承载装备详情与强化面板 ---- */
+#sheet{position:fixed;inset:0;z-index:45}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(4,5,8,.62)}
+.sheet-panel{
+  position:absolute;left:0;right:0;bottom:0;max-height:80vh;display:flex;flex-direction:column;
+  background:var(--panel);border-top:1px solid var(--line2);border-radius:14px 14px 0 0;
+  box-shadow:0 -10px 30px rgba(0,0,0,.55);
+}
+.sheet-head{
+  display:flex;align-items:center;gap:10px;flex:none;
+  padding:12px 16px;border-bottom:1px solid var(--line);
+}
+.sheet-head b{color:var(--gold);font-size:14px}
+.sheet-head .sp{flex:1}
+.sheet-body{
+  padding:16px 16px calc(20px + env(safe-area-inset-bottom));
+  overflow:auto;-webkit-overflow-scrolling:touch;
+}
+
+/* ---- 结算 ---- */
+.result .big{font-size:18px;font-weight:700;margin-bottom:4px}
+.result .ok{color:var(--ok)}
+.result .no{color:var(--bad)}
+.stat4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.stat4 div{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+.stat4 b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.stat4 span{color:var(--tx2);font-size:12px}
+
+/* ---- 任务 ---- */
+.task{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);margin-bottom:7px}
+.task .info{flex:1;min-width:0}
+.task .info b{font-weight:600}
+.task .info .rw{color:var(--tx2);font-size:12px}
+.task.done{border-color:#2f5a41}
+.task.claimed{opacity:.5}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top"></header>
+  <div id="body">
+    <nav id="nav"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+<div id="modal" class="hidden"></div>
+<div id="sheet" class="hidden"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+ * 0. 配置与数值表
+ *    所有可调数值集中在本节。调数值只改这里，不动逻辑代码。
+ * ============================================================ */
+const CFG = {
+  SAVE_KEY: 'abyss_loot_save_v1',
+  SAVE_VERSION: 1,
+
+  BAG_SIZE: 150,                // 背包总容量
+  BAG_PAGE_SIZE: 30,            // 每页 5 行 × 6 列 = 30 格，共 5 页
+  MAX_LEVEL: 60,
+
+  TICKET_MAX: 12,
+  TICKET_REGEN_SEC: 900,          // 每 15 分钟 +1
+  TICKET_COST_NORMAL: 2,
+  TICKET_COST_BOSS: 3,
+  OFFLINE_CAP_SEC: 8 * 3600,      // 离线收益上限 8 小时
+
+  RUN_SEC_NORMAL: 1200,           // 普通层 20 分钟
+  RUN_SEC_BOSS: 1800,             // Boss 层 30 分钟
+  GUARDIAN_LEAD_SEC: 120,         // 普通层：最后 120 秒出现守关精英
+  BOSS_AT_SEC: 1500,              // Boss 层：第 25 分钟出现 Boss
+  BOSS_DEADLINE_SEC: 1680,        // Boss 层：第 28 分钟仍未击败则本局结束
+  ELITE_FROM_SEC: 300,            // 第 5 分钟起出现精英怪
+  ELITE_CHANCE: 0.15,
+  ELITE_MAX: 12,
+  TRAVEL_SEC: 1.5,                // 两只怪之间的前进与拾取间隔
+
+  EVENT_FIRST: [90, 150],
+  EVENT_GAP: [90, 150],
+  EVENT_MAX: 8,
+  EVENT_TIMEOUT_SEC: 30,          // 事件弹窗无操作 30 秒自动选推荐项
+  EVENT_CUTOFF_SEC: 60,           // 最后 60 秒不再触发事件
+
+  SIM_STEP: 0.1,                  // 模拟步长（秒）
+  ONLINE_CATCHUP_SEC: 30,         // 单帧落后超过该值视为离线，走离线结算
+  AUTOSAVE_SEC: 30,
+  LOOP_MS: 100,
+
+  DEATH_GOLD_KEEP: 0.5,           // 死亡/撤退保留 50% 金币
+  ENHANCE_REFUND: 0.6             // 分解已强化装备返还 60% 强化石
+};
+
+/* ---- 版本与自更新 ----
+ * 发版时改 APP_VERSION。更新源指向「游戏 HTML 所在目录」，默认用 raw.githubusercontent.com：
+ * 它带 Access-Control-Allow-Origin: *，所以本地文件打开时也能跨域检查；
+ * GitHub Pages 不发 CORS 头，跨域检查会被浏览器拦掉。
+ * 部署路径不同时，可在游戏内「版本与更新」里直接改更新源，会存进存档。
+ */
+const APP_VERSION = '1.0.1';
+const UPDATE = {
+  base: 'https://raw.githubusercontent.com/xuxuanyang3/own-creations/main/docs/abyss/',
+  file: 'index.html',
+  autoCheckHours: 12              // 启动时若距上次检查超过该时长则静默检查一次
+};
+
+/* ---- 角色基础属性（每级成长） ---- */
+const HERO_BASE = { hp: 120, atk: 10, def: 0, crit: 0.05, critDmg: 1.5, atkSpeed: 1.0,
+                    regen: 3, dmgBonus: 0, dmgRed: 0, goldBonus: 0, moveSpeed: 1, pickup: 1 };
+const HERO_GROW = { hp: 15, atk: 2, def: 1, regen: 0.6 };   // 每升 1 级
+
+/* ---- 怪物成长公式（层数 L = 1..20） ---- */
+const layerBase = L => ({
+  hp:   Math.round(40 * Math.pow(1.26, L - 1)),
+  atk:  +(4 * Math.pow(1.18, L - 1)).toFixed(1),
+  def:  +(1.5 * (L - 1)).toFixed(1),
+  exp:  Math.round(4 * Math.pow(1.22, L - 1)),
+  gold: Math.round(2 * Math.pow(1.22, L - 1))
+});
+
+/* ---- 怪物类型倍率 ---- */
+const MON_TYPE = {
+  normal:   { label: '怪物',     hp: 1,  atk: 1,   def: 1,   interval: 2.0, item: 0.03, stone: 0.04, stoneCount: 0, itemCount: 0, gold: 1,  exp: 1 },
+  elite:    { label: '精英怪',   hp: 4,  atk: 1.6, def: 1.5, interval: 2.0, item: 0.35, stone: 0.25, stoneCount: 0, itemCount: 0, gold: 4,  exp: 4 },
+  guardian: { label: '守关精英', hp: 8,  atk: 2.0, def: 2.0, interval: 2.0, item: 1,    stone: 0,    stoneCount: 3, itemCount: 1, gold: 8,  exp: 8 },
+  boss:     { label: 'Boss',     hp: 12, atk: 2.2, def: 2.0, interval: 2.5, item: 1,    stone: 0,    stoneCount: 10, itemCount: 2, gold: 30, exp: 30 }
+};
+const MON_ICON = { normal: '👾', elite: '👹', guardian: '🗿', boss: '🐉' };
+const MON_NAMES = {
+  normal: ['腐尸', '骷髅兵', '食尸鬼', '暗影狼', '石像鬼', '深渊骑士', '虚空爬虫', '灰烬魔'],
+  elite: ['精英·屠夫', '精英·咒术师', '精英·重甲卫', '精英·噬魂者'],
+  guardian: ['守关者'],
+  boss: { 5: '骸骨领主', 10: '熔岩巨像', 15: '虚空织母', 20: '深渊之主' }
+};
+
+/* ---- 推荐战力（压测校准：取「通关率 ≥80% 的最低战力」×1.1 余量，单调平滑） ---- */
+const REC_POWER = [1100, 2000, 2500, 2800, 3100, 3400, 3800, 4300, 4700, 5100,
+                   5500, 5900, 6600, 7100, 8300, 9700, 11100, 14000, 16700, 18300];
+
+/* ---- 装备品质 ---- */
+const QUALITY = [
+  { name: '普通', mult: 1.0,  affix: 0, stone: 1,  sell: 1 },
+  { name: '优秀', mult: 1.25, affix: 1, stone: 2,  sell: 2 },
+  { name: '稀有', mult: 1.6,  affix: 2, stone: 4,  sell: 4 },
+  { name: '史诗', mult: 2.1,  affix: 3, stone: 8,  sell: 8 },
+  { name: '传说', mult: 2.8,  affix: 4, stone: 16, sell: 16 }
+];
+
+/* ---- 装备部位 ---- */
+const SLOTS = [
+  { key: 'weapon', name: '武器', icon: '⚔️', base: { atk: 8 } },
+  { key: 'helmet', name: '头盔', icon: '🪖', base: { hp: 40, def: 2 } },
+  { key: 'chest',  name: '胸甲', icon: '🛡️', base: { def: 5, hp: 25 } },
+  { key: 'gloves', name: '手套', icon: '🧤', base: { atk: 3, crit: 0.02 } },
+  { key: 'boots',  name: '靴子', icon: '👢', base: { hp: 30, atkSpeed: 0.03 } },
+  { key: 'ring',   name: '戒指', icon: '💍', base: { crit: 0.03, critDmg: 0.10 } }
+];
+const SLOT_BY_KEY = {};
+SLOTS.forEach(s => { SLOT_BY_KEY[s.key] = s; });
+
+/* ---- 词条池（scale=true 的词条按装备等级系数缩放） ---- */
+const AFFIX_POOL = [
+  { key: 'atk',       min: 2,    max: 5,    scale: true,  dec: 0 },
+  { key: 'def',       min: 1,    max: 3,    scale: true,  dec: 0 },
+  { key: 'hp',        min: 15,   max: 40,   scale: true,  dec: 0 },
+  { key: 'regen',     min: 0.2,  max: 0.8,  scale: true,  dec: 1 },
+  { key: 'crit',      min: 0.02, max: 0.06, scale: false, pct: true },
+  { key: 'critDmg',   min: 0.08, max: 0.25, scale: false, pct: true },
+  { key: 'atkSpeed',  min: 0.03, max: 0.10, scale: false, pct: true },
+  { key: 'dmgBonus',  min: 0.03, max: 0.10, scale: false, pct: true },
+  { key: 'dmgRed',    min: 0.02, max: 0.07, scale: false, pct: true },
+  { key: 'goldBonus', min: 0.05, max: 0.20, scale: false, pct: true }
+];
+const AFFIX_BY_KEY = {};
+AFFIX_POOL.forEach(a => { AFFIX_BY_KEY[a.key] = a; });
+
+/* ---- 属性显示名 ---- */
+const STAT_NAME = {
+  hp: '生命值', atk: '攻击力', def: '防御力', crit: '暴击率', critDmg: '暴击伤害',
+  atkSpeed: '攻击速度', regen: '生命回复', dmgBonus: '伤害加成', dmgRed: '伤害减免',
+  goldBonus: '拾取金币加成', moveSpeed: '移动速度', pickup: '拾取范围'
+};
+
+/* ---- 装备等级缩放系数 ---- */
+const itemK = level => Math.pow(1.12, level - 1);
+
+/* ---- 强化 ---- */
+const ENHANCE_MAX = 15;
+const ENHANCE_RATE = [0, 1, 1, 1, 1, 1, 0.90, 0.85, 0.78, 0.70, 0.60, 0.50, 0.42, 0.35, 0.28, 0.20];
+const enhanceMult = n => 1 + 0.08 * n;
+const enhanceCost = item => {
+  const n = item.enhance + 1;
+  return { stone: 2 + 2 * n, gold: Math.round(100 * itemK(item.level) * n) };
+};
+
+/* ---- 掉落品质权重（按层数区间） ---- */
+const Q_WEIGHT = [
+  { from: 1,  to: 4,  w: [60, 30, 9,  1,   0] },
+  { from: 5,  to: 5,  w: [50, 32, 14, 3.5, 0.5] },
+  { from: 6,  to: 9,  w: [42, 33, 18, 6,   1] },
+  { from: 10, to: 10, w: [34, 32, 22, 9.5, 2.5] },
+  { from: 11, to: 14, w: [28, 30, 25, 13,  4] },
+  { from: 15, to: 15, w: [22, 27, 27, 17,  7] },
+  { from: 16, to: 19, w: [18, 25, 28, 20,  9] },
+  { from: 20, to: 20, w: [14, 22, 28, 23,  13] }
+];
+const qWeights = L => (Q_WEIGHT.find(r => L >= r.from && L <= r.to) || Q_WEIGHT[0]).w;
+
+/* ---- 随机事件 ---- */
+const EVENTS = {
+  chest: {
+    name: '发现宝箱', icon: '📦', weight: 30,
+    desc: '角落里有一只落满灰尘的箱子。',
+    options: [
+      { key: 'open',  label: '打开', hint: '获得 1 件装备 + 5 倍金币', rec: true },
+      { key: 'leave', label: '离开', hint: '什么也不做' }
+    ]
+  },
+  spring: {
+    name: '恢复泉水', icon: '⛲', weight: 20,
+    desc: '一眼散发微光的泉水。',
+    options: [
+      { key: 'drink', label: '饮用', hint: '回复 40% 最大生命', rec: true },
+      { key: 'leave', label: '离开', hint: '什么也不做' }
+    ]
+  },
+  ambush: {
+    name: '怪物伏击', icon: '⚠️', weight: 20,
+    desc: '阴影中冲出一头精英怪！',
+    options: [
+      { key: 'fight', label: '迎战', hint: '额外精英战，金币与经验 ×2 且必掉装备', rec: true },
+      { key: 'flee',  label: '撤退', hint: '损失 10% 当前生命' }
+    ]
+  },
+  merchant: {
+    name: '神秘商人', icon: '🧙', weight: 15,
+    desc: '一个披着斗篷的商人拦住了去路。',
+    options: [
+      { key: 'buy',  label: '购买', hint: '花金币买 1 件品质高一档的装备' },
+      { key: 'pass', label: '不买', hint: '什么也不做', rec: true }
+    ]
+  },
+  altar: {
+    name: '诅咒祭坛', icon: '🩸', weight: 8,
+    desc: '祭坛上刻着古老的符文，低声诱惑着你。',
+    options: [
+      { key: 'offer', label: '献祭', hint: '损失 25% 当前生命，换 1 件品质高一档的装备 + 5 颗强化石' },
+      { key: 'leave', label: '离开', hint: '什么也不做', rec: true }
+    ]
+  },
+  maze: {
+    name: '迷路', icon: '🌀', weight: 7,
+    desc: '通道分岔，你不确定该往哪走。',
+    options: [
+      { key: 'goon',  label: '继续前行', hint: '本局时长 +60 秒', rec: true },
+      { key: 'break', label: '强行突破', hint: '损失 15% 当前生命，时长不变' }
+    ]
+  }
+};
+const EVENT_MERCHANT_COST = level => Math.round(30 * itemK(level));
+
+/* ---- 升级经验 ---- */
+const expNeed = level => Math.round(50 * Math.pow(level, 1.8));
+
+/* ============================================================
+ * 1. 工具函数
+ * ============================================================ */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmtInt = n => Math.round(n).toLocaleString('zh-CN');
+const pad2 = n => (n < 10 ? '0' : '') + n;
+const esc = s => String(s).replace(/[&<>"']/g, c => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+function fmtDur(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? `${h}:${pad2(m)}:${pad2(s)}` : `${pad2(m)}:${pad2(s)}`;
+}
+/* 装备/词条上的属性增量：百分比类显示为 % */
+function fmtItemStat(key, v) {
+  const a = AFFIX_BY_KEY[key];
+  if (a && a.pct) return (v * 100).toFixed(1).replace(/\.0$/, '') + '%';
+  if (key === 'regen') return v.toFixed(1);
+  return String(Math.round(v));
+}
+/* 角色总属性：攻速显示为次/秒，暴击伤害显示为百分比 */
+function fmtHeroStat(key, v) {
+  if (key === 'atkSpeed' || key === 'moveSpeed' || key === 'pickup') return v.toFixed(2);
+  if (key === 'crit' || key === 'critDmg' || key === 'dmgBonus' || key === 'dmgRed' || key === 'goldBonus')
+    return (v * 100).toFixed(1).replace(/\.0$/, '') + '%';
+  if (key === 'regen') return v.toFixed(1);
+  return fmtInt(v);
+}
+/* 强化预览：固定一位小数，避免 +0→+1 时「5 → 5」看起来没有变化 */
+function fmtPreviewStat(key, v) {
+  const a = AFFIX_BY_KEY[key];
+  if (a && a.pct) return (v * 100).toFixed(1).replace(/\.0$/, '') + '%';
+  return v.toFixed(1);
+}
+
+/* ============================================================
+ * 2. 全局状态与存档
+ *    S 是唯一的状态树，所有读写都经过这里。
+ * ============================================================ */
+let S = null;
+
+function defaultState() {
+  const now = Date.now();
+  return {
+    version: CFG.SAVE_VERSION,
+    savedAt: now,
+    hero: { level: 1, exp: 0 },
+    equipped: { weapon: null, helmet: null, chest: null, gloves: null, boots: null, ring: null },
+    bag: [],
+    gold: 0,
+    stones: 0,
+    tickets: CFG.TICKET_MAX,
+    ticketAcc: 0,              // 已累积的恢复秒数
+    cleared: 0,                // 已通关的最高层
+    lastLayer: 1,              // 离线自动续局使用的层数
+    claimed: {},               // 已领取的任务/成就 id
+    stats: {
+      runs: 0, kills: 0, items: 0, blueItems: 0, legendItems: 0,
+      enhance: 0, decompose: 0, sell: 0, goldTotal: 0,
+      playSec: 0, maxKills: 0, maxEvents: 0, maxEnhance: 0,
+      guardian1: false, bossKills: {}
+    },
+    run: null,                 // 进行中的探险（可序列化）
+    lastActiveAt: now,
+    nextId: 1,
+    settings: { updateBase: '', lastCheck: 0 }
+  };
+}
+
+const validItem = it => !!it && typeof it === 'object' && !!SLOT_BY_KEY[it.slot] &&
+  Number.isInteger(it.quality) && it.quality >= 0 && it.quality < QUALITY.length &&
+  Number.isInteger(it.level) && it.level >= 1 && it.level <= 20 &&
+  Number.isInteger(it.enhance) && it.enhance >= 0 && it.enhance <= ENHANCE_MAX &&
+  Array.isArray(it.affixes);
+
+const validRun = r => !!r && typeof r === 'object' &&
+  typeof r.t === 'number' && typeof r.duration === 'number' &&
+  !!r.stats && typeof r.stats.hp === 'number' && Array.isArray(r.items);
+
+/* 读档时补齐缺失字段并剔除非法数据；版本号高于当前则拒绝 */
+function migrate(d) {
+  if (!d || typeof d !== 'object') return null;
+  if (typeof d.version !== 'number' || d.version > CFG.SAVE_VERSION) return null;
+  const def = defaultState();
+  const out = Object.assign({}, def, d);
+  out.hero = Object.assign({}, def.hero, d.hero || {});
+  out.stats = Object.assign({}, def.stats, d.stats || {});
+  out.settings = Object.assign({}, def.settings, d.settings || {});
+  out.equipped = Object.assign({}, def.equipped, d.equipped || {});
+  if (!Array.isArray(out.bag)) out.bag = [];
+  out.bag = out.bag.filter(validItem);
+  for (const k in out.equipped) if (!validItem(out.equipped[k])) out.equipped[k] = null;
+  if (!validRun(out.run)) out.run = null;
+  out.cleared = clamp(Math.floor(out.cleared) || 0, 0, 20);
+  out.lastLayer = clamp(Math.floor(out.lastLayer) || 1, 1, Math.min(20, out.cleared + 1));
+  out.tickets = clamp(Math.floor(out.tickets) || 0, 0, CFG.TICKET_MAX);
+  out.hero.level = clamp(Math.floor(out.hero.level) || 1, 1, CFG.MAX_LEVEL);
+  if (typeof out.nextId !== 'number') out.nextId = 1;
+  if (!out.claimed || typeof out.claimed !== 'object') out.claimed = {};
+  return out;
+}
+
+const Store = {
+  load() {
+    try {
+      const raw = localStorage.getItem(CFG.SAVE_KEY);
+      if (!raw) return null;
+      return migrate(JSON.parse(raw));
+    } catch (e) {
+      console.warn('读档失败，使用新档', e);
+      return null;
+    }
+  },
+  save() {
+    if (!S) return false;
+    const now = Date.now();
+    S.savedAt = now;
+    S.lastActiveAt = now;
+    lastSaveAt = now;
+    try {
+      localStorage.setItem(CFG.SAVE_KEY, JSON.stringify(S));
+      return true;
+    } catch (e) {
+      console.warn('存档失败', e);
+      return false;
+    }
+  },
+  exportStr() { return JSON.stringify(S, null, 2); },
+  importStr(str) {
+    const st = migrate(JSON.parse(str));   // 解析失败会抛错，由调用方捕获
+    if (!st) throw new Error('存档内容不合法或版本不兼容');
+    S = st;
+    Store.save();
+  },
+  reset() {
+    try { localStorage.removeItem(CFG.SAVE_KEY); } catch (e) { /* 忽略 */ }
+    S = defaultState();
+  }
+};
+let lastSaveAt = 0;
+
+function save() { return Store.save(); }
+
+/* ============================================================
+ * 3. 角色与装备模型
+ * ============================================================ */
+function heroBaseStats(level) {
+  const L = level - 1;
+  return {
+    hp: HERO_BASE.hp + HERO_GROW.hp * L,
+    atk: HERO_BASE.atk + HERO_GROW.atk * L,
+    def: HERO_BASE.def + HERO_GROW.def * L,
+    crit: HERO_BASE.crit, critDmg: HERO_BASE.critDmg, atkSpeed: HERO_BASE.atkSpeed,
+    regen: HERO_BASE.regen + HERO_GROW.regen * L, dmgBonus: HERO_BASE.dmgBonus, dmgRed: HERO_BASE.dmgRed,
+    goldBonus: HERO_BASE.goldBonus, moveSpeed: HERO_BASE.moveSpeed, pickup: HERO_BASE.pickup
+  };
+}
+
+/* 装备基础属性（受品质与强化影响，不含词条） */
+function itemBaseStats(it) {
+  const K = itemK(it.level);
+  const m = QUALITY[it.quality].mult * enhanceMult(it.enhance);
+  const out = {};
+  const base = SLOT_BY_KEY[it.slot].base;
+  for (const k in base) out[k] = base[k] * K * m;
+  return out;
+}
+
+/* 装备完整属性（基础 + 词条） */
+function itemStats(it) {
+  const out = itemBaseStats(it);
+  it.affixes.forEach(a => { out[a.key] = (out[a.key] || 0) + a.val; });
+  return out;
+}
+
+function heroStats() {
+  const st = heroBaseStats(S.hero.level);
+  for (const slot in S.equipped) {
+    const it = S.equipped[slot];
+    if (!it) continue;
+    const s = itemStats(it);
+    for (const k in s) st[k] = (st[k] || 0) + s[k];
+  }
+  st.crit = clamp(st.crit, 0, 1);
+  st.dmgRed = clamp(st.dmgRed, 0, 0.75);
+  return st;
+}
+
+function calcPower(st) {
+  const dps = st.atk * st.atkSpeed * (1 + st.crit * (st.critDmg - 1)) * (1 + st.dmgBonus);
+  const ehp = st.hp * (1 + st.def / 100) / (1 - st.dmgRed);
+  return Math.round(dps * 10 + ehp + st.regen * 300);
+}
+const currentPower = () => calcPower(heroStats());
+
+/* 假设把 it 换到对应部位后的战力（用于装备对比） */
+function powerWith(it) {
+  const st = heroStats();
+  const cur = S.equipped[it.slot];
+  if (cur) { const s = itemStats(cur); for (const k in s) st[k] -= s[k]; }
+  const s2 = itemStats(it); for (const k in s2) st[k] += s2[k];
+  st.crit = clamp(st.crit, 0, 1);
+  st.dmgRed = clamp(st.dmgRed, 0, 0.75);
+  return calcPower(st);
+}
+
+/* ---- 装备生成 ---- */
+function rollQuality(layer, rnd) {
+  const w = qWeights(layer);
+  let total = 0;
+  for (const x of w) total += x;
+  let x = rnd() * total;
+  for (let i = 0; i < w.length; i++) { x -= w[i]; if (x <= 0) return i; }
+  return 0;
+}
+
+function genItem(layer, boost, rnd, forceQ) {
+  const slot = SLOTS[Math.floor(rnd() * SLOTS.length)].key;
+  let q = forceQ != null ? forceQ : rollQuality(layer, rnd);
+  if (boost) q = Math.min(QUALITY.length - 1, q + boost);
+  const pool = AFFIX_POOL.slice();
+  const affixes = [];
+  const K = itemK(layer);
+  for (let i = 0; i < QUALITY[q].affix; i++) {
+    const a = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
+    let v = a.min + rnd() * (a.max - a.min);
+    if (a.scale) v *= K;
+    affixes.push({ key: a.key, val: a.pct ? +v.toFixed(4) : +v.toFixed(a.dec || 0) });
+  }
+  return { id: S.nextId++, slot, quality: q, level: layer, enhance: 0, affixes, locked: false, stoneSpent: 0 };
+}
+
+const itemName = it => `${QUALITY[it.quality].name}·${SLOT_BY_KEY[it.slot].name}`;
+const decomposeGain = it => QUALITY[it.quality].stone + it.affixes.length +
+  Math.floor((it.stoneSpent || 0) * CFG.ENHANCE_REFUND);
+const sellGain = it => Math.round(20 * itemK(it.level) * QUALITY[it.quality].sell);
+
+/* ---- 背包与装备操作 ---- */
+function findItem(id) {
+  for (const k in S.equipped) {
+    if (S.equipped[k] && S.equipped[k].id === id) return { it: S.equipped[k], where: 'eq', slot: k };
+  }
+  const i = S.bag.findIndex(x => x.id === id);
+  return i >= 0 ? { it: S.bag[i], where: 'bag', index: i } : null;
+}
+
+function equipItem(id) {
+  const f = findItem(id);
+  if (!f || f.where !== 'bag') return false;
+  const it = S.bag.splice(f.index, 1)[0];
+  const old = S.equipped[it.slot];
+  S.equipped[it.slot] = it;
+  if (old) S.bag.push(old);
+  save();
+  return true;
+}
+
+function unequipSlot(slot) {
+  const it = S.equipped[slot];
+  if (!it) return false;
+  if (S.bag.length >= CFG.BAG_SIZE) { toast('背包已满，无法卸下'); return false; }
+  S.equipped[slot] = null;
+  S.bag.push(it);
+  save();
+  return true;
+}
+
+function toggleLock(id) {
+  const f = findItem(id);
+  if (!f) return;
+  f.it.locked = !f.it.locked;
+  save();
+}
+
+function decomposeItem(id) {
+  const f = findItem(id);
+  if (!f || f.it.locked) return null;
+  if (f.where === 'eq') S.equipped[f.slot] = null; else S.bag.splice(f.index, 1);
+  const g = decomposeGain(f.it);
+  S.stones += g;
+  S.stats.decompose++;
+  save();
+  return g;
+}
+
+function sellItem(id) {
+  const f = findItem(id);
+  if (!f || f.it.locked) return null;
+  if (f.where === 'eq') S.equipped[f.slot] = null; else S.bag.splice(f.index, 1);
+  const g = sellGain(f.it);
+  S.gold += g;
+  S.goldTotal += g;
+  S.stats.sell++;
+  save();
+  return g;
+}
+
+/* 一键分解：普通 + 优秀品质且未锁定 */
+function bulkDecompose() {
+  const before = S.stones;
+  const keep = [];
+  let n = 0;
+  S.bag.forEach(it => {
+    if (!it.locked && it.quality <= 1) { S.stones += decomposeGain(it); n++; }
+    else keep.push(it);
+  });
+  S.bag = keep;
+  S.stats.decompose += n;
+  save();
+  return { n, stones: S.stones - before };
+}
+
+/* 战利品入库；背包满时按「分解最低品质」处理溢出 */
+function storeItem(it) {
+  if (S.bag.length < CFG.BAG_SIZE) { S.bag.push(it); return { kept: true }; }
+  let worst = -1;
+  S.bag.forEach((b, i) => {
+    if (!b.locked && (worst < 0 || b.quality < S.bag[worst].quality)) worst = i;
+  });
+  if (worst < 0) {                                  // 全部锁定：出售新装备
+    const g = sellGain(it);
+    S.gold += g; S.goldTotal += g; S.stats.sell++;
+    return { kept: false, sold: it, gold: g };
+  }
+  if (S.bag[worst].quality <= it.quality) {         // 腾出位置放新装备
+    const rm = S.bag.splice(worst, 1)[0];
+    S.bag.push(it);
+    const g = decomposeGain(rm);
+    S.stones += g; S.stats.decompose++;
+    return { kept: true, decomposed: rm, stones: g };
+  }
+  const g = decomposeGain(it);                      // 新装备更差：直接分解新装备
+  S.stones += g; S.stats.decompose++;
+  return { kept: false, decomposed: it, stones: g };
+}
+
+/* ---- 强化 ---- */
+function enhanceItem(id) {
+  const f = findItem(id);
+  if (!f) return { ok: false, msg: '装备不存在' };
+  const it = f.it;
+  if (it.enhance >= ENHANCE_MAX) return { ok: false, msg: '已达强化上限' };
+  const c = enhanceCost(it);
+  if (S.stones < c.stone || S.gold < c.gold) return { ok: false, msg: '材料不足' };
+  S.stones -= c.stone;
+  S.gold -= c.gold;
+  it.stoneSpent = (it.stoneSpent || 0) + c.stone;
+  S.stats.enhance++;
+  const rate = ENHANCE_RATE[it.enhance + 1];
+  const success = Math.random() < rate;
+  if (success) {
+    it.enhance++;
+    S.stats.maxEnhance = Math.max(S.stats.maxEnhance, it.enhance);
+  }
+  save();
+  return { ok: true, success, rate };
+}
+
+/* ---- 探险点数 ---- */
+const ticketCost = layer => (layer % 5 === 0 ? CFG.TICKET_COST_BOSS : CFG.TICKET_COST_NORMAL);
+function addTicketTime(sec) {
+  if (S.tickets >= CFG.TICKET_MAX) { S.ticketAcc = 0; return; }
+  S.ticketAcc += sec;
+  while (S.ticketAcc >= CFG.TICKET_REGEN_SEC && S.tickets < CFG.TICKET_MAX) {
+    S.ticketAcc -= CFG.TICKET_REGEN_SEC;
+    S.tickets++;
+  }
+  if (S.tickets >= CFG.TICKET_MAX) S.ticketAcc = 0;
+}
+const ticketEta = () => (S.tickets >= CFG.TICKET_MAX ? 0 : CFG.TICKET_REGEN_SEC - S.ticketAcc);
+
+/* ============================================================
+ * 4. 探险内核（纯逻辑，不依赖 DOM）
+ *    在线播放、离线结算、数值压测共用这一套代码。
+ *    随机数种子保存在 run.seed 里，因此一局的状态可以完整序列化。
+ * ============================================================ */
+function rnd(r) {
+  r.seed = (r.seed + 0x6D2B79F5) | 0;
+  let t = r.seed;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const rndRange = (r, a, b) => a + rnd(r) * (b - a);
+
+function startRun(layer) {
+  const boss = layer % 5 === 0;
+  const st = heroStats();
+  const r = {
+    layer, boss,
+    duration: boss ? CFG.RUN_SEC_BOSS : CFG.RUN_SEC_NORMAL,
+    t: 0,
+    hp: st.hp, maxHp: st.hp, stats: st,
+    atkTimer: 0, moveTimer: 1,
+    monster: null,
+    kills: 0, eliteSpawned: 0, eliteKills: 0,
+    gold: 0, stones: 0, exp: 0, items: [],
+    events: 0, nextEventAt: 0, pending: null,
+    guardianSpawned: false, guardianDown: false,
+    bossSpawned: false, bossDown: false,
+    dead: false, retreated: false, done: false, cleared: false,
+    seed: (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) | 0
+  };
+  r.nextEventAt = rndRange(r, CFG.EVENT_FIRST[0], CFG.EVENT_FIRST[1]);
+  return r;
+}
+
+function spawnMonster(r, type, bonus) {
+  const b = layerBase(r.layer), T = MON_TYPE[type];
+  let name;
+  if (type === 'boss') name = MON_NAMES.boss[r.layer] || 'Boss';
+  else if (type === 'guardian') name = MON_NAMES.guardian[0];
+  else if (type === 'elite') name = MON_NAMES.elite[Math.floor(rnd(r) * MON_NAMES.elite.length)];
+  else name = MON_NAMES.normal[Math.floor(rnd(r) * MON_NAMES.normal.length)];
+  const hp = Math.round(b.hp * T.hp);
+  r.monster = {
+    type, name, hp, maxHp: hp,
+    atk: b.atk * T.atk, def: b.def * T.def,
+    interval: T.interval, atkTimer: T.interval * 0.6,
+    exp: Math.round(b.exp * T.exp), gold: Math.round(b.gold * T.gold),
+    bonus: bonus || 1
+  };
+  r.atkTimer = 0;
+  if (type === 'guardian') r.guardianSpawned = true;
+  if (type === 'boss') r.bossSpawned = true;
+}
+
+function pickMonsterType(r) {
+  const until = r.boss ? CFG.BOSS_AT_SEC - 30 : r.duration - CFG.GUARDIAN_LEAD_SEC - 30;
+  if (r.t >= CFG.ELITE_FROM_SEC && r.t < until &&
+      r.eliteSpawned < CFG.ELITE_MAX && rnd(r) < CFG.ELITE_CHANCE) {
+    r.eliteSpawned++;
+    return 'elite';
+  }
+  return 'normal';
+}
+
+function onMonsterKilled(r) {
+  const m = r.monster, T = MON_TYPE[m.type], st = r.stats;
+  r.kills++;
+  if (m.type === 'elite') r.eliteKills++;
+  r.exp += Math.round(m.exp * m.bonus);
+  r.gold += Math.round(m.gold * m.bonus * (1 + st.goldBonus));
+  if (T.stoneCount) r.stones += T.stoneCount;
+  else if (rnd(r) < T.stone) r.stones += 1;
+  let cnt = T.itemCount;
+  if (!cnt) cnt = (m.bonus > 1 || rnd(r) < T.item) ? 1 : 0;
+  for (let i = 0; i < cnt; i++) r.items.push(genItem(r.layer, 0, () => rnd(r)));
+  r.monster = null;
+  r.moveTimer = CFG.TRAVEL_SEC / (st.moveSpeed * st.pickup);
+  if (m.type === 'guardian') { r.guardianDown = true; r.done = true; r.cleared = true; }
+  if (m.type === 'boss') { r.bossDown = true; r.done = true; r.cleared = true; }
+}
+
+function fight(r, dt, fx) {
+  const m = r.monster, st = r.stats;
+  r.atkTimer -= dt;
+  let guard = 0;
+  while (r.atkTimer <= 0 && m.hp > 0 && guard++ < 200) {
+    const crit = rnd(r) < st.crit;
+    let dmg = st.atk * (1 + st.dmgBonus) * (crit ? st.critDmg : 1) / (1 + m.def / 100);
+    dmg = Math.max(1, Math.round(dmg));
+    m.hp -= dmg;
+    if (fx) fx(dmg, crit, false);
+    r.atkTimer += 1 / st.atkSpeed;
+  }
+  if (m.hp <= 0) { onMonsterKilled(r); return; }
+
+  m.atkTimer -= dt;
+  guard = 0;
+  while (m.atkTimer <= 0 && r.hp > 0 && guard++ < 200) {
+    let d = m.atk / (1 + st.def / 100) * (1 - st.dmgRed);
+    d = Math.max(1, Math.round(d));
+    r.hp -= d;
+    if (fx) fx(d, false, true);
+    m.atkTimer += m.interval;
+  }
+}
+
+/* ---- 随机事件 ---- */
+function fireEvent(r) {
+  let total = 0;
+  for (const k in EVENTS) total += EVENTS[k].weight;
+  let x = rnd(r) * total, pick = 'chest';
+  for (const k in EVENTS) { x -= EVENTS[k].weight; if (x <= 0) { pick = k; break; } }
+  const E = EVENTS[pick];
+  r.events++;
+  r.nextEventAt = r.t + rndRange(r, CFG.EVENT_GAP[0], CFG.EVENT_GAP[1]);
+  r.pending = {
+    type: pick,
+    deadline: r.t + CFG.EVENT_TIMEOUT_SEC,
+    recKey: (E.options.find(o => o.rec) || E.options[0]).key
+  };
+}
+
+function resolveEvent(r, key) {
+  const p = r.pending;
+  if (!p) return;
+  r.pending = null;
+  const st = r.stats;
+  switch (p.type) {
+    case 'chest':
+      if (key === 'open') {
+        r.items.push(genItem(r.layer, 0, () => rnd(r)));
+        r.gold += Math.round(layerBase(r.layer).gold * 5 * (1 + st.goldBonus));
+      }
+      break;
+    case 'spring':
+      if (key === 'drink') r.hp = Math.min(r.maxHp, r.hp + r.maxHp * 0.4);
+      break;
+    case 'ambush':
+      if (key === 'fight') spawnMonster(r, 'elite', 2);
+      else r.hp = Math.max(1, r.hp * 0.9);
+      break;
+    case 'merchant':
+      if (key === 'buy') {
+        const cost = EVENT_MERCHANT_COST(r.layer);
+        if (r.gold >= cost) { r.gold -= cost; r.items.push(genItem(r.layer, 1, () => rnd(r))); }
+      }
+      break;
+    case 'altar':
+      if (key === 'offer') {
+        r.hp = Math.max(1, r.hp * 0.75);
+        r.items.push(genItem(r.layer, 1, () => rnd(r)));
+        r.stones += 5;
+      }
+      break;
+    case 'maze':
+      if (key === 'goon') r.duration += 60;
+      else r.hp = Math.max(1, r.hp * 0.85);
+      break;
+  }
+}
+
+/* ---- 单步推进 ---- */
+function tick(r, dt, fx) {
+  if (r.done) return;
+  r.t += dt;
+  const st = r.stats;
+  if (r.hp > 0) r.hp = Math.min(r.maxHp, r.hp + st.regen * dt);
+
+  // 事件：超时自动选推荐项；新事件只在战斗间隙触发
+  if (r.pending && r.t >= r.pending.deadline) resolveEvent(r, r.pending.recKey);
+  if (!r.pending && !r.monster && r.events < CFG.EVENT_MAX &&
+      r.t >= r.nextEventAt && r.t < r.duration - CFG.EVENT_CUTOFF_SEC) {
+    fireEvent(r);
+  }
+
+  if (r.monster) {
+    fight(r, dt, fx);
+  } else {
+    let key = null;
+    if (r.boss && !r.bossSpawned && r.t >= CFG.BOSS_AT_SEC) key = 'boss';
+    else if (!r.boss && !r.guardianSpawned && r.t >= r.duration - CFG.GUARDIAN_LEAD_SEC) key = 'guardian';
+    if (key) spawnMonster(r, key, 1);
+    else {
+      r.moveTimer -= dt;
+      if (r.moveTimer <= 0) spawnMonster(r, pickMonsterType(r), 1);
+    }
+  }
+  if (r.done) return;   // 击败守关精英 / Boss 时已结束
+
+  if (r.hp <= 0) {
+    r.hp = 0; r.dead = true; r.done = true; r.cleared = false;
+  } else if (r.monster && (r.monster.type === 'boss' || r.monster.type === 'guardian')) {
+    const dl = r.monster.type === 'boss' ? CFG.BOSS_DEADLINE_SEC : r.duration;
+    if (r.t >= dl) { r.done = true; r.cleared = false; }   // 超时未击败：保留战利品但不通关
+  } else if (!r.monster && r.t >= r.duration) {
+    r.done = true; r.cleared = false;
+  }
+}
+
+function advance(r, dt, fx) {
+  let guard = 0;
+  while (dt > 1e-9 && !r.done && guard++ < 400000) {
+    const step = Math.min(dt, CFG.SIM_STEP);
+    tick(r, step, fx);
+    dt -= step;
+  }
+}
+
+/* ---- 结算 ---- */
+function settle(r) {
+  const res = {
+    layer: r.layer, boss: r.boss, dead: r.dead, retreated: r.retreated, cleared: r.cleared,
+    kills: r.kills, events: r.events, exp: r.exp,
+    gold: 0, stones: 0, items: [], decomposed: [], sold: [],
+    levels: 0, unlock: 0
+  };
+  const penalty = r.dead || r.retreated;               // 方案 A：死亡与撤退同一套
+  const gold = penalty ? Math.floor(r.gold * CFG.DEATH_GOLD_KEEP) : r.gold;
+  res.gold = gold;
+  res.stones = r.stones;
+  S.gold += gold;
+  S.goldTotal += gold;
+  S.stones += r.stones;
+
+  r.items.forEach(it => {                              // 装备全部保留，溢出由 storeItem 处理
+    const o = storeItem(it);
+    if (o.kept) res.items.push(it);
+    if (o.decomposed) res.decomposed.push(o.decomposed);
+    if (o.sold) res.sold.push(o.sold);
+  });
+
+  const st = S.stats;
+  st.runs++;
+  st.kills += r.kills;
+  st.items += r.items.length;
+  r.items.forEach(it => {
+    if (it.quality === 2) st.blueItems++;
+    if (it.quality === 4) st.legendItems++;
+  });
+  st.maxKills = Math.max(st.maxKills, r.kills);
+  st.maxEvents = Math.max(st.maxEvents, r.events);
+  if (r.guardianDown && r.layer === 1) st.guardian1 = true;
+  if (r.bossDown) st.bossKills[r.layer] = (st.bossKills[r.layer] || 0) + 1;
+
+  S.hero.exp += r.exp;
+  while (S.hero.level < CFG.MAX_LEVEL && S.hero.exp >= expNeed(S.hero.level)) {
+    S.hero.exp -= expNeed(S.hero.level);
+    S.hero.level++;
+    res.levels++;
+  }
+  if (r.cleared && r.layer > S.cleared) { S.cleared = r.layer; res.unlock = r.layer; }
+  return res;
+}
+
+/* ---- 离线结算：按真实时间差快进，事件全部走推荐项 ---- */
+function mergeReport(rep, res) {
+  rep.runs++;
+  rep.kills += res.kills;
+  rep.gold += res.gold;
+  rep.stones += res.stones;
+  rep.exp += res.exp;
+  rep.items += res.items.length;
+  rep.decomposed += res.decomposed.length;
+  rep.sold += res.sold.length;
+  rep.levels += res.levels;
+  if (res.dead) rep.dead++;
+  if (res.unlock) rep.cleared.push(res.unlock);
+  rep.last = res;
+}
+
+function simulateOffline(gapSec, allowNewRuns) {
+  const rep = { runs: 0, kills: 0, gold: 0, stones: 0, exp: 0, items: 0,
+                decomposed: 0, sold: 0, levels: 0, dead: 0, cleared: [], last: null };
+  let budget = Math.min(gapSec, CFG.OFFLINE_CAP_SEC);
+  let guard = 0;
+  while (budget > 0.5 && guard++ < 5000) {
+    if (!S.run) {
+      if (!allowNewRuns) break;
+      const layer = clamp(S.lastLayer || 1, 1, Math.min(20, S.cleared + 1));
+      const cost = ticketCost(layer);
+      if (S.tickets < cost) {                     // 点数不足：等待恢复
+        const need = Math.ceil((cost - S.tickets) * CFG.TICKET_REGEN_SEC - S.ticketAcc);
+        const w = Math.min(budget, Math.max(1, need));
+        budget -= w;
+        S.stats.playSec += w;
+        addTicketTime(w);
+        continue;
+      }
+      S.tickets -= cost;
+      S.run = startRun(layer);
+    }
+    const r = S.run;
+    const step = Math.min(budget, Math.max(0.05, r.duration - r.t));
+    advance(r, step, null);
+    budget -= step;
+    S.stats.playSec += step;
+    addTicketTime(step);
+    if (r.done) {
+      mergeReport(rep, settle(r));
+      S.run = null;
+    }
+  }
+  return rep.runs ? rep : null;
+}
+
+/* ============================================================
+ * 5. 任务与成就
+ *    prog() 返回 [当前进度, 目标值]；reward.item = [品质下标] 表示随机装备。
+ * ============================================================ */
+const equippedLegendCount = () =>
+  Object.keys(S.equipped).filter(k => S.equipped[k] && S.equipped[k].quality === 4).length;
+
+const TASKS = [
+  /* ---- 主线 ---- */
+  { id: 'm1', group: '主线', name: '完成第一次地下城探险', reward: { gold: 200 },
+    prog: () => [S.stats.runs, 1] },
+  { id: 'm2', group: '主线', name: '获得一件稀有（蓝色）装备', reward: { stone: 10 },
+    prog: () => [S.stats.blueItems, 1] },
+  { id: 'm3', group: '主线', name: '将任意装备强化至 +5', reward: { item: [1] },
+    prog: () => [S.stats.maxEnhance, 5] },
+  { id: 'm4', group: '主线', name: '击败第 1 层守关精英', reward: { gold: 500, stone: 5 },
+    prog: () => [S.stats.guardian1 ? 1 : 0, 1] },
+  { id: 'm5', group: '主线', name: '累计获得 100 件装备', reward: { gold: 2000 },
+    prog: () => [S.stats.items, 100] },
+  { id: 'm6', group: '主线', name: '首次分解装备', reward: { stone: 5 },
+    prog: () => [S.stats.decompose, 1] },
+  { id: 'm7', group: '主线', name: '通关第 5 层', reward: { stone: 30 },
+    prog: () => [S.cleared >= 5 ? 1 : 0, 1] },
+  { id: 'm8', group: '主线', name: '击败第 10 层 Boss', reward: { stone: 80, item: [2] },
+    prog: () => [S.stats.bossKills[10] || 0, 1] },
+  { id: 'm9', group: '主线', name: '通关第 15 层', reward: { stone: 200, item: [3] },
+    prog: () => [S.cleared >= 15 ? 1 : 0, 1] },
+  { id: 'm10', group: '主线', name: '击败第 20 层最终 Boss', reward: { stone: 500, item: [4] },
+    prog: () => [S.cleared >= 20 ? 1 : 0, 1] },
+
+  /* ---- 累计 ---- */
+  { id: 'c1', group: '累计', name: '击败 100 只怪物', reward: { gold: 300 },
+    prog: () => [S.stats.kills, 100] },
+  { id: 'c2', group: '累计', name: '击败 1,000 只怪物', reward: { gold: 3000 },
+    prog: () => [S.stats.kills, 1000] },
+  { id: 'c3', group: '累计', name: '击败 10,000 只怪物', reward: { gold: 30000 },
+    prog: () => [S.stats.kills, 10000] },
+  { id: 'c4', group: '累计', name: '获得 10 件蓝色装备', reward: { stone: 10 },
+    prog: () => [S.stats.blueItems, 10] },
+  { id: 'c5', group: '累计', name: '获得 100 件蓝色装备', reward: { stone: 100 },
+    prog: () => [S.stats.blueItems, 100] },
+  { id: 'c6', group: '累计', name: '强化装备 10 次', reward: { stone: 10 },
+    prog: () => [S.stats.enhance, 10] },
+  { id: 'c7', group: '累计', name: '强化装备 100 次', reward: { stone: 120 },
+    prog: () => [S.stats.enhance, 100] },
+  { id: 'c8', group: '累计', name: '分解 20 件装备', reward: { stone: 15 },
+    prog: () => [S.stats.decompose, 20] },
+  { id: 'c9', group: '累计', name: '分解 200 件装备', reward: { stone: 150 },
+    prog: () => [S.stats.decompose, 200] },
+  { id: 'c10', group: '累计', name: '出售装备 50 件', reward: { gold: 1000 },
+    prog: () => [S.stats.sell, 50] },
+  { id: 'c11', group: '累计', name: '累计探险 1 小时', reward: { gold: 500 },
+    prog: () => [Math.floor(S.stats.playSec / 3600), 1] },
+  { id: 'c12', group: '累计', name: '累计探险 10 小时', reward: { gold: 5000 },
+    prog: () => [Math.floor(S.stats.playSec / 3600), 10] },
+  { id: 'c13', group: '累计', name: '累计探险 30 小时', reward: { gold: 20000 },
+    prog: () => [Math.floor(S.stats.playSec / 3600), 30] },
+  { id: 'c14', group: '累计', name: '累计获得 100 万金币', reward: { stone: 200 },
+    prog: () => [S.stats.goldTotal, 1000000] },
+
+  /* ---- 成就 ---- */
+  { id: 'a1', group: '成就', name: '第一次获得传说装备', reward: { stone: 100 },
+    prog: () => [S.stats.legendItems, 1] },
+  { id: 'a2', group: '成就', name: '累计获得 1,000 件装备', reward: { gold: 20000 },
+    prog: () => [S.stats.items, 1000] },
+  { id: 'a3', group: '成就', name: '装备强化至 +10', reward: { stone: 150 },
+    prog: () => [S.stats.maxEnhance, 10] },
+  { id: 'a4', group: '成就', name: '装备强化至 +15', reward: { stone: 500 },
+    prog: () => [S.stats.maxEnhance, 15] },
+  { id: 'a5', group: '成就', name: '通关第 10 层', reward: { stone: 100 },
+    prog: () => [S.cleared >= 10 ? 1 : 0, 1] },
+  { id: 'a6', group: '成就', name: '击败最终 Boss', reward: { stone: 500 },
+    prog: () => [S.cleared >= 20 ? 1 : 0, 1] },
+  { id: 'a7', group: '成就', name: '累计探险 10 小时', reward: { gold: 10000 },
+    prog: () => [Math.floor(S.stats.playSec / 3600), 10] },
+  { id: 'a8', group: '成就', name: '单局击杀 300 只怪物', reward: { stone: 50 },
+    prog: () => [S.stats.maxKills, 300] },
+  { id: 'a9', group: '成就', name: '单局触发 8 个事件', reward: { stone: 30 },
+    prog: () => [S.stats.maxEvents, 8] },
+  { id: 'a10', group: '成就', name: '六个部位全身传说', reward: { stone: 800 },
+    prog: () => [equippedLegendCount(), 6] }
+];
+const TASK_BY_ID = {};
+TASKS.forEach(t => { TASK_BY_ID[t.id] = t; });
+
+function rewardText(rw) {
+  const parts = [];
+  if (rw.gold) parts.push(`金币 ${fmtInt(rw.gold)}`);
+  if (rw.stone) parts.push(`强化石 ${fmtInt(rw.stone)}`);
+  if (rw.item) parts.push(`随机${QUALITY[rw.item[0]].name}装备 ×1`);
+  return parts.join(' + ');
+}
+
+const claimableCount = () =>
+  TASKS.filter(t => !S.claimed[t.id] && t.prog()[0] >= t.prog()[1]).length;
+
+function claimTask(id) {
+  const t = TASK_BY_ID[id];
+  if (!t || S.claimed[id]) return false;
+  const p = t.prog();
+  if (p[0] < p[1]) return false;
+  S.claimed[id] = 1;
+  const rw = t.reward;
+  if (rw.gold) { S.gold += rw.gold; S.goldTotal += rw.gold; }
+  if (rw.stone) S.stones += rw.stone;
+  if (rw.item) {
+    const it = genItem(Math.max(1, S.cleared), 0, Math.random, rw.item[0]);
+    storeItem(it);
+  }
+  save();
+  return true;
+}
+
+/* ============================================================
+ * 6. 界面渲染
+ *    render() 只在用户操作后调用；探险中由 tickUI() 做增量更新，
+ *    避免高频重绘导致按钮点击丢失。
+ * ============================================================ */
+const UI = {
+  tab: 'home', sel: null, result: null,
+  runBuilt: false, pendSig: '', bagSort: 'quality', bagPage: 0,
+  enhanceMsg: '', arm: null, retreatArmed: 0,
+  upd: { msg: '', cls: '', remote: null, url: '' }
+};
+
+const TABS = [
+  { key: 'home', name: '主页', icon: '🏠' },
+  { key: 'bag', name: '背包', icon: '🎒' },
+  { key: 'enhance', name: '强化', icon: '⚒️' },
+  { key: 'dungeon', name: '地下城', icon: '🗝️' }
+];
+
+function toast(msg) {
+  let el = $('#toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.className = 'show';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, 1800);
+}
+
+/* 危险操作二次确认：3 秒内再点一次才执行 */
+const armed = (act, id) =>
+  !!UI.arm && UI.arm.act === act && UI.arm.id === id && Date.now() - UI.arm.t < 3000;
+const setArm = (act, id) => { UI.arm = { act, id, t: Date.now() }; };
+
+/* ---- 顶栏与导航 ---- */
+function renderTop() {
+  const eta = ticketEta();
+  $('#top').innerHTML =
+    `<span class="brand">深渊拾荒</span>` +
+    `<span class="res" title="金币">🪙 <b>${fmtInt(S.gold)}</b></span>` +
+    `<span class="res" title="强化石">💎 <b>${fmtInt(S.stones)}</b></span>` +
+    `<span class="res" title="探险点数">🎫 <b>${S.tickets}</b><span class="dim">/${CFG.TICKET_MAX}</span>` +
+      (eta > 0 ? `<span class="dim small eta"> · ${fmtDur(eta)}</span>` : '') + `</span>` +
+    `<span class="sp"></span>` +
+    `<span class="res">Lv.<b>${S.hero.level}</b></span>` +
+    `<span class="res">战力 <b style="color:var(--gold)">${fmtInt(currentPower())}</b></span>`;
+}
+
+function renderNav() {
+  const inRun = !!S.run;
+  $('#nav').innerHTML = TABS.map(t => {
+    const on = UI.tab === t.key || (t.key === 'home' && UI.tab === 'tasks');
+    return `<button data-act="tab" data-tab="${t.key}" class="${on ? 'on' : ''}"` +
+      `${inRun ? ' disabled' : ''}><span>${t.icon}</span><span>${t.name}</span></button>`;
+  }).join('');
+}
+
+/* ---- 装备详情与对比 ---- */
+function itemDetailHTML(it) {
+  const slot = SLOT_BY_KEY[it.slot];
+  const base = itemBaseStats(it);
+  let h = `<div class="detail">` +
+    `<div class="name q${it.quality}">${slot.icon} ${esc(itemName(it))}` +
+    `${it.enhance ? ' +' + it.enhance : ''}${it.locked ? ' 🔒' : ''}</div>` +
+    `<div class="sub">${QUALITY[it.quality].name} · ${slot.name} · 物品等级 ${it.level}</div>`;
+  Object.keys(slot.base).forEach(k => {
+    h += `<div class="kv"><span>${STAT_NAME[k]}</span><span>+${fmtItemStat(k, base[k])}</span></div>`;
+  });
+  if (it.affixes.length) {
+    h += `<h4>词条</h4>`;
+    it.affixes.forEach(a => {
+      h += `<div class="affix">◆ ${STAT_NAME[a.key]} <b>+${fmtItemStat(a.key, a.val)}</b></div>`;
+    });
+  }
+  h += `<h4>价值</h4>` +
+    `<div class="kv small"><span>分解</span><span>💎 ${fmtInt(decomposeGain(it))}</span></div>` +
+    `<div class="kv small"><span>出售</span><span>🪙 ${fmtInt(sellGain(it))}</span></div>` +
+    `</div>`;
+  return h;
+}
+
+function compareHTML(it) {
+  const cur = S.equipped[it.slot];
+  const dp = powerWith(it) - currentPower();
+  let h = `<h4>与当前穿戴对比</h4>`;
+  if (!cur) {
+    h += `<div class="muted small">该部位尚未穿戴装备</div>`;
+  } else {
+    const a = itemStats(it), b = itemStats(cur);
+    const keys = new Set(Object.keys(a).concat(Object.keys(b)));
+    let rows = '';
+    keys.forEach(k => {
+      const d = (a[k] || 0) - (b[k] || 0);
+      if (Math.abs(d) < 1e-9) return;
+      rows += `<div class="kv"><span>${STAT_NAME[k]}</span>` +
+        `<span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${fmtItemStat(k, d)}</span></div>`;
+    });
+    h += rows || `<div class="muted small">属性完全相同</div>`;
+  }
+  h += `<div class="kv"><span>战力</span>` +
+    `<span class="${dp >= 0 ? 'up' : 'down'}">${dp >= 0 ? '+' : ''}${fmtInt(dp)}</span></div>`;
+  return h;
+}
+
+const HERO_STAT_KEYS = ['hp', 'atk', 'def', 'crit', 'critDmg', 'atkSpeed', 'regen',
+                        'dmgBonus', 'dmgRed', 'goldBonus', 'moveSpeed', 'pickup'];
+const statGridHTML = st => `<div class="stat-grid">${HERO_STAT_KEYS.map(k =>
+  `<div class="stat"><span>${STAT_NAME[k]}</span><b>${fmtHeroStat(k, st[k])}</b></div>`).join('')}</div>`;
+
+const cellHTML = (it, sel) =>
+  `<div class="cell q${it.quality}${sel ? ' sel' : ''}" data-act="select" data-id="${it.id}" ` +
+  `title="${esc(itemName(it))}${it.enhance ? ' +' + it.enhance : ''}">${SLOT_BY_KEY[it.slot].icon}` +
+  `${it.enhance ? `<span class="en">+${it.enhance}</span>` : ''}` +
+  `${it.locked ? '<span class="lk">🔒</span>' : ''}</div>`;
+
+/* ---- 主页：冒险者 / 已穿戴装备 / 属性总览 / 存档 ---- */
+function viewHome() {
+  const st = heroStats();
+  const p = calcPower(st);
+  const need = expNeed(S.hero.level);
+  const pct = clamp(S.hero.exp / need * 100, 0, 100);
+  const next = Math.min(20, S.cleared + 1);
+  const claim = claimableCount();
+
+  const slotCells = SLOTS.map(s => {
+    const it = S.equipped[s.key];
+    return it ? cellHTML(it, UI.sel === it.id)
+              : `<div class="cell empty" title="${s.name}（空）">${s.icon}</div>`;
+  }).join('');
+  const f = UI.sel != null ? findItem(UI.sel) : null;
+  const sel = f && f.where === 'eq' ? f : null;
+  const detail = sel
+    ? itemDetailHTML(sel.it) + `<div class="btn-row" style="margin-top:12px">
+        <button class="btn" data-act="unequip" data-slot="${sel.slot}">卸下</button>
+        <button class="btn" data-act="lock" data-id="${sel.it.id}">${sel.it.locked ? '解锁' : '锁定'}</button>
+        <button class="btn" data-act="goto-enhance" data-id="${sel.it.id}">去强化</button>
+      </div>`
+    : `<div class="muted">点击上方装备查看详情，可卸下、锁定或前往强化。</div>`;
+
+  return `
+  <div class="home-grid">
+    <section class="block">
+      <div class="block-head"><h3>冒险者</h3><span class="sp"></span><span class="tag">Lv.${S.hero.level}</span></div>
+      <div class="block-body">
+        <div class="hero-row">
+          <div class="hero-ico">🧙</div>
+          <div class="hero-info">
+            <div class="hero-power">战力<b>${fmtInt(p)}</b></div>
+            <div class="bar"><i style="width:${pct}%"></i></div>
+            <div class="muted small" style="margin-top:4px">经验 ${fmtInt(S.hero.exp)} / ${fmtInt(need)}</div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:16px">
+          <button class="btn pri big" data-act="tab" data-tab="dungeon">🗝️ 进入地下城</button>
+          <button class="btn alt big" data-act="tab" data-tab="tasks">📜 任务${claim ? `<span class="badge">${claim}</span>` : ''}</button>
+        </div>
+        <div class="muted small" style="margin-top:14px">
+          已通关 <b>${S.cleared}</b> / 20 层 · 下一层：第 ${next} 层<br>
+          累计探险 ${fmtDur(S.stats.playSec)} · 共 ${S.stats.runs} 局 · 击杀 ${fmtInt(S.stats.kills)}
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h3>已穿戴装备</h3><span class="sp"></span><span class="muted small">6 个部位</span></div>
+      <div class="block-body">
+        <div class="slot-grid">${slotCells}</div>
+        <div class="detail-host" id="detail-src" style="margin-top:14px">${detail}</div>
+      </div>
+    </section>
+
+    <section class="block span2">
+      <div class="block-head"><h3>属性总览</h3></div>
+      <div class="block-body">
+        ${statGridHTML(st)}
+        <div class="dim small" style="margin-top:10px">移动速度与拾取范围为固定值，第一版不受装备影响。</div>
+      </div>
+    </section>
+
+    <section class="block span2">
+      <div class="block-head"><h3>存档</h3></div>
+      <div class="block-body">
+        <div class="btn-row">
+          <button class="btn" data-act="save">💾 手动保存</button>
+          <button class="btn" data-act="export">⬇️ 导出存档</button>
+          <button class="btn" data-act="import">⬆️ 导入存档</button>
+          <button class="btn danger" data-act="reset">🗑️ ${armed('reset', 0) ? '确认重置？' : '重置存档'}</button>
+          <input type="file" id="import-file" accept=".json,application/json" class="hidden">
+        </div>
+        <div class="muted small" style="margin-top:12px">
+          进度保存在浏览器本地存储中。探险结算与装备操作后自动保存，另每 ${CFG.AUTOSAVE_SEC} 秒自动保存一次。<br>
+          关闭页面后探险按真实时间继续推进，重新打开时自动结算（最多累计 ${CFG.OFFLINE_CAP_SEC / 3600} 小时，事件按推荐项处理）。
+        </div>
+      </div>
+    </section>
+
+    <section class="block span2">
+      <div class="block-head"><h3>版本与更新</h3><span class="sp"></span>
+        <span class="tag">v${APP_VERSION}</span></div>
+      <div class="block-body">
+        <div class="btn-row">
+          <button class="btn" data-act="checkupdate">🔄 检查更新</button>
+          ${UI.upd.remote ? (canSelfUpdate()
+            ? `<button class="btn pri" data-act="applyupdate">⬆️ 立即更新</button>`
+            : `<a class="btn pri" href="${esc(UI.upd.url)}" target="_blank" rel="noopener">⬇️ 下载新版本</a>`) : ''}
+        </div>
+        ${UI.upd.msg ? `<div class="small ${UI.upd.cls || 'muted'}" style="margin-top:10px">${esc(UI.upd.msg)}</div>` : ''}
+        ${UI.upd.remote && !canSelfUpdate() ? `<div class="dim small" style="margin-top:6px">${isHosted()
+          ? '更新源与当前页面不同源，直接跳转会丢失本地存档。请先「导出存档」，再下载新版本。'
+          : '当前以本地文件方式打开，网页不能改写磁盘文件。请下载后覆盖原文件。'}</div>` : ''}
+        <h4>更新源</h4>
+        <div class="upd-src">
+          <input class="inp" id="upd-base" type="url" spellcheck="false" autocomplete="off"
+                 placeholder="${esc(UPDATE.base)}" value="${esc((S.settings && S.settings.updateBase) || '')}">
+          <button class="btn" data-act="saveupdateurl">保存</button>
+        </div>
+        <div class="dim small" style="margin-top:8px">
+          留空则使用默认地址。更新源是存放游戏 HTML 的目录，需以 / 结尾；检查时会读取该目录下的 ${esc(UPDATE.file)}。
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ---- 背包页 ---- */
+function viewBag() {
+  const slotIndex = k => SLOTS.findIndex(s => s.key === k);
+  const list = S.bag.slice();
+  if (UI.bagSort === 'quality') list.sort((a, b) => b.quality - a.quality || b.level - a.level || a.id - b.id);
+  else list.sort((a, b) => slotIndex(a.slot) - slotIndex(b.slot) || b.quality - a.quality || b.level - a.level);
+
+  const pages = Math.ceil(CFG.BAG_SIZE / CFG.BAG_PAGE_SIZE);
+  const page = clamp(UI.bagPage | 0, 0, pages - 1);
+  UI.bagPage = page;
+  const start = page * CFG.BAG_PAGE_SIZE;
+  const cells = [];
+  for (let i = 0; i < CFG.BAG_PAGE_SIZE; i++) {
+    const it = list[start + i];
+    cells.push(it ? cellHTML(it, UI.sel === it.id) : `<div class="cell empty">·</div>`);
+  }
+  const pager = `<div class="pager">
+      <div class="btn-row">
+        <button class="btn" data-act="bagpage" data-page="${page - 1}"${page === 0 ? ' disabled' : ''}>◀<span class="pager-t"> 上一页</span></button>
+        ${Array.from({ length: pages }, (_, i) =>
+          `<button class="btn${i === page ? ' pri' : ''}" data-act="bagpage" data-page="${i}">${i + 1}</button>`).join('')}
+        <button class="btn" data-act="bagpage" data-page="${page + 1}"${page === pages - 1 ? ' disabled' : ''}><span class="pager-t">下一页 </span>▶</button>
+      </div>
+      <div class="muted small">第 ${page + 1} / ${pages} 页</div>
+    </div>`;
+  const f = UI.sel != null ? findItem(UI.sel) : null;
+  let detail = `<div class="muted">点击装备查看详情与操作。</div>`;
+  if (f && f.where === 'bag') {
+    const it = f.it;
+    const dArm = armed('decompose', it.id), sArm = armed('sell', it.id);
+    detail = itemDetailHTML(it) + compareHTML(it) + `<div class="btn-row" style="margin-top:12px">
+      <button class="btn pri" data-act="equip" data-id="${it.id}">穿戴</button>
+      <button class="btn" data-act="goto-enhance" data-id="${it.id}">去强化</button>
+      <button class="btn" data-act="lock" data-id="${it.id}">${it.locked ? '解锁' : '锁定'}</button>
+      <button class="btn danger" data-act="decompose" data-id="${it.id}" ${it.locked ? 'disabled' : ''}>${dArm ? '确认分解？' : '分解'}</button>
+      <button class="btn danger" data-act="sell" data-id="${it.id}" ${it.locked ? 'disabled' : ''}>${sArm ? '确认出售？' : '出售'}</button>
+    </div>`;
+  } else if (f && f.where === 'eq') {
+    detail = itemDetailHTML(f.it) + `<div class="muted small" style="margin-top:8px">该装备已穿戴。</div>`;
+  }
+  return `
+  <div class="split">
+    <section class="block">
+      <div class="block-head"><h3>背包</h3><span class="sp"></span>
+        <span class="muted small">${S.bag.length} / ${CFG.BAG_SIZE} 格</span></div>
+      <div class="block-body">
+        <div class="btn-row" style="margin-bottom:12px">
+          <button class="btn${UI.bagSort === 'quality' ? ' pri' : ''}" data-act="sort" data-sort="quality">按品质</button>
+          <button class="btn${UI.bagSort === 'slot' ? ' pri' : ''}" data-act="sort" data-sort="slot">按部位</button>
+          <span style="flex:1"></span>
+          <button class="btn danger" data-act="bulk">${armed('bulk', 0) ? '确认分解？' : '一键分解普通+优秀'}</button>
+        </div>
+        <div class="slot-grid">${cells.join('')}</div>
+        ${pager}
+        <div class="dim small" style="margin-top:10px">背包满时，新战利品会自动分解品质最低的装备。</div>
+      </div>
+    </section>
+    <section class="block detail-block">
+      <div class="block-head"><h3>装备详情</h3></div>
+      <div class="block-body detail-host" id="detail-src">${detail}</div>
+    </section>
+  </div>`;
+}
+
+/* ---- 强化页 ---- */
+function viewEnhance() {
+  const all = [];
+  SLOTS.forEach(s => { if (S.equipped[s.key]) all.push(S.equipped[s.key]); });
+  all.push(...S.bag.slice().sort((a, b) => b.quality - a.quality || b.level - a.level));
+  if (UI.sel == null || !all.some(x => x.id === UI.sel)) UI.sel = all.length ? all[0].id : null;
+
+  const listHTML = all.length
+    ? all.map(it => cellHTML(it, UI.sel === it.id)).join('')
+    : `<div class="muted">背包和装备栏都是空的。</div>`;
+
+  let panel = `<div class="muted">没有可强化的装备。</div>`;
+  if (UI.sel != null) {
+    const f = findItem(UI.sel);
+    const it = f.it;
+    const maxed = it.enhance >= ENHANCE_MAX;
+    const c = enhanceCost(it);
+    const rate = maxed ? 0 : ENHANCE_RATE[it.enhance + 1];
+    const cur = itemBaseStats(it);
+    const nxt = itemBaseStats(Object.assign({}, it, { enhance: Math.min(ENHANCE_MAX, it.enhance + 1) }));
+    const rows = Object.keys(SLOT_BY_KEY[it.slot].base).map(k =>
+      `<div class="kv"><span>${STAT_NAME[k]}</span><span>${fmtPreviewStat(k, cur[k])} → ` +
+      `<b class="up">${fmtPreviewStat(k, nxt[k])}</b></span></div>`).join('');
+    const can = !maxed && S.stones >= c.stone && S.gold >= c.gold;
+    panel = itemDetailHTML(it) + `
+      <h4>强化 +${it.enhance} → +${Math.min(ENHANCE_MAX, it.enhance + 1)}</h4>
+      ${rows}
+      <div class="kv"><span>成功率</span><span>${maxed ? '—' : Math.round(rate * 100) + '%'}</span></div>
+      <div class="kv"><span>消耗强化石</span><span class="${S.stones >= c.stone ? '' : 'down'}">${fmtInt(c.stone)}</span></div>
+      <div class="kv"><span>消耗金币</span><span class="${S.gold >= c.gold ? '' : 'down'}">${fmtInt(c.gold)}</span></div>
+      <div class="dim small">失败不掉级；分解已强化的装备会返还 ${Math.round(CFG.ENHANCE_REFUND * 100)}% 强化石。</div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn pri" data-act="enhance" data-id="${it.id}" ${can ? '' : 'disabled'}>${maxed ? '已达上限' : '强化'}</button>
+      </div>
+      ${UI.enhanceMsg ? `<div class="small" style="margin-top:8px">${UI.enhanceMsg}</div>` : ''}`;
+  }
+  return `
+  <div class="split">
+    <section class="block">
+      <div class="block-head"><h3>选择装备</h3><span class="sp"></span>
+        <span class="muted small">${all.length} 件可选</span></div>
+      <div class="block-body"><div class="slot-grid scroll">${listHTML}</div></div>
+    </section>
+    <section class="block detail-block">
+      <div class="block-head"><h3>强化</h3></div>
+      <div class="block-body detail-host" id="detail-src">${panel}</div>
+    </section>
+  </div>`;
+}
+
+/* ---- 地下城页 ---- */
+function viewDungeon() {
+  const p = currentPower();
+  const autoLayer = clamp(S.lastLayer || 1, 1, Math.min(20, S.cleared + 1));
+  const cards = [];
+  for (let L = 1; L <= 20; L++) {
+    const unlocked = L <= S.cleared + 1;
+    const boss = L % 5 === 0;
+    const cost = ticketCost(L);
+    const dur = boss ? CFG.RUN_SEC_BOSS : CFG.RUN_SEC_NORMAL;
+    const rec = REC_POWER[L - 1];
+    const qtxt = qWeights(L).map((x, i) => x > 0
+      ? `<span class="q${i}">${QUALITY[i].name} ${x}%</span>` : '').filter(Boolean).join(' ');
+    const state = L <= S.cleared ? '<span class="tag" style="color:var(--ok)">已通关</span>'
+      : (unlocked ? '<span class="tag">可挑战</span>' : '<span class="tag">未解锁</span>');
+    const btnText = !unlocked ? '未解锁' : (S.tickets < cost ? '点数不足' : '进入');
+    cards.push(`<div class="layer${boss ? ' boss' : ''}${L <= S.cleared ? ' cleared' : ''}${unlocked ? '' : ' locked'}">
+      <div class="t"><b>第 ${L} 层</b>${state}</div>
+      <div class="kv"><span>类型</span><span>${boss ? 'Boss 层' : '普通层'}</span></div>
+      <div class="kv"><span>推荐战力</span><span class="${p >= rec ? 'up' : 'down'}">${fmtInt(rec)}</span></div>
+      <div class="kv"><span>时长</span><span>${Math.round(dur / 60)} 分钟</span></div>
+      <div class="kv"><span>门票</span><span>🎫 ${cost}</span></div>
+      <div class="small muted" style="margin:6px 0">${qtxt}</div>
+      <button class="btn pri" style="width:100%" data-act="enter" data-layer="${L}"${(!unlocked || S.tickets < cost) ? ' disabled' : ''}>${btnText}</button>
+    </div>`);
+  }
+  const eta = ticketEta();
+  return `<div class="page">
+    <section class="block">
+      <div class="block-head"><h3>地下城</h3><span class="sp"></span>
+        <span class="muted small">当前战力 <b style="color:var(--gold)">${fmtInt(p)}</b> · 探险点数 🎫 ${S.tickets}/${CFG.TICKET_MAX}${eta > 0 ? `（${fmtDur(eta)} 后 +1）` : '（已满）'}</span></div>
+      <div class="block-body">
+        <div class="muted small" style="margin-bottom:12px">
+          离线自动续局层数：第 ${autoLayer} 层 · 通关条件：撑到本层结束、角色未阵亡，并击败守关精英（普通层）或 Boss（Boss 层）。
+        </div>
+        <div class="layers">${cards.join('')}</div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ---- 任务成就页（从主页按钮进入） ---- */
+function viewTasks() {
+  const groups = ['主线', '累计', '成就'].map(g => {
+    const rows = TASKS.filter(t => t.group === g).map(t => {
+      const pr = t.prog();
+      const claimed = !!S.claimed[t.id];
+      const done = pr[0] >= pr[1];
+      const btn = claimed ? `<span class="tag">已领取</span>`
+        : (done ? `<button class="btn pri" data-act="claim" data-id="${t.id}">领取</button>`
+        : `<span class="tag">${fmtInt(Math.min(pr[0], pr[1]))} / ${fmtInt(pr[1])}</span>`);
+      return `<div class="task${claimed ? ' claimed' : (done ? ' done' : '')}">` +
+        `<div class="info"><b>${esc(t.name)}</b><div class="rw">${rewardText(t.reward)}</div></div>${btn}</div>`;
+    }).join('');
+    return `<section class="block">
+      <div class="block-head"><h3>${g}</h3></div>
+      <div class="block-body">${rows}</div>
+    </section>`;
+  }).join('');
+  return `<div class="page">
+    <div class="btn-row">
+      <button class="btn" data-act="tab" data-tab="home">◀ 返回主页</button>
+      <span class="muted small">可领取 ${claimableCount()} 项</span>
+    </div>
+    ${groups}
+  </div>`;
+}
+
+/* ---- 结算页 ---- */
+function viewResult() {
+  const R = UI.result;
+  if (!R) return viewHome();
+  const isRep = R.runs != null;
+  const layer = isRep ? (R.last ? R.last.layer : 1) : R.layer;
+  let head;
+  if (isRep) {
+    head = `<div class="big">离线战报</div>
+      <div class="muted">离开期间自动完成 ${R.runs} 局（第 ${layer} 层），事件均按推荐项结算。</div>`;
+  } else {
+    const status = R.dead ? '<span class="no">阵亡</span>'
+      : (R.retreated ? '<span class="no">已撤退</span>'
+      : (R.cleared ? '<span class="ok">通关成功</span>' : '<span class="no">未击败守关者</span>'));
+    const note = R.cleared ? '已解锁下一层。'
+      : ((R.dead || R.retreated) ? '按方案 A 结算：保留 50% 金币与全部已拾取装备。'
+      : '未击败守关精英 / Boss，本层未通关，战利品全额保留。');
+    head = `<div class="big">第 ${layer} 层 · ${status}</div><div class="muted">${note}</div>`;
+  }
+  const itemCount = isRep ? R.items : R.items.length;
+  const shown = isRep ? (R.last ? R.last.items : []) : R.items;
+  const cells = shown.map(it =>
+    `<div class="mini cell q${it.quality}" title="${esc(itemName(it))}">${SLOT_BY_KEY[it.slot].icon}</div>`).join('');
+  const extra = [];
+  if (isRep) {
+    if (R.decomposed) extra.push(`背包溢出自动分解 ${R.decomposed} 件`);
+    if (R.sold) extra.push(`背包溢出自动出售 ${R.sold} 件`);
+    if (R.dead) extra.push(`阵亡 ${R.dead} 局`);
+    if (R.cleared.length) extra.push(`新通关：${R.cleared.map(x => '第 ' + x + ' 层').join('、')}`);
+  } else {
+    if (R.decomposed.length) extra.push(`背包已满，自动分解 ${R.decomposed.length} 件`);
+    if (R.sold.length) extra.push(`背包已满，自动出售 ${R.sold.length} 件`);
+    if (R.unlock) extra.push(`解锁第 ${R.unlock} 层`);
+  }
+  return `<div class="page">
+    <section class="block result">
+      <div class="block-head"><h3>${isRep ? '离线战报' : '探险结算'}</h3></div>
+      <div class="block-body">
+        ${head}
+        <div class="stat4">
+          <div><b>${fmtInt(R.kills)}</b><span>击杀</span></div>
+          <div><b>${fmtInt(R.gold)}</b><span>金币</span></div>
+          <div><b>${fmtInt(R.stones)}</b><span>强化石</span></div>
+          <div><b>${fmtInt(R.exp)}</b><span>经验</span></div>
+        </div>
+        ${R.levels ? `<div class="muted">等级提升 ${R.levels} 级 → Lv.${S.hero.level}</div>` : ''}
+        ${extra.length ? `<div class="muted small" style="margin-top:6px">${extra.join(' · ')}</div>` : ''}
+        <h4>${isRep ? '最后一局战利品' : '战利品'}（${itemCount} 件）</h4>
+        <div class="loot">${cells || '<span class="muted small">无</span>'}</div>
+        <div class="btn-row" style="margin-top:16px">
+          ${S.run ? `<button class="btn pri" data-act="tab" data-tab="run">继续当前探险</button>
+          <span class="muted small">第 ${S.run.layer} 层仍在进行中</span>`
+        : `<button class="btn pri" data-act="tab" data-tab="home">返回主页</button>
+          <button class="btn" data-act="tab" data-tab="bag">整理背包</button>
+          <button class="btn" data-act="tab" data-tab="tasks">查看任务</button>`}
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ---- 探险中（骨架只建一次，之后做增量更新） ---- */
+function buildRunView() {
+  $('#main').innerHTML = `
+    <div class="page">
+      <section class="block">
+        <div class="block-head"><h3>第 ${S.run.layer} 层 · ${S.run.boss ? 'Boss 层' : '普通层'}</h3>
+          <span class="tag" id="r-phase"></span><span class="sp"></span>
+          <button class="btn danger" id="r-retreat" data-act="retreat">撤退</button></div>
+        <div class="block-body">
+          <div class="bar gold"><i id="r-prog"></i></div>
+          <div class="muted small" id="r-time" style="margin-top:6px"></div>
+        </div>
+      </section>
+      <section class="block">
+        <div class="block-head"><h3>战斗</h3></div>
+        <div class="block-body">
+          <div class="arena">
+            <div class="fighter">
+              <div class="ico">🧙</div>
+              <div class="nm">冒险者</div>
+              <div class="bar hp"><i id="r-hp"></i></div>
+              <div class="num" id="r-hpn"></div>
+              <div class="fx" id="r-fx1"></div>
+            </div>
+            <div class="fighter">
+              <div class="ico" id="r-mico">…</div>
+              <div class="nm" id="r-mnm">前进中</div>
+              <div class="bar hp"><i id="r-mhp"></i></div>
+              <div class="num" id="r-mhpn"></div>
+              <div class="fx" id="r-fx2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="block">
+        <div class="block-head"><h3>本局收获</h3></div>
+        <div class="block-body">
+          <div class="stat4">
+            <div><b id="r-kills">0</b><span>击杀</span></div>
+            <div><b id="r-gold">0</b><span>金币</span></div>
+            <div><b id="r-stone">0</b><span>强化石</span></div>
+            <div><b id="r-exp">0</b><span>经验</span></div>
+          </div>
+          <div class="loot" id="r-loot" style="margin-top:10px"></div>
+        </div>
+      </section>
+    </div>`;
+  UI.runBuilt = true;
+}
+
+function pushFx(dmg, crit, hurt) {
+  const box = $(hurt ? '#r-fx2' : '#r-fx1');
+  if (!box) return;
+  if (box.childElementCount > 6) box.removeChild(box.firstChild);
+  const s = document.createElement('span');
+  s.textContent = (hurt ? '-' : '') + fmtInt(dmg);
+  if (crit) s.classList.add('crit');
+  if (hurt) s.classList.add('hurt');
+  box.appendChild(s);
+  setTimeout(() => { if (s.parentNode) s.parentNode.removeChild(s); }, 700);
+}
+
+function updateRunView() {
+  const r = S.run;
+  if (!r) { UI.runBuilt = false; return; }
+  if (!UI.runBuilt || !$('#r-prog')) buildRunView();
+  const set = (id, v) => { const el = $('#' + id); if (el) el.textContent = v; };
+  const w = (id, pct) => { const el = $('#' + id); if (el) el.style.width = clamp(pct, 0, 100) + '%'; };
+
+  w('r-prog', r.t / r.duration * 100);
+  set('r-time', `${fmtDur(r.t)} / ${fmtDur(r.duration)}`);
+  const mt = r.monster ? r.monster.type : '';
+  set('r-phase', r.dead ? '阵亡' : mt === 'boss' ? 'Boss 战' : mt === 'guardian' ? '守关精英' : '探索中');
+  w('r-hp', r.hp / r.maxHp * 100);
+  set('r-hpn', `${fmtInt(r.hp)} / ${fmtInt(r.maxHp)}`);
+  if (r.monster) {
+    set('r-mico', MON_ICON[r.monster.type]);
+    set('r-mnm', r.monster.name);
+    w('r-mhp', r.monster.hp / r.monster.maxHp * 100);
+    set('r-mhpn', `${fmtInt(r.monster.hp)} / ${fmtInt(r.monster.maxHp)}`);
+  } else {
+    set('r-mico', '…'); set('r-mnm', '前进中'); w('r-mhp', 0); set('r-mhpn', '');
+  }
+  set('r-kills', fmtInt(r.kills));
+  set('r-gold', fmtInt(r.gold));
+  set('r-stone', fmtInt(r.stones));
+  set('r-exp', fmtInt(r.exp));
+  const rb = $('#r-retreat');
+  if (rb) rb.textContent = (Date.now() - UI.retreatArmed < 3000) ? '确认撤退？' : '撤退';
+  const loot = $('#r-loot');
+  if (loot && loot.dataset.n !== String(r.items.length)) {
+    loot.dataset.n = String(r.items.length);
+    loot.innerHTML = r.items.slice(-40).map(it =>
+      `<div class="mini cell q${it.quality}" title="${esc(itemName(it))}">${SLOT_BY_KEY[it.slot].icon}</div>`).join('');
+  }
+  syncEventModal();
+}
+
+/* ---- 事件弹窗 ---- */
+function syncEventModal() {
+  const r = S.run;
+  const p = r && r.pending;
+  const sig = p ? p.type + '|' + Math.floor(p.deadline) : '';
+  if (sig !== UI.pendSig) {
+    UI.pendSig = sig;
+    if (p) showEventModal(p); else hideModal();
+  }
+  if (p) {
+    const el = $('#ev-left');
+    if (el) el.textContent = Math.max(0, Math.ceil(p.deadline - r.t)) + ' 秒后自动选择推荐项';
+  }
+}
+
+function showEventModal(p) {
+  const E = EVENTS[p.type];
+  const r = S.run;
+  const opts = E.options.map(o => {
+    const dis = (p.type === 'merchant' && o.key === 'buy' && r.gold < EVENT_MERCHANT_COST(r.layer));
+    return `<button class="btn${o.rec ? ' rec' : ''}" data-act="evopt" data-key="${o.key}"${dis ? ' disabled' : ''}>` +
+      `${o.label}${o.rec ? ' <span class="tag">推荐</span>' : ''}<small>${o.hint}</small></button>`;
+  }).join('');
+  $('#modal').innerHTML = `<div class="box">
+    <h3>${E.icon} ${E.name}</h3>
+    <div class="muted">${E.desc}</div>
+    <div class="dim small" id="ev-left" style="margin-top:6px"></div>
+    <div class="opts">${opts}</div>
+  </div>`;
+  $('#modal').classList.remove('hidden');
+}
+
+function hideModal() {
+  const m = $('#modal');
+  m.classList.add('hidden');
+  m.innerHTML = '';
+  UI.pendSig = '';
+}
+
+let lastRenderTab = null;
+
+function renderMain() {
+  if (S.run && UI.tab !== 'result') UI.tab = 'run';   // 探险中锁定在探险界面（结算页除外）
+  const main = $('#main');
+  // 同一页面内重绘要保留滚动位置，否则手机上点一下按钮就弹回顶部；
+  // 切换页面时则回到顶部。
+  const sameTab = UI.tab === lastRenderTab;
+  lastRenderTab = UI.tab;
+  const keepTop = sameTab ? main.scrollTop : 0;
+  UI.runBuilt = false;
+  switch (UI.tab) {
+    case 'run': if (S.run) { updateRunView(); return; } main.innerHTML = viewHome(); break;
+    case 'home': main.innerHTML = viewHome(); break;
+    case 'bag': main.innerHTML = viewBag(); break;
+    case 'enhance': main.innerHTML = viewEnhance(); break;
+    case 'dungeon': main.innerHTML = viewDungeon(); break;
+    case 'tasks': main.innerHTML = viewTasks(); break;
+    case 'result': main.innerHTML = viewResult(); break;
+    default: main.innerHTML = viewHome();
+  }
+  main.scrollTop = keepTop;
+  syncSheet();
+}
+
+/* ============================================================
+ * 7. 手机端：底部抽屉
+ *    宽屏时详情在侧栏；窄屏时把同一份 DOM 内容搬进底部抽屉，
+ *    避免详情落在长列表下方够不到。内容只复制，不改业务逻辑。
+ * ============================================================ */
+const isMobile = () => window.matchMedia('(max-width:760px)').matches;
+
+function syncSheet() {
+  const sheet = $('#sheet');
+  if (!sheet) return;
+  const src = $('#detail-src');
+  if (!src || !isMobile() || UI.sel == null) {
+    if (!sheet.classList.contains('hidden')) { sheet.classList.add('hidden'); sheet.innerHTML = ''; }
+    return;
+  }
+  sheet.innerHTML =
+    `<div class="sheet-backdrop" data-act="closesheet"></div>
+     <div class="sheet-panel">
+       <div class="sheet-head"><b>装备详情</b><span class="sp"></span>
+         <button class="btn" data-act="closesheet">✕ 关闭</button></div>
+       <div class="sheet-body">${src.innerHTML}</div>
+     </div>`;
+  sheet.classList.remove('hidden');
+}
+
+function render() {
+  renderTop();
+  renderNav();
+  renderMain();
+}
+
+/* 每帧只更新顶栏与探险界面，不重绘其它页面 */
+function tickUI() {
+  renderTop();
+  if (S.run) {
+    if (UI.tab !== 'run' && UI.tab !== 'result') { UI.tab = 'run'; renderNav(); }
+    if (UI.tab === 'run') updateRunView();
+  }
+}
+
+/* ============================================================
+ * 8. 交互与主循环
+ * ============================================================ */
+function enterDungeon(layer) {
+  if (S.run) return;
+  if (layer > S.cleared + 1) { toast('该层尚未解锁'); return; }
+  const cost = ticketCost(layer);
+  if (S.tickets < cost) { toast('探险点数不足'); return; }
+  S.tickets -= cost;
+  S.lastLayer = layer;
+  S.run = startRun(layer);
+  UI.tab = 'run';
+  UI.runBuilt = false;
+  UI.result = null;
+  UI.retreatArmed = 0;
+  setWakeLock(true);
+  save();
+  render();
+}
+
+function finishRun() {
+  const res = settle(S.run);
+  S.run = null;
+  UI.result = res;
+  UI.tab = 'result';
+  UI.runBuilt = false;
+  UI.retreatArmed = 0;
+  hideModal();
+  setWakeLock(false);
+  save();
+  render();
+}
+
+function exportSave() {
+  try {
+    const blob = new Blob([Store.exportStr()], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `深渊拾荒存档_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('已导出存档');
+  } catch (e) {
+    toast('导出失败：' + (e && e.message ? e.message : '未知错误'));
+  }
+}
+
+function importSave(file) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      Store.importStr(String(fr.result));
+      UI.tab = 'home'; UI.sel = null; UI.result = null; UI.runBuilt = false;
+      hideModal();
+      render();
+      toast('导入成功');
+    } catch (e) {
+      toast('导入失败：' + (e && e.message ? e.message : '文件无法解析'));
+    }
+  };
+  fr.onerror = () => toast('导入失败：文件读取出错');
+  fr.readAsText(file);
+}
+
+function handleAct(act, d) {
+  switch (act) {
+    case 'tab':
+      if (S.run && d.tab !== 'run') return;          // 探险中只能看探险界面
+      UI.tab = d.tab; UI.sel = null; UI.enhanceMsg = ''; UI.arm = null;
+      render();
+      break;
+    case 'select': UI.sel = +d.id; UI.arm = null; render(); break;
+    case 'closesheet': UI.sel = null; UI.arm = null; render(); break;
+    case 'sort': UI.bagSort = d.sort; UI.bagPage = 0; render(); break;
+    case 'bagpage': UI.bagPage = +d.page; UI.arm = null; render(); break;
+    case 'equip': equipItem(+d.id); UI.sel = null; render(); break;
+    case 'unequip': unequipSlot(d.slot); UI.sel = null; render(); break;
+    case 'lock': toggleLock(+d.id); render(); break;
+    case 'goto-enhance': UI.tab = 'enhance'; UI.sel = +d.id; UI.enhanceMsg = ''; render(); break;
+
+    case 'decompose': {
+      const id = +d.id;
+      if (!armed('decompose', id)) { setArm('decompose', id); render(); return; }
+      UI.arm = null;
+      const g = decomposeItem(id);
+      if (g != null) { toast(`分解获得强化石 ${fmtInt(g)}`); UI.sel = null; }
+      render();
+      break;
+    }
+    case 'sell': {
+      const id = +d.id;
+      if (!armed('sell', id)) { setArm('sell', id); render(); return; }
+      UI.arm = null;
+      const g = sellItem(id);
+      if (g != null) { toast(`出售获得金币 ${fmtInt(g)}`); UI.sel = null; }
+      render();
+      break;
+    }
+    case 'bulk': {
+      if (!armed('bulk', 0)) { setArm('bulk', 0); render(); return; }
+      UI.arm = null;
+      const r = bulkDecompose();
+      toast(r.n ? `分解 ${r.n} 件，获得强化石 ${fmtInt(r.stones)}` : '没有可分解的装备');
+      UI.sel = null;
+      render();
+      break;
+    }
+    case 'enhance': {
+      const id = +d.id;
+      const r = enhanceItem(id);
+      if (!r.ok) {
+        UI.enhanceMsg = `<span class="down">${r.msg}</span>`;
+      } else {
+        const f = findItem(id);
+        UI.enhanceMsg = r.success
+          ? `<span class="up">强化成功！当前 +${f ? f.it.enhance : ''}</span>`
+          : `<span class="down">强化失败（成功率 ${Math.round(r.rate * 100)}%），等级不变</span>`;
+      }
+      render();
+      break;
+    }
+    case 'enter': enterDungeon(+d.layer); break;
+
+    case 'retreat': {
+      if (!S.run) return;
+      if (Date.now() - UI.retreatArmed > 3000) { UI.retreatArmed = Date.now(); tickUI(); return; }
+      S.run.retreated = true;
+      S.run.done = true;
+      S.run.cleared = false;
+      S.run.pending = null;
+      finishRun();
+      break;
+    }
+    case 'evopt':
+      if (S.run && S.run.pending) {
+        resolveEvent(S.run, d.key);
+        hideModal();
+      }
+      break;
+
+    case 'claim':
+      if (claimTask(d.id)) toast('领取成功');
+      render();
+      break;
+
+    case 'save': toast(save() ? '已保存' : '保存失败'); break;
+    case 'checkupdate': checkUpdate(false); break;
+    case 'applyupdate': applyUpdate(); break;
+    case 'saveupdateurl': {
+      const el = $('#upd-base');
+      const v = el ? el.value.trim() : '';
+      if (!S.settings) S.settings = { updateBase: '', lastCheck: 0 };
+      S.settings.updateBase = v;
+      UI.upd = { msg: v ? '更新源已保存，可点「检查更新」验证' : '已恢复默认更新源', cls: '' };
+      save();
+      render();
+      break;
+    }
+    case 'export': exportSave(); break;
+    case 'import': { const el = $('#import-file'); if (el) el.click(); break; }
+    case 'reset': {
+      if (!armed('reset', 0)) { setArm('reset', 0); render(); return; }
+      UI.arm = null;
+      Store.reset();
+      UI.tab = 'home'; UI.sel = null; UI.result = null;
+      render();
+      toast('存档已重置');
+      break;
+    }
+  }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!t || t.disabled) return;
+  handleAct(t.dataset.act, t.dataset);
+});
+
+document.addEventListener('change', e => {
+  if (e.target && e.target.id === 'import-file') {
+    const f = e.target.files && e.target.files[0];
+    if (f) importSave(f);
+    e.target.value = '';
+  }
+});
+
+/* ---- 主循环 ---- */
+let lastTickAt = Date.now();
+
+function loop() {
+  const now = Date.now();
+  const dt = (now - lastTickAt) / 1000;
+  lastTickAt = now;
+  if (dt <= 0) return;
+
+  if (S.run && dt > CFG.ONLINE_CATCHUP_SEC) {
+    // 页面被挂起较久：按离线逻辑快进，但不自动开新局
+    const rep = simulateOffline(dt, false);
+    if (rep) { UI.result = rep; UI.tab = 'result'; UI.runBuilt = false; hideModal(); save(); render(); return; }
+  } else {
+    S.stats.playSec += dt;
+    addTicketTime(dt);
+    if (S.run) {
+      advance(S.run, dt, pushFx);
+      if (S.run.done) { finishRun(); return; }
+    }
+  }
+  if (now - lastSaveAt > CFG.AUTOSAVE_SEC * 1000) save();
+  tickUI();
+}
+
+/* ============================================================
+ * 9. 版本与自更新
+ *    更新源 = 目录地址 + 文件名。检查时抓取该 HTML 并从里面读出 APP_VERSION，
+ *    与本地版本比较。走 http(s) 时可以原地更新（刷新即拿到新版本）；
+ *    以本地文件打开时浏览器不允许网页写磁盘，只能给出下载链接。
+ * ============================================================ */
+const isHosted = () => /^https?:$/.test(location.protocol);
+
+const cmpVersion = (a, b) => {
+  const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    const x = pa[i] || 0, y = pb[i] || 0;
+    if (x !== y) return x > y ? 1 : -1;
+  }
+  return 0;
+};
+
+function updateBase() {
+  const custom = S.settings && S.settings.updateBase;
+  const v = (custom && custom.trim()) || UPDATE.base;
+  return v.replace(/\/+$/, '') + '/';
+}
+const updateFileUrl = () => updateBase() + UPDATE.file;
+
+/* 只有「托管访问 + 更新源同源」才能原地更新：跳转不会丢本地存档 */
+function canSelfUpdate() {
+  if (!isHosted()) return false;
+  try { return new URL(updateFileUrl()).origin === location.origin; } catch (e) { return false; }
+}
+
+async function checkUpdate(silent) {
+  if (!silent) { UI.upd = { msg: '正在检查更新…', cls: '' }; render(); }
+  try {
+    const res = await fetch(updateFileUrl() + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    const m = text.match(/APP_VERSION\s*=\s*['"]([\d.]+)['"]/);
+    if (!m) throw new Error('更新源里没找到版本号');
+    const remote = m[1];
+    if (S.settings) S.settings.lastCheck = Date.now();
+    if (cmpVersion(remote, APP_VERSION) > 0) {
+      UI.upd = { msg: `发现新版本 v${remote}（当前 v${APP_VERSION}）`, cls: 'up', remote, url: updateFileUrl() };
+      if (silent) toast(`发现新版本 v${remote}，可在主页更新`);
+    } else {
+      UI.upd = { msg: `已是最新版本 v${APP_VERSION}`, cls: '' };
+    }
+  } catch (e) {
+    UI.upd = { msg: `检查失败：${e && e.message ? e.message : '无法连接更新源'}`, cls: 'down' };
+  }
+  save();
+  if (!silent || UI.upd.remote) render();
+}
+
+/* 原地更新：让 Service Worker 重新抓取，然后跳到更新源拿到新版本（存档同源保留） */
+async function applyUpdate() {
+  if (!canSelfUpdate()) return;
+  UI.upd = { msg: '正在更新…', cls: '' };
+  render();
+  save();                                   // 先存档，避免刷新丢掉探险进度
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update().catch(() => {})));
+    }
+  } catch (e) { /* 忽略 */ }
+  const target = updateFileUrl();
+  if (location.href.split('?')[0] === target) location.reload();
+  else location.href = target;
+}
+
+/* ============================================================
+ * 10. 移动端 App 化
+ *    - PWA manifest 用 Blob 动态生成，图标内联为 data URI，不增加额外文件
+ *    - Service Worker 只能在 http(s) 下注册；单文件本身无法内联 SW，
+ *      因此同目录放一个 sw.js，托管部署后即可离线启动
+ *    - 探险期间申请屏幕常亮，避免手机自动熄屏
+ * ============================================================ */
+
+/* App 图标：运行时用 canvas 绘制成 PNG data URI，不占用文件体积。
+ * 画法与早期内联版本一致：深色径向底 + 金色菱形宝石 + 高光描边与上半切面。 */
+function makeIcon(size) {
+  try {
+    const c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    const g = c.getContext('2d');
+    const cx = size / 2, cy = size / 2, R = size * 0.30;
+
+    const bg = g.createRadialGradient(cx, cy, 0, cx, cy, size * 0.75);
+    bg.addColorStop(0, 'rgb(28,31,44)');
+    bg.addColorStop(1, 'rgb(12,13,18)');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, size, size);
+
+    const gold = g.createLinearGradient(0, cy - R, 0, cy + R);
+    gold.addColorStop(0, 'rgb(227,185,85)');
+    gold.addColorStop(1, 'rgb(167,115,45)');
+    g.beginPath();
+    g.moveTo(cx, cy - R); g.lineTo(cx + R, cy); g.lineTo(cx, cy + R); g.lineTo(cx - R, cy);
+    g.closePath();
+    g.fillStyle = gold;
+    g.fill();
+    g.lineWidth = size * 0.022;
+    g.strokeStyle = 'rgb(255,226,150)';
+    g.stroke();
+
+    g.beginPath();
+    g.moveTo(cx, cy - R * 0.72); g.lineTo(cx + R * 0.72, cy); g.lineTo(cx, cy);
+    g.closePath();
+    g.fillStyle = 'rgba(245,210,120,0.28)';
+    g.fill();
+
+    const url = c.toDataURL('image/png');
+    return url && url.indexOf('data:image/png') === 0 ? url : FALLBACK_ICON;
+  } catch (e) {
+    return FALLBACK_ICON;
+  }
+}
+/* canvas 不可用时的兜底：1×1 深色透明 PNG，保证 manifest 仍能生成 */
+const FALLBACK_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+const ICON_192 = makeIcon(192);
+const ICON_512 = makeIcon(512);
+
+function setupPWA() {
+  const addLink = (rel, href, attrs) => {
+    const l = document.createElement('link');
+    l.rel = rel;
+    l.href = href;
+    if (attrs) Object.keys(attrs).forEach(k => l.setAttribute(k, attrs[k]));
+    document.head.appendChild(l);
+  };
+  addLink('icon', ICON_192, { type: 'image/png', sizes: '192x192' });
+  addLink('apple-touch-icon', ICON_192);
+
+  try {
+    const manifest = {
+      name: '深渊拾荒 · 放置刷宝',
+      short_name: '深渊拾荒',
+      description: '纯本地离线的放置刷宝小游戏',
+      start_url: location.href.split('#')[0],
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#0c0d12',
+      theme_color: '#0c0d12',
+      lang: 'zh-CN',
+      icons: [
+        { src: ICON_192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: ICON_512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: ICON_512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+      ]
+    };
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+    addLink('manifest', url);
+  } catch (e) { /* file:// 下不支持也不影响运行 */ }
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+
+/* 屏幕常亮：探险中保持唤醒，结束后释放；不支持或被拒绝时静默忽略 */
+let wakeLock = null;
+async function setWakeLock(on) {
+  try {
+    if (on) {
+      if (!wakeLock && 'wakeLock' in navigator) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } else if (wakeLock) {
+      await wakeLock.release();
+      wakeLock = null;
+    }
+  } catch (e) { /* 忽略 */ }
+}
+
+/* 启动自检：配置项缺失或类型不对时在控制台报错。
+ * 曾经因为一次编辑把换行删掉，导致 MAX_LEVEL 被注释吞掉、读档后等级变 NaN，
+ * 这类问题靠语法检查发现不了，必须在运行时兜住。 */
+function assertConfig() {
+  const need = ['SAVE_VERSION', 'BAG_SIZE', 'BAG_PAGE_SIZE', 'MAX_LEVEL', 'TICKET_MAX',
+                'TICKET_REGEN_SEC', 'RUN_SEC_NORMAL', 'RUN_SEC_BOSS', 'SIM_STEP',
+                'DEATH_GOLD_KEEP', 'ENHANCE_REFUND', 'OFFLINE_CAP_SEC'];
+  const bad = need.filter(k => typeof CFG[k] !== 'number' || !isFinite(CFG[k]));
+  if (bad.length) console.error('[深渊拾荒] 配置项缺失或非法：' + bad.join(', '));
+  if (CFG.BAG_PAGE_SIZE && CFG.BAG_SIZE % CFG.BAG_PAGE_SIZE !== 0) {
+    console.warn('[深渊拾荒] 背包格数不是每页格数的整数倍，最后一页会不满');
+  }
+  return bad.length === 0;
+}
+
+function boot() {
+  assertConfig();
+  S = Store.load() || defaultState();
+  const now = Date.now();
+  const gap = Math.max(0, (now - (S.lastActiveAt || now)) / 1000);
+  S.lastActiveAt = now;
+  lastTickAt = now;
+  if (gap > 5) {
+    const rep = simulateOffline(gap, true);   // 离线：自动续局，事件走推荐项
+    if (rep) { UI.result = rep; UI.tab = 'result'; }
+    save();
+  }
+  render();
+  setInterval(loop, CFG.LOOP_MS);
+
+  // 以下都是增强能力，任何一项在特殊环境下失败都不应影响游戏本体
+  try { setupPWA(); } catch (e) { console.warn('[深渊拾荒] PWA 初始化失败', e); }
+
+  // 启动时若距上次检查超过设定时长，静默检查一次更新
+  try {
+    const last = (S.settings && S.settings.lastCheck) || 0;
+    if (Date.now() - last > UPDATE.autoCheckHours * 3600 * 1000) {
+      setTimeout(() => checkUpdate(true), 1500);
+    }
+  } catch (e) { /* 忽略 */ }
+
+  try {
+    // 切回前台时续上屏幕常亮；窗口尺寸跨过断点时重新渲染，让详情在侧栏/抽屉间切换
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && S.run) setWakeLock(true);
+    });
+    let rz = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(rz);
+      rz = setTimeout(render, 150);
+    });
+  } catch (e) { /* 忽略 */ }
+}
+
+boot();
+
+/* 调试与压测入口：在控制台用 __ABYSS 访问内部函数 */
+window.__ABYSS = {
+  CFG, get S() { return S; }, UI,
+  heroStats, calcPower, currentPower, layerBase, expNeed, itemK,
+  genItem, storeItem, startRun, advance, settle, simulateOffline,
+  defaultState, Store, save, render
+};
+
+})();
+</script>
+</body>
+</html>
