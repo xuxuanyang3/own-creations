@@ -10,6 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="深渊拾荒">
 <meta name="format-detection" content="telephone=no">
 <title>深渊拾荒 · 放置刷宝</title>
+<!-- PWA：静态声明，手机「添加到主屏幕」时能可靠拿到图标与配置 -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 /* ============================================================
  * 1. 主题变量与基础样式
@@ -398,7 +402,7 @@ const CFG = {
  * 所以以本地文件打开（origin 为 null）时也能跨域检查；托管访问时还是同源请求。
  * 部署路径不同时，可在游戏内「版本与更新」里直接改更新源，会存进存档。
  */
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const UPDATE = {
   base: 'https://xuxuanyang3.github.io/own-creations/abyss/',
   file: 'index.html',
@@ -2317,89 +2321,14 @@ async function applyUpdate() {
 
 /* ============================================================
  * 10. 移动端 App 化
- *    - PWA manifest 用 Blob 动态生成，图标内联为 data URI，不增加额外文件
+ *    - manifest 与图标是同目录下的真实文件，已在 <head> 里静态声明，
+ *      手机「添加到主屏幕」能可靠拿到（早期用 Blob + canvas 动态生成，实测装不上）
  *    - Service Worker 只能在 http(s) 下注册；单文件本身无法内联 SW，
  *      因此同目录放一个 sw.js，托管部署后即可离线启动
  *    - 探险期间申请屏幕常亮，避免手机自动熄屏
  * ============================================================ */
 
-/* App 图标：运行时用 canvas 绘制成 PNG data URI，不占用文件体积。
- * 画法与早期内联版本一致：深色径向底 + 金色菱形宝石 + 高光描边与上半切面。 */
-function makeIcon(size) {
-  try {
-    const c = document.createElement('canvas');
-    c.width = size; c.height = size;
-    const g = c.getContext('2d');
-    const cx = size / 2, cy = size / 2, R = size * 0.30;
-
-    const bg = g.createRadialGradient(cx, cy, 0, cx, cy, size * 0.75);
-    bg.addColorStop(0, 'rgb(28,31,44)');
-    bg.addColorStop(1, 'rgb(12,13,18)');
-    g.fillStyle = bg;
-    g.fillRect(0, 0, size, size);
-
-    const gold = g.createLinearGradient(0, cy - R, 0, cy + R);
-    gold.addColorStop(0, 'rgb(227,185,85)');
-    gold.addColorStop(1, 'rgb(167,115,45)');
-    g.beginPath();
-    g.moveTo(cx, cy - R); g.lineTo(cx + R, cy); g.lineTo(cx, cy + R); g.lineTo(cx - R, cy);
-    g.closePath();
-    g.fillStyle = gold;
-    g.fill();
-    g.lineWidth = size * 0.022;
-    g.strokeStyle = 'rgb(255,226,150)';
-    g.stroke();
-
-    g.beginPath();
-    g.moveTo(cx, cy - R * 0.72); g.lineTo(cx + R * 0.72, cy); g.lineTo(cx, cy);
-    g.closePath();
-    g.fillStyle = 'rgba(245,210,120,0.28)';
-    g.fill();
-
-    const url = c.toDataURL('image/png');
-    return url && url.indexOf('data:image/png') === 0 ? url : FALLBACK_ICON;
-  } catch (e) {
-    return FALLBACK_ICON;
-  }
-}
-/* canvas 不可用时的兜底：1×1 深色透明 PNG，保证 manifest 仍能生成 */
-const FALLBACK_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-const ICON_192 = makeIcon(192);
-const ICON_512 = makeIcon(512);
-
 function setupPWA() {
-  const addLink = (rel, href, attrs) => {
-    const l = document.createElement('link');
-    l.rel = rel;
-    l.href = href;
-    if (attrs) Object.keys(attrs).forEach(k => l.setAttribute(k, attrs[k]));
-    document.head.appendChild(l);
-  };
-  addLink('icon', ICON_192, { type: 'image/png', sizes: '192x192' });
-  addLink('apple-touch-icon', ICON_192);
-
-  try {
-    const manifest = {
-      name: '深渊拾荒 · 放置刷宝',
-      short_name: '深渊拾荒',
-      description: '纯本地离线的放置刷宝小游戏',
-      start_url: location.href.split('#')[0],
-      display: 'standalone',
-      orientation: 'portrait',
-      background_color: '#0c0d12',
-      theme_color: '#0c0d12',
-      lang: 'zh-CN',
-      icons: [
-        { src: ICON_192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-        { src: ICON_512, sizes: '512x512', type: 'image/png', purpose: 'any' },
-        { src: ICON_512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-      ]
-    };
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
-    addLink('manifest', url);
-  } catch (e) { /* file:// 下不支持也不影响运行 */ }
-
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
