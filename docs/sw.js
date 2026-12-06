@@ -2,7 +2,7 @@ const Q = '';
 const C = 'shape12-0e6f4057';
 const CORE = './index.html' + Q;
 const TIMEOUT = 3000;
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png']
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './icon-mask-512.png']
   .map(u => u + Q);
 
 function fromCache(req) {
