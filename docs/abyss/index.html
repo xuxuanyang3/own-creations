@@ -402,7 +402,7 @@ const CFG = {
  * 所以以本地文件打开（origin 为 null）时也能跨域检查；托管访问时还是同源请求。
  * 部署路径不同时，可在游戏内「版本与更新」里直接改更新源，会存进存档。
  */
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 const UPDATE = {
   base: 'https://xuxuanyang3.github.io/own-creations/abyss/',
   file: 'index.html',
@@ -1652,7 +1652,15 @@ function viewEnhance() {
   const all = [];
   SLOTS.forEach(s => { if (S.equipped[s.key]) all.push(S.equipped[s.key]); });
   all.push(...S.bag.slice().sort((a, b) => b.quality - a.quality || b.level - a.level));
-  if (UI.sel == null || !all.some(x => x.id === UI.sel)) UI.sel = all.length ? all[0].id : null;
+  // 选中项是否仍然有效
+  const valid = UI.sel != null && all.some(x => x.id === UI.sel);
+  if (!valid) {
+    // 桌面端自动选中第一件，让右侧面板直接有内容。
+    // 手机端必须保持未选中：底部抽屉靠 UI.sel 决定是否显示，
+    // 自动选中会让抽屉一进页面就弹出；更糟的是点「关闭」把 UI.sel 置空后，
+    // 会被这行立刻重新选中，导致抽屉关不掉（实测复现）。
+    UI.sel = (!isMobile() && all.length) ? all[0].id : null;
+  }
 
   const listHTML = all.length
     ? all.map(it => cellHTML(it, UI.sel === it.id)).join('')
