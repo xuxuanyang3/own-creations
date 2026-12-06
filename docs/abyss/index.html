@@ -393,14 +393,14 @@ const CFG = {
 };
 
 /* ---- 版本与自更新 ----
- * 发版时改 APP_VERSION。更新源指向「游戏 HTML 所在目录」，默认用 raw.githubusercontent.com：
- * 它带 Access-Control-Allow-Origin: *，所以本地文件打开时也能跨域检查；
- * GitHub Pages 不发 CORS 头，跨域检查会被浏览器拦掉。
+ * 发版时改 APP_VERSION。更新源指向「游戏 HTML 所在目录」。
+ * 默认用 GitHub Pages 地址：实测它带 Access-Control-Allow-Origin: *，
+ * 所以以本地文件打开（origin 为 null）时也能跨域检查；托管访问时还是同源请求。
  * 部署路径不同时，可在游戏内「版本与更新」里直接改更新源，会存进存档。
  */
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const UPDATE = {
-  base: 'https://raw.githubusercontent.com/xuxuanyang3/own-creations/main/docs/abyss/',
+  base: 'https://xuxuanyang3.github.io/own-creations/abyss/',
   file: 'index.html',
   autoCheckHours: 12              // 启动时若距上次检查超过该时长则静默检查一次
 };
@@ -2303,7 +2303,15 @@ async function applyUpdate() {
     }
   } catch (e) { /* 忽略 */ }
   const target = updateFileUrl();
-  if (location.href.split('?')[0] === target) location.reload();
+  const cur = location.href.split('?')[0].split('#')[0];
+  // 目录 URL 与该目录下的 index.html 是同一个文件：同目录就直接刷新，避免地址栏变成 index.html
+  let sameDir = false;
+  try {
+    const t = new URL(target), c = new URL(cur);
+    sameDir = t.origin === c.origin &&
+      t.pathname.replace(/[^/]*$/, '') === c.pathname.replace(/[^/]*$/, '');
+  } catch (e) { /* 忽略 */ }
+  if (sameDir) location.reload();
   else location.href = target;
 }
 

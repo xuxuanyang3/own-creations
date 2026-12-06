@@ -66,7 +66,10 @@ docs/
 
 3. **深渊拾荒的版本号**是 `docs/abyss/index.html` 里的 `APP_VERSION` 常量。发版时递增，线上用户点「检查更新」才会收到新版本。
 
-4. **深渊拾荒的更新源**指向 `https://raw.githubusercontent.com/xuxuanyang3/own-creations/main/docs/abyss/`，检查更新时读取该目录下的 `index.html` 并解析版本号。**移动目录后必须同步改这个地址**，否则检查会 404。
+4. **深渊拾荒的更新源**指向 `https://xuxuanyang3.github.io/own-creations/abyss/`，检查更新时读取该目录下的 `index.html` 并解析版本号。
+   GitHub Pages 实测带 `Access-Control-Allow-Origin: *`，所以**以本地文件打开时也能跨域检查**；托管访问时则是同源请求。
+   **移动目录后必须同步改这个地址**，否则检查会 404。
+   > 该站点的 `Cache-Control: max-age=600`，CDN 最多缓存 10 分钟。新版本推送后「检查更新」可能需要等几分钟才识别到。
 
 5. **数值与逻辑分离**：深渊拾荒的所有可调数值集中在 `index.html` 顶部的数据表（`CFG` / `layerBase` / `MON_TYPE` / `QUALITY` / `SLOTS` / `AFFIX_POOL` / `ENHANCE_RATE` / `Q_WEIGHT` / `EVENTS` / `TASKS` / `REC_POWER`）。调数值只改数据表，不动逻辑代码。
 
