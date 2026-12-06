@@ -46,7 +46,9 @@ self.addEventListener('install', e => {
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))
+  /* 只清理本应用自己的旧缓存（shape12- 前缀）。
+     CacheStorage 按 origin 共享，同源下还有其他应用（abyss/），不能删别人的缓存。 */
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('shape12-') && k !== C).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {

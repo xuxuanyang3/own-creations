@@ -69,3 +69,59 @@ docs/
 4. **深渊拾荒的更新源**指向 `https://raw.githubusercontent.com/xuxuanyang3/own-creations/main/docs/abyss/`，检查更新时读取该目录下的 `index.html` 并解析版本号。**移动目录后必须同步改这个地址**，否则检查会 404。
 
 5. **数值与逻辑分离**：深渊拾荒的所有可调数值集中在 `index.html` 顶部的数据表（`CFG` / `layerBase` / `MON_TYPE` / `QUALITY` / `SLOTS` / `AFFIX_POOL` / `ENHANCE_RATE` / `Q_WEIGHT` / `EVENTS` / `TASKS` / `REC_POWER`）。调数值只改数据表，不动逻辑代码。
+
+---
+
+## 跨应用隔离（多个应用共用一个站点时的硬性规则）
+
+所有应用都在同一个 origin（`https://xuxuanyang3.github.io`）下，因此 **localStorage 与 CacheStorage 是全体共享的**，与路径无关。文件互不影响，但存储层必须按下面的规则隔离，否则会互相破坏。
+
+### 规则
+
+6. **localStorage 键名必须带应用代号前缀**，格式 `<代号>_<用途>_<版本>`。
+   现有：`shape12.v1`（12 周塑形）、`abyss_loot_save_v1`（深渊拾荒）。
+   禁止使用 `save`、`data`、`state` 这类无前缀的名字——同源下会直接撞车。
+
+7. **缓存名必须带应用代号前缀，且 Service Worker 只能删自己前缀的缓存。**
+   现有：`shape12-0e6f4057`、`abyss-loot-v2`。
+   激活时的正确写法：
+   ```js
+   caches.keys().then(keys =>
+     Promise.all(keys.filter(k => k.startsWith('abyss-') && k !== CACHE).map(k => caches.delete(k)))
+   )
+   ```
+   **错误写法**（会删掉同源下所有其他应用的离线缓存）：
+   ```js
+   keys.filter(k => k !== CACHE).map(k => caches.delete(k))   // ← 禁止
+   ```
+   > 历史上两个应用的 SW 都写成了错误形式，导致一方更新版本时把另一方踢出离线模式。已于 2026-12-06 修复。
+
+8. **任何应用都禁止调用 `localStorage.clear()`，也禁止无条件删除全部缓存。**
+   这会清掉同源下其他应用的存档与离线数据。
+
+9. **`docs/` 根目录只放全站级文件**（当前只有 `robots.txt` 和 12 周塑形）。
+   `robots.txt` 对**所有**应用生效，改它等于改全站爬取策略。单个应用的文件一律进 `docs/<代号>/`。
+
+10. **新应用的标准位置**：
+    - 仓库：`docs/<代号>/`
+    - 本地工作区：每个应用一个独立子目录，源文件与仓库副本分离
+    - 缓存名与 localStorage 键名统一用同一个 `<代号>` 前缀
+
+### 影响范围速查
+
+| 操作 | 影响范围 |
+| --- | --- |
+| 改某个应用的 `index.html` / 图标 / `manifest.json` | 只影响该应用 |
+| 改某个应用的 `sw.js` | 该应用；若缓存清理没按前缀过滤，会连带破坏其他应用的离线缓存 |
+| 改 `docs/robots.txt` | **全站**（所有应用） |
+| 一次 `git push` | **全站重新部署**（内容不变，用户无感，约 1–2 分钟） |
+| 删/移动 `docs/<代号>/` | 该应用地址 404，不影响其他应用 |
+| **改 GitHub Pages 部署源**（`/docs` ↔ `/`） | **全站 404**——唯一能一次性搞垮所有应用的操作 |
+| **给 `docs/` 改名** | **全站 404** |
+
+### Service Worker 作用域
+
+- `docs/sw.js` → 作用域 `/own-creations/`（包含 `abyss/` 子路径）
+- `docs/abyss/sw.js` → 作用域 `/own-creations/abyss/`
+
+两个作用域有重叠，但浏览器按**最长匹配前缀**选择，所以 `abyss/` 下的页面由 abyss 的 SW 控制，不会被 12 周塑形的 SW 拦截。新增应用时同理：把 SW 放在自己的子目录里即可。

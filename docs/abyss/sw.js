@@ -20,7 +20,9 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      // 只清理本应用自己的旧缓存（abyss- 前缀）。
+      // CacheStorage 按 origin 共享，同源下还有其他应用，不能删别人的缓存。
+      Promise.all(keys.filter(k => k.startsWith('abyss-') && k !== CACHE).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();
