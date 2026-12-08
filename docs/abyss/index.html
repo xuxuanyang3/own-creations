@@ -508,7 +508,7 @@ const CFG = {
  * 所以以本地文件打开（origin 为 null）时也能跨域检查；托管访问时还是同源请求。
  * 部署路径不同时，可在游戏内「版本与更新」里直接改更新源，会存进存档。
  */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const UPDATE = {
   base: 'https://xuxuanyang3.github.io/own-creations/abyss/',
   file: 'index.html',
@@ -1776,6 +1776,15 @@ function settle(r) {
       const hr = S.heroes[m.key];
       if (hr) hr.hp = Math.max(0, Math.round(m.hp));   // 0 = 倒下，需药水复活
     }
+    /* 全灭兜底：队伍被救回营地，恢复到 30% 生命。
+       没有这条会死锁——全员 0 血既不能出击也不能扫荡，而恢复只能靠药水，
+       玩家没钱买药水时就永远动不了。30% 足够继续扫荡赚钱，但不构成免费回血。 */
+    if (r.dead) {
+      for (const m of r.members) {
+        const hr = S.heroes[m.key];
+        if (hr) hr.hp = Math.max(hr.hp, Math.round(m.maxHp * 0.3));
+      }
+    }
   }
   /* 经验全队均分（阵亡也参与过，惩罚体现在掉落全失而非经验） */
   const keys = r.members.map(m => m.key).filter(k => S.heroes[k]);
@@ -1825,15 +1834,25 @@ function simulateOffline(gapSec, allowNewRuns) {
         return hr.hp > 0;
       });
       if (!ready) break;
-      const layer = clamp(S.lastLayer || 1, 1, Math.min(20, S.cleared + 1));
-      S.run = startRun(layer);
+      /* 离线挂机走扫荡，不推新层。
+       * 离线时没人在旁边撤退，推层一旦全灭就是「血本无归」——挂机本该是零风险的，
+       * 用户也明确说过「挂机刷宝更偏向于对已通关层级的无消耗扫荡」。
+       * 所以：已通关 ≥1 层就扫荡最深层（收益打 6 折），否则才推第一层。 */
+      const target = clamp(S.lastLayer || 1, 1, Math.min(20, S.cleared + 1));
+      S.run = S.cleared >= 1
+        ? startRun(Math.min(target, S.cleared), { sweep: true })
+        : startRun(target);
       if (!S.run) break;                            // 全员倒下：不能自动续局
     }
     const r = S.run;
-    const step = Math.min(budget, 600);          // v2 无时长上限，单次最多推进 10 分钟
+    const step = Math.min(budget, 600);          // 单次最多推进 10 分钟
+    const tBefore = r.t;
     advance(r, step, null);
-    budget -= step;
-    S.stats.playSec += step;
+    /* 按实际推进的时间扣预算。用 step 直接减会浪费：一局 4 分钟结束，
+       但预算仍被扣掉 10 分钟，离线 1 小时只能结算出 40% 的收益。 */
+    const used = Math.max(0, Math.min(step, r.t - tBefore));
+    budget -= used > 0 ? used : step;            // 兜底：异常情况下也要前进
+    S.stats.playSec += used;
     if (r.done) {
       mergeReport(rep, settle(r));
       S.run = null;
@@ -2417,7 +2436,6 @@ function viewEnhance() {
 /* ---- 地下城页：左侧层列表，右侧商城 ---- */
 function viewDungeon() {
   const p = currentPower();
-  const autoLayer = clamp(S.lastLayer || 1, 1, Math.min(20, S.cleared + 1));
   const cards = [];
   for (let L = 1; L <= 20; L++) {
     const unlocked = L <= S.cleared + 1;
@@ -2472,7 +2490,8 @@ function viewDungeon() {
           <span class="muted small">编队战力 <b style="color:var(--gold)">${fmtInt(p)}</b></span></div>
         <div class="block-body">
           <div class="muted small" style="margin-bottom:12px">
-            无门票，消耗生命值。离线自动续局：第 ${autoLayer} 层 · 通关 = 击败守关精英（普通层）或 Boss（Boss 层）。<br>
+            无门票，消耗生命值。通关 = 击败守关精英（普通层）或 Boss（Boss 层）。<br>
+            离线时自动<b>扫荡已通关的最深层</b>（零消耗，收益打 6 折）；想推进层数必须在线手动出击。<br>
             <b class="down">全灭会失去本局全部掉落</b>；撤退保留金币一半、装备与强化石全部。
           </div>
           <div class="layers">${cards.join('')}</div>
