@@ -8,16 +8,23 @@
  *   - 其它同源资源：缓存优先
  * 直接双击打开 HTML（file://）时不会用到本文件，游戏本身已无任何外部依赖。
  */
-const CACHE = 'abyss-loot-v3';
+const CACHE = 'abyss-loot-v4';
+
+/* 预缓存清单。用「逐个 add + catch」而不是 addAll：
+ * addAll 只要有一个文件 404 就整批失败，install 直接 reject，离线缓存全废。
+ * 逐个加的话，缺哪个文件只影响那一个（比如立绘还没上传，页面仍能离线启动）。 */
+const ASSETS = [
+  './', './index.html', './manifest.json',
+  './icon-192.png', './icon-512.png', './icon-mask-512.png',
+  // 角色立绘是独立文件，必须一起预缓存，否则离线时立绘会裂图
+  './char-1.png', './char-2.png', './char-3.png', './char-4.png'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll([
-      './', './index.html', './manifest.json',
-      './icon-192.png', './icon-512.png', './icon-mask-512.png',
-      // 角色立绘是独立文件，必须一起预缓存，否则离线时立绘会裂图
-      './char-1.png', './char-2.png', './char-3.png'
-    ])).catch(() => {})
+    caches.open(CACHE)
+      .then(c => Promise.all(ASSETS.map(u => c.add(u).catch(() => {}))))
+      .catch(() => {})
   );
   self.skipWaiting();
 });

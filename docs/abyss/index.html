@@ -300,6 +300,17 @@ button{font:inherit}
 .tslot .nm{font-size:12px;font-weight:600}
 .tslot .sw{display:flex;gap:4px;margin-top:6px}
 .tslot .sw .btn{flex:1;min-height:28px;padding:0 4px;font-size:12px}
+.tslot .sw .btn.mid{flex:1.5;font-size:11px}
+
+/* ---- 干员仓库 ---- */
+.bench-card{
+  display:flex;gap:10px;align-items:center;padding:9px 10px;margin-bottom:8px;
+  border:1px solid var(--line);border-radius:8px;background:var(--panel2);
+}
+.bench-card img{height:58px;width:auto;flex:none;object-fit:contain}
+.bench-card .bi{flex:1;min-width:0}
+.bench-card .nm{font-size:13px;font-weight:600;margin-bottom:2px}
+.bench-card .btn{flex:none;min-height:34px;padding:4px 12px}
 
 /* ---- v2：商城 ---- */
 .shop-item{
@@ -414,6 +425,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
 }
 .sheet-head b{color:var(--gold);font-size:14px}
 .sheet-head .sp{flex:1}
+/* 抽屉头部的快捷按钮：手机上「穿戴/去强化」移到这里，body 内的同名按钮隐藏 */
+.sheet-head .btn{min-height:32px;padding:4px 10px;font-size:12px;flex:none}
+.sheet-body .quick-only{display:none !important}
 .sheet-body{
   padding:16px 16px calc(20px + env(safe-area-inset-bottom));
   overflow:auto;-webkit-overflow-scrolling:touch;
@@ -470,11 +484,17 @@ const CFG = {
    * 怪数从 60 降到 24：怪物每 2 秒攻击一次，60 只意味着一层至少 60 次承伤，
    * 而 HP 池只够撑几十次——那样每一层都必然被打空，HP 就变成「层数闸门」而不是资源。
    * 24 只 = 一层约 48 次承伤，正好落在「能打完但打不满」的区间。 */
+  MAX_LAYER: 20,                  // 总层数：加新关卡改这里（Q_WEIGHT 需同步补区间）
   MOBS_PER_LAYER: 24,             // 守关者出现前要清的小怪数
   ELITE_FROM_KILLS: 8,            // 第 8 只起可出精英
   ELITE_CHANCE: 0.12,
   ELITE_MAX: 3,
   TRAVEL_SEC: 1.5,                // 两只怪之间的前进与拾取间隔
+
+  /* 干员仓库：换下编队的角色进入仓库休整，满 REST_SEC 后恢复满血。
+   * 用「休息时长」而不是「按秒回血」，是为了让「换人」这个动作有明确代价，
+   * 又不会逼玩家盯着血条算时间。 */
+  REST_SEC: 300,                  // 5 分钟
 
   EVENT_FIRST: [90, 150],
   EVENT_GAP: [90, 150],
@@ -508,28 +528,21 @@ const CFG = {
  * 所以以本地文件打开（origin 为 null）时也能跨域检查；托管访问时还是同源请求。
  * 部署路径不同时，可在游戏内「版本与更新」里直接改更新源，会存进存档。
  */
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.2.0';
 const UPDATE = {
   base: 'https://xuxuanyang3.github.io/own-creations/abyss/',
   file: 'index.html',
   autoCheckHours: 12              // 启动时若距上次检查超过该时长则静默检查一次
 };
 
-/* ---- 三角色（v2）----
- * 生命回复全部移除：恢复只来自药水与牧师的吟唱·治愈。
+/* ---- 角色 ----
+ * 生命回复全部移除：恢复只来自药水、牧师技能与泥岩的自愈技能。
  * 站位：S.squad 的顺序即承伤顺序，1 号位挨打，倒下后顺延。
+ * 四个角色、编队最多 3 人 —— 必然有 1 人在「干员仓库」里待命。
  */
 const CHARS = {
-  mage: {
-    key: 'mage', name: '燧', role: '远程输出', icon: '🔥', art: 'char-1.png',
-    hp: 90, atk: 19, def: 1, crit: 0.10, critDmg: 1.7, atkSpeed: 0.85,
-    grow: { hp: 9, atk: 2.8, def: 0.3 },
-    /* 咏唱·火球：蓄力 2s 后造成 350% 攻击伤害。蓄力期间不普攻 → 爆发与持续输出互斥 */
-    skill: { id: 'fireball', name: '咏唱·火球', cast: 2.0, cd: 12,
-             type: 'damage', mult: 3.5, desc: '蓄力 2 秒后召唤火球，造成 350% 攻击伤害' }
-  },
   tank: {
-    key: 'tank', name: '砾', role: '承伤', icon: '🛡️', art: 'char-2.png',
+    key: 'tank', name: '森蚺', role: '承伤', icon: '🛡️', art: 'char-2.png',
     hp: 180, atk: 6, def: 8, crit: 0.05, critDmg: 1.5, atkSpeed: 1.0,
     grow: { hp: 16, atk: 0.8, def: 1.2 },
     /* 磐壁：8s 内自身承伤 −45%。覆盖率 44%、平均减伤 20%。
@@ -537,18 +550,42 @@ const CHARS = {
     skill: { id: 'bulwark', name: '磐壁', cast: 0, cd: 18, dur: 8,
              type: 'guard', value: 0.45, desc: '8 秒内自身承伤降低 45%' }
   },
+  mage: {
+    key: 'mage', name: '艾雅法拉', role: '远程输出', icon: '🔥', art: 'char-1.png',
+    hp: 90, atk: 19, def: 1, crit: 0.10, critDmg: 1.7, atkSpeed: 0.85,
+    grow: { hp: 9, atk: 2.8, def: 0.3 },
+    /* 咏唱·火球：蓄力 2s 后造成 350% 攻击伤害。蓄力期间不普攻 → 爆发与持续输出互斥 */
+    skill: { id: 'fireball', name: '咏唱·火球', cast: 2.0, cd: 12,
+             type: 'damage', mult: 3.5, desc: '蓄力 2 秒后召唤火球，造成 350% 攻击伤害' }
+  },
   priest: {
-    key: 'priest', name: '澪', role: '治疗', icon: '✨', art: 'char-3.png',
+    key: 'priest', name: '闪灵', role: '治疗', icon: '✨', art: 'char-3.png',
     hp: 110, atk: 4, def: 3, crit: 0.05, critDmg: 1.5, atkSpeed: 0.9,
     grow: { hp: 10, atk: 0.5, def: 0.6 },
     /* 吟唱·治愈：治疗「血量百分比最低」的队友。
        用百分比而非绝对值：坦克最大生命是法师的 2 倍，坦克剩 30% 时绝对值仍更高，
        但真正危险的是坦克。百分比才是正确指标。 */
     skill: { id: 'heal', name: '吟唱·治愈', cast: 1.5, cd: 12,
-             type: 'heal', value: 0.08, desc: '吟唱 1.5 秒，治疗生命百分比最低的队友 6% 最大生命' }
+             type: 'heal', value: 0.08, desc: '吟唱 1.5 秒，治疗生命百分比最低的队友 8% 最大生命' }
+  },
+  /* 泥岩：第二个承伤位。与森蚺是「抗爆发 vs 续航」的取舍——
+     森蚺靠 45% 减伤硬吃一波，泥岩靠自愈把伤害慢慢抹平。
+     自愈量刻意压在「约等于半个牧师」：14 秒回 10% ≈ 1.4 HP/s，
+     而 L20 承伤约 28 HP/s，所以它拉长续航但不会让 HP 失去约束。 */
+  mud: {
+    key: 'mud', name: '泥岩', role: '承伤', icon: '🔨', art: 'char-4.png',
+    hp: 200, atk: 6, def: 6, crit: 0.05, critDmg: 1.5, atkSpeed: 0.95,
+    grow: { hp: 18, atk: 0.8, def: 0.9 },
+    /* 碎岩锤：不占前摇，标记「下一次普攻」——那一击额外 +180% 伤害并回血。
+       做成即时回血会让技能变成纯治疗；挂在普攻上则要求玩家/系统把攻击节奏算进去，
+       也让「攻速」这个属性对它有意义。 */
+    skill: { id: 'smash', name: '碎岩锤', cast: 0, cd: 16,
+             type: 'smash', mult: 1.8, value: 0.06,
+             desc: '下一次攻击额外造成 180% 伤害，并回复自身 6% 最大生命' }
   }
 };
-const CHAR_KEYS = ['tank', 'mage', 'priest'];      // 默认编队顺序（1 号位承伤）
+const CHAR_KEYS = ['tank', 'mage', 'priest', 'mud'];   // 默认编队取前 3 位（1 号位承伤）
+const TEAM_SIZE = 3;
 const SKILL_MAX_LV = 5;
 const skillValueAt = (sk, lv) => (sk.value || 0) * (1 + 0.25 * ((lv || 1) - 1));
 const skillMultAt = (sk, lv) => (sk.mult || 0) * (1 + 0.20 * ((lv || 1) - 1));
@@ -824,7 +861,8 @@ function newHero(key) {
     hp: -1,                      // -1 = 满血未消耗；>=0 = 跨出击保留的真实血量；0 = 倒下待复活
     equipped: { weapon: null, helmet: null, chest: null, gloves: null, boots: null, ring: null },
     skillLv: 1,                  // 技能开局即 Lv.1；Lv.2-5 需要达到层数 + 材料才能升
-    potion: ''                   // 已装备药水 id
+    potion: '',                  // 已装备药水 id
+    restAt: 0                    // 换下编队（进仓库）的时间戳；0 = 在编队中
   };
 }
 
@@ -852,8 +890,8 @@ function defaultState() {
   return {
     version: CFG.SAVE_VERSION,
     savedAt: now,
-    heroes,                       // v2：三角色各自独立成长与装备
-    squad: CHAR_KEYS.slice(),     // 编队顺序（1 号位承伤）
+    heroes,                       // v2：各角色独立成长与装备
+    squad: CHAR_KEYS.slice(0, TEAM_SIZE),   // 编队顺序（1 号位承伤），最多 TEAM_SIZE 人
     bag: [],
     gold: 0,
     stones: 0,
@@ -914,6 +952,7 @@ function migrate(d) {
     h.skillLv = (src && typeof src.skillLv === 'number') ? clamp(Math.floor(src.skillLv), 0, SKILL_MAX_LV) : defLv;
     h.hp = (typeof h.hp === 'number' && isFinite(h.hp)) ? Math.round(h.hp) : -1;
     h.potion = typeof h.potion === 'string' ? h.potion : '';
+    h.restAt = (src && Number.isFinite(+src.restAt) && +src.restAt > 0) ? Math.floor(+src.restAt) : 0;
     out.heroes[k] = h;
   });
   // 老档（v1）没有 heroes，但可能有 hero/equipped：把它们并入坦克位
@@ -924,15 +963,22 @@ function migrate(d) {
     if (d.equipped) t.equipped = Object.assign({}, t.equipped, d.equipped);
   }
 
-  // 编队：去重、只留合法角色、最多 3 人；不足则按默认顺序补齐
+  // 编队：去重、只留合法角色、最多 TEAM_SIZE 人；不足则按默认顺序补齐
   const seen = new Set();
   out.squad = (Array.isArray(d.squad) ? d.squad : [])
     .filter(k => CHARS[k] && !seen.has(k) && seen.add(k))
-    .slice(0, 3);
+    .slice(0, TEAM_SIZE);
   for (const k of CHAR_KEYS) {
-    if (out.squad.length >= 3) break;
+    if (out.squad.length >= TEAM_SIZE) break;
     if (!out.squad.includes(k)) out.squad.push(k);
   }
+  /* 一致性：编队里的角色必须不在仓库（restAt 归零）；
+     不在编队的角色必须有休息起点，否则仓库倒计时会显示成「已就绪」但永远不恢复。 */
+  CHAR_KEYS.forEach(k => {
+    const inSquad = out.squad.includes(k);
+    if (inSquad) out.heroes[k].restAt = 0;
+    else if (!out.heroes[k].restAt) out.heroes[k].restAt = Date.now();
+  });
 
   if (!Array.isArray(out.bag)) out.bag = [];
   out.bag = out.bag.filter(validItem);
@@ -941,8 +987,8 @@ function migrate(d) {
     for (const s in eq) if (!validItem(eq[s])) eq[s] = null;
   });
   if (!validRun(out.run)) out.run = null;
-  out.cleared = clamp(Math.floor(out.cleared) || 0, 0, 20);
-  out.lastLayer = clamp(Math.floor(out.lastLayer) || 1, 1, Math.min(20, out.cleared + 1));
+  out.cleared = clamp(Math.floor(out.cleared) || 0, 0, CFG.MAX_LAYER);
+  out.lastLayer = clamp(Math.floor(out.lastLayer) || 1, 1, Math.min(CFG.MAX_LAYER, out.cleared + 1));
   if (typeof out.nextId !== 'number') out.nextId = 1;
   if (!out.claimed || typeof out.claimed !== 'object') out.claimed = {};
   return out;
@@ -1275,6 +1321,64 @@ function upgradeSkill(heroKey) {
 /* ---- v2：探险点数已取消，HP 是唯一约束 ---- */
 
 /* ============================================================
+ * 3d. 干员仓库
+ *    编队最多 3 人，第 4 个角色在仓库待命。
+ *    换下的人进入休息：满 REST_SEC 后回满血。
+ *    设计意图：换人是「让伤员下场」的手段，不是「免费回血」——
+ *    所以刚换下去的人仍然是残血，必须等满 5 分钟。
+ * ============================================================ */
+const inTeam = key => (S.squad || []).includes(key);
+const benchKeys = () => CHAR_KEYS.filter(k => !inTeam(k));
+
+/* 距离「休息结束、回满血」还有多少秒；0 表示已就绪或不在仓库 */
+function restLeftSec(key) {
+  const h = S.heroes[key];
+  if (!h || !h.restAt) return 0;
+  return Math.max(0, Math.ceil((h.restAt + CFG.REST_SEC * 1000 - Date.now()) / 1000));
+}
+
+/* 每帧检查：仓库里待满时长的角色恢复满血（hp = -1 表示满血）
+ * 返回 true 表示状态有变化，调用方决定是否 save/render */
+function tickRest() {
+  const now = Date.now();
+  let changed = false;
+  for (const k of CHAR_KEYS) {
+    if (inTeam(k)) continue;
+    const h = S.heroes[k];
+    if (!h.restAt) continue;
+    if (now - h.restAt >= CFG.REST_SEC * 1000 && h.hp !== -1) {
+      h.hp = -1;                     // 满血
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+/* 换下：进仓库开始休息。编队至少保留 1 人，且探险中不能换。 */
+function leaveTeam(key) {
+  if (S.run) return { ok: false, msg: '探险中不能调整编队' };
+  const i = S.squad.indexOf(key);
+  if (i < 0) return { ok: false, msg: '该角色不在编队中' };
+  if (S.squad.length <= 1) return { ok: false, msg: '编队至少保留 1 人' };
+  S.squad.splice(i, 1);
+  S.heroes[key].restAt = Date.now();          // 休息起点（残血不会立刻恢复）
+  if (UI.cur === key) UI.cur = S.squad[0] || CHAR_KEYS[0];
+  save();
+  return { ok: true };
+}
+
+/* 换上：从仓库进编队。仍处于休息期的角色可以上场，但只有它当时的血量。 */
+function joinTeam(key) {
+  if (S.run) return { ok: false, msg: '探险中不能调整编队' };
+  if (!CHARS[key] || inTeam(key)) return { ok: false, msg: '无法编入' };
+  if (S.squad.length >= TEAM_SIZE) return { ok: false, msg: `编队已满（${TEAM_SIZE} 人），请先换下一位` };
+  S.squad.push(key);
+  S.heroes[key].restAt = 0;
+  save();
+  return { ok: true };
+}
+
+/* ============================================================
  * 3c. 音效（WebAudio 合成，不引入音频文件）
  *    单文件交付不能外链资源，所以全部用振荡器现场合成。
  *    AudioContext 必须由用户手势创建，否则浏览器会挂起；
@@ -1326,6 +1430,7 @@ const SFX = (() => {
     fireball: () => { tone(300, 90, 0.22, 'sawtooth', 0.050); tone(900, 300, 0.14, 'square', 0.030, 0.02); },
     heal:     () => { tone(660, 990, 0.18, 'sine', 0.045); tone(880, 1320, 0.16, 'sine', 0.032, 0.06); },
     guard:    () => tone(220, 320, 0.14, 'triangle', 0.045),
+    smash:    () => { tone(200, 70, 0.20, 'square', 0.055); tone(110, 55, 0.24, 'sawtooth', 0.035, 0.02); },
     potion:   () => { tone(700, 1050, 0.10, 'sine', 0.045); tone(1050, 1400, 0.10, 'sine', 0.032, 0.08); },
     click:    () => tone(660, 660, 0.03, 'square', 0.022),
     buy:      () => { tone(880, 1320, 0.06, 'triangle', 0.038); tone(1320, 1320, 0.04, 'triangle', 0.028, 0.06); },
@@ -1384,6 +1489,7 @@ function startRun(layer, opts) {
       hp: cur, maxHp, stats: st,
       atkTimer: 0, skillCd: 0, castLeft: 0, guardLeft: 0,
       potHotT: 0, potLifeUsed: false,
+      smashReady: false,             // 碎岩锤：下一击附带额外伤害与回血
       alive: true, dmgDealt: 0, healDone: 0
     };
   }).filter(m => m.hp > 0);
@@ -1630,10 +1736,17 @@ function tick(r, dt, fx) {
     if (lv > 0) {                          // 已解锁：CD 到就放
       m.skillCd -= dt;
       if (m.skillCd <= 0) {
+        const cdMul = m.potion === 'mana' ? POTION.mana.cdMult : 1;
         if (sk.type === 'guard') {
           m.guardLeft = sk.dur;
-          m.skillCd = sk.cd * (m.potion === 'mana' ? POTION.mana.cdMult : 1);
+          m.skillCd = sk.cd * cdMul;
           if (fx) fx('guard', m);
+        } else if (sk.type === 'smash') {
+          /* 碎岩锤是「给下一击附魔」，不占前摇：只打标记，等普攻那一击一起结算。
+             如果也走咏唱，cast=0 会让 castLeft 立刻归零、技能永远触发不了。 */
+          m.smashReady = true;
+          m.skillCd = sk.cd * cdMul;
+          if (fx) fx('smashready', m);
         } else {
           m.castLeft = sk.cast;            // 进入咏唱
         }
@@ -1645,7 +1758,16 @@ function tick(r, dt, fx) {
       let guard = 0;
       while (m.atkTimer <= 0 && r.monster && r.monster.hp > 0 && guard++ < 200) {
         const crit = rnd(r) < m.stats.crit;
-        const raw = m.stats.atk * (1 + m.stats.dmgBonus) * potDmg * (crit ? m.stats.critDmg : 1);
+        let raw = m.stats.atk * (1 + m.stats.dmgBonus) * potDmg * (crit ? m.stats.critDmg : 1);
+        // 碎岩锤：这一击额外伤害 + 回复自身生命
+        if (m.smashReady) {
+          m.smashReady = false;
+          raw += m.stats.atk * skillMultAt(sk, lv) * potDmg;
+          const before = m.hp;
+          m.hp = Math.min(m.maxHp, m.hp + m.maxHp * skillValueAt(sk, lv));
+          m.healDone += m.hp - before;
+          if (fx) fx('smash', m, m.hp - before, crit);
+        }
         const d = Math.max(1, Math.round(raw / (1 + r.monster.def / 100)));
         r.monster.hp -= d;
         m.dmgDealt += d;
@@ -1997,7 +2119,8 @@ const TABS = [
   { key: 'home', name: '主页', icon: '🏠' },
   { key: 'bag', name: '背包', icon: '🎒' },
   { key: 'enhance', name: '强化', icon: '⚒️' },
-  { key: 'dungeon', name: '地下城', icon: '🗝️' }
+  { key: 'dungeon', name: '地下城', icon: '🗝️' },
+  { key: 'shop', name: '商城', icon: '🛒' }
 ];
 
 function toast(msg) {
@@ -2038,6 +2161,8 @@ function renderNav() {
 }
 
 /* ---- 装备详情与对比 ---- */
+/* 装备基础信息（名称、品质、基础属性、词条）。「价值」单独拆出去——
+   需求里要求价值排在「与当前穿戴相比」之后，所以它不能写在这里。 */
 function itemDetailHTML(it) {
   const slot = SLOT_BY_KEY[it.slot];
   const base = itemBaseStats(it);
@@ -2054,11 +2179,15 @@ function itemDetailHTML(it) {
       h += `<div class="affix">◆ ${STAT_NAME[a.key]} <b>+${fmtItemStat(a.key, a.val)}</b></div>`;
     });
   }
-  h += `<h4>价值</h4>` +
-    `<div class="kv small"><span>分解</span><span>💎 ${fmtInt(decomposeGain(it))}</span></div>` +
-    `<div class="kv small"><span>出售</span><span>🪙 ${fmtInt(sellGain(it))}</span></div>` +
-    `</div>`;
+  h += `</div>`;
   return h;
+}
+
+/* 分解/出售收益。位置由调用方决定（放在对比之后）。 */
+function valueHTML(it) {
+  return `<h4>价值</h4>` +
+    `<div class="kv small"><span>分解</span><span>💎 ${fmtInt(decomposeGain(it))}</span></div>` +
+    `<div class="kv small"><span>出售</span><span>🪙 ${fmtInt(sellGain(it))}</span></div>`;
 }
 
 function compareHTML(it) {
@@ -2112,7 +2241,7 @@ function viewHome() {
   const f = UI.sel != null ? findItem(UI.sel) : null;
   const sel = f && f.where === 'eq' ? f : null;
   const detail = sel
-    ? itemDetailHTML(sel.it) + `<div class="btn-row" style="margin-top:12px">
+    ? itemDetailHTML(sel.it) + valueHTML(sel.it) + `<div class="btn-row" style="margin-top:12px">
         <button class="btn" data-act="unequip" data-slot="${sel.slot}">卸下</button>
         <button class="btn" data-act="lock" data-id="${sel.it.id}">${sel.it.locked ? '解锁' : '锁定'}</button>
         <button class="btn" data-act="goto-enhance" data-id="${sel.it.id}">去强化</button>
@@ -2142,7 +2271,7 @@ function viewHome() {
      技能升级入口也放在这里——它是「角色成长」的一部分，和站位属于同一决策层。 */
   const teamBlock = [0, 1, 2].map(i => {
     const k = S.squad[i];
-    if (!k) return `<div class="tslot"><div class="pos">${i + 1} 号位</div><div class="dim small">空</div></div>`;
+    if (!k) return `<div class="tslot"><div class="pos">${i + 1} 号位</div><div class="dim small" style="padding:14px 0">空位</div></div>`;
     const c = CHARS[k], hh = S.heroes[k];
     const lv = hh.skillLv || 1;
     const cost = skillUpCost(lv);
@@ -2159,12 +2288,34 @@ function viewHome() {
       <div class="nm">${esc(c.name)} <span class="tag">Lv.${hh.level}</span></div>
       <div class="dim" style="font-size:10px;line-height:1.4">${esc(c.role)}<br>${esc(c.skill.name)} Lv.${lv}</div>
       <div class="sw">
-        <button class="btn" data-act="teammove" data-key="${k}" data-dir="-1"${i === 0 ? ' disabled' : ''}>◀</button>
-        <button class="btn" data-act="teammove" data-key="${k}" data-dir="1"${i === 2 ? ' disabled' : ''}>▶</button>
+        <button class="btn" data-act="teammove" data-key="${k}" data-dir="-1"${i === 0 ? ' disabled' : ''} title="前移">◀</button>
+        <button class="btn mid" data-act="teamleave" data-key="${k}"${S.squad.length <= 1 ? ' disabled' : ''} title="换下（进仓库休整 5 分钟回满血）">换下</button>
+        <button class="btn" data-act="teammove" data-key="${k}" data-dir="1"${i === 2 ? ' disabled' : ''} title="后移">▶</button>
       </div>
       ${upBtn}
     </div>`;
   }).join('');
+
+  /* 干员仓库：不在编队里的角色。休息满 REST_SEC 后回满血，
+     倒计时在 tickRest 里结算（每帧检查，不依赖页面刷新）。 */
+  const bench = benchKeys();
+  const benchBlock = bench.length ? bench.map(k => {
+    const c = CHARS[k], h = S.heroes[k];
+    const left = restLeftSec(k);
+    const full = h.hp < 0;
+    const hpTxt = full ? '满血' : `${fmtInt(h.hp)} 生命`;
+    const restTxt = left > 0 ? `休整中 · ${fmtDur(left)} 后满血` : (full ? '已就绪' : '已就绪（残血上场）');
+    const canJoin = S.squad.length < TEAM_SIZE && !S.run;
+    return `<div class="bench-card">
+      <img src="${c.art}" alt="${esc(c.name)}" data-fb="${c.icon}">
+      <div class="bi">
+        <div class="nm">${esc(c.name)} <span class="tag">Lv.${h.level}</span></div>
+        <div class="dim small">${esc(c.role)} · ${esc(c.skill.name)} Lv.${h.skillLv || 1}</div>
+        <div class="small ${left > 0 ? 'down' : 'up'}">${hpTxt} · ${restTxt}</div>
+      </div>
+      <button class="btn pri" data-act="teamjoin" data-key="${k}"${canJoin ? '' : ' disabled'}>换上</button>
+    </div>`;
+  }).join('') : '<div class="muted small">没有待命角色（全部已在编队中）。</div>';
 
   return `
   <div class="home-grid">
@@ -2188,7 +2339,7 @@ function viewHome() {
           <button class="btn alt big" data-act="tab" data-tab="tasks">📜 任务${claim ? `<span class="badge">${claim}</span>` : ''}</button>
         </div>
         <div class="muted small" style="margin-top:14px">
-          已通关 <b>${S.cleared}</b> / 20 层 · 下一层：第 ${next} 层<br>
+          已通关 <b>${S.cleared}</b> / ${CFG.MAX_LAYER} 层 · 下一层：第 ${next} 层<br>
           累计探险 ${fmtDur(S.stats.playSec)} · 共 ${S.stats.runs} 局 · 击杀 ${fmtInt(S.stats.kills)}
         </div>
       </div>
@@ -2204,8 +2355,17 @@ function viewHome() {
     </section>
 
     <section class="block span2">
+      <div class="block-head"><h3>属性总览</h3><span class="sp"></span>
+        <span class="muted small">当前查看：${esc(curChar().name)}</span></div>
+      <div class="block-body">
+        ${statGridHTML(st)}
+        <div class="dim small" style="margin-top:10px">移动速度与拾取范围为固定值，第一版不受装备影响。</div>
+      </div>
+    </section>
+
+    <section class="block span2">
       <div class="block-head"><h3>编队</h3><span class="sp"></span>
-        <span class="muted small">1 号位承伤，倒下后顺延 · 最多 3 人</span></div>
+        <span class="muted small">1 号位承伤，倒下后顺延 · 最多 ${TEAM_SIZE} 人</span></div>
       <div class="block-body">
         <div class="team-edit">${teamBlock}</div>
         <div class="dim small" style="margin-top:10px">
@@ -2216,10 +2376,14 @@ function viewHome() {
     </section>
 
     <section class="block span2">
-      <div class="block-head"><h3>属性总览</h3></div>
+      <div class="block-head"><h3>干员仓库</h3><span class="sp"></span>
+        <span class="muted small">换下的干员 5 分钟后回满生命</span></div>
       <div class="block-body">
-        ${statGridHTML(st)}
-        <div class="dim small" style="margin-top:10px">移动速度与拾取范围为固定值，第一版不受装备影响。</div>
+        ${benchBlock}
+        <div class="dim small" style="margin-top:10px">
+          换人流程：先在编队里点「换下」，再到仓库点「换上」。编队未满时可以连续换入。<br>
+          刚换下的干员仍是残血，必须等满 5 分钟才会恢复——所以换人是「让伤员下场」，不是免费回血。
+        </div>
       </div>
     </section>
 
@@ -2320,15 +2484,18 @@ function viewBag() {
   if (f && f.where === 'bag') {
     const it = f.it;
     const dArm = armed('decompose', it.id), sArm = armed('sell', it.id);
-    detail = itemDetailHTML(it) + compareHTML(it) + `<div class="btn-row" style="margin-top:12px">
-      <button class="btn pri" data-act="equip" data-id="${it.id}">穿戴</button>
-      <button class="btn" data-act="goto-enhance" data-id="${it.id}">去强化</button>
+    // 顺序：基础属性 → 与当前穿戴对比 → 价值 → 操作
+    detail = itemDetailHTML(it) + compareHTML(it) + valueHTML(it) +
+      `<div class="btn-row" style="margin-top:12px">
+      <button class="btn pri quick-only" data-act="equip" data-id="${it.id}">穿戴</button>
+      <button class="btn quick-only" data-act="goto-enhance" data-id="${it.id}">去强化</button>
       <button class="btn" data-act="lock" data-id="${it.id}">${it.locked ? '解锁' : '锁定'}</button>
       <button class="btn danger" data-act="decompose" data-id="${it.id}" ${it.locked ? 'disabled' : ''}>${dArm ? '确认分解？' : '分解'}</button>
       <button class="btn danger" data-act="sell" data-id="${it.id}" ${it.locked ? 'disabled' : ''}>${sArm ? '确认出售？' : '出售'}</button>
     </div>`;
   } else if (f && f.where === 'eq') {
-    detail = itemDetailHTML(f.it) + `<div class="muted small" style="margin-top:8px">该装备已穿戴。</div>`;
+    detail = itemDetailHTML(f.it) + valueHTML(f.it) +
+      `<div class="muted small" style="margin-top:8px">该装备已穿戴。</div>`;
   }
 
   const filterTag = UI.bagFilter
@@ -2407,7 +2574,7 @@ function viewEnhance() {
       `<div class="kv"><span>${STAT_NAME[k]}</span><span>${fmtPreviewStat(k, cur[k])} → ` +
       `<b class="up">${fmtPreviewStat(k, nxt[k])}</b></span></div>`).join('');
     const can = !maxed && S.stones >= c.stone && S.gold >= c.gold;
-    panel = itemDetailHTML(it) + `
+    panel = itemDetailHTML(it) + valueHTML(it) + `
       <h4>强化 +${it.enhance} → +${Math.min(ENHANCE_MAX, it.enhance + 1)}</h4>
       ${rows}
       <div class="kv"><span>成功率</span><span>${maxed ? '—' : Math.round(rate * 100) + '%'}</span></div>
@@ -2433,21 +2600,26 @@ function viewEnhance() {
   </div>`;
 }
 
-/* ---- 地下城页：左侧层列表，右侧商城 ---- */
+/* ---- 地下城页：层列表（已通过层压缩成一张）---- */
 function viewDungeon() {
   const p = currentPower();
   const cards = [];
-  for (let L = 1; L <= 20; L++) {
+  /* 压缩已通过层级：只保留「已通过的最深层」和所有未通关层。
+     更浅的已通关层折起来——扫荡最深层的收益永远更高，
+     留一堆重复条目只会把新层挤出屏幕。加新关卡时这里不用改。 */
+  const folded = Math.max(0, S.cleared - 1);
+  for (let L = 1; L <= CFG.MAX_LAYER; L++) {
+    if (L < S.cleared) continue;
     const unlocked = L <= S.cleared + 1;
     const passed = L <= S.cleared;
     const boss = L % 5 === 0;
     const mobs = CFG.MOBS_PER_LAYER;
-    const rec = REC_POWER[L - 1];
+    const rec = REC_POWER[L - 1] || 0;
     const qtxt = qWeights(L).map((x, i) => x > 0
       ? `<span class="q${i}">${QUALITY[i].name} ${x}%</span>` : '').filter(Boolean).join(' ');
-    const state = passed ? '<span class="tag" style="color:var(--ok)">已通关</span>'
+    const state = passed ? '<span class="tag" style="color:var(--ok)">已通关 · 最深层</span>'
       : (unlocked ? '<span class="tag">可挑战</span>' : '<span class="tag">未解锁</span>');
-    // 已通关层：可以再战（吃满收益但有阵亡风险），也可以扫荡（零消耗、收益打折）
+    // 已通过的最深层：可以再战（吃满收益但有阵亡风险），也可以扫荡（零消耗、收益打折）
     const btns = passed
       ? `<div class="btn-row">
            <button class="btn" data-act="enter" data-layer="${L}">再战</button>
@@ -2465,6 +2637,29 @@ function viewDungeon() {
     </div>`);
   }
 
+  const foldNote = folded
+    ? `<div class="dim small" style="margin-bottom:10px">第 1–${folded} 层已折叠：它们都低于当前最深层，扫荡第 ${S.cleared} 层的收益更高。</div>`
+    : '';
+
+  return `<div class="page">
+    <section class="block">
+      <div class="block-head"><h3>地下城</h3><span class="sp"></span>
+        <span class="muted small">编队战力 <b style="color:var(--gold)">${fmtInt(p)}</b> · 共 ${CFG.MAX_LAYER} 层</span></div>
+      <div class="block-body">
+        <div class="muted small" style="margin-bottom:12px">
+          无门票，消耗生命值。通关 = 击败守关精英（普通层）或 Boss（Boss 层）。<br>
+          离线时自动<b>扫荡已通关的最深层</b>（零消耗，收益打 6 折）；想推进层数必须在线手动出击。<br>
+          <b class="down">全灭会失去本局全部掉落</b>；撤退保留金币一半、装备与强化石全部。
+        </div>
+        ${foldNote}
+        <div class="layers">${cards.join('')}</div>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ---- 商城页（第五板块）---- */
+function viewShop() {
   const shopItem = k => {
     const P = POTION[k], n = S.potions[k] || 0, price = potionPrice(k);
     return `<div class="shop-item">
@@ -2483,33 +2678,32 @@ function viewDungeon() {
     </div>`;
   };
 
-  return `<div class="page">
-    <div class="dungeon-split">
-      <section class="block">
-        <div class="block-head"><h3>地下城</h3><span class="sp"></span>
-          <span class="muted small">编队战力 <b style="color:var(--gold)">${fmtInt(p)}</b></span></div>
-        <div class="block-body">
-          <div class="muted small" style="margin-bottom:12px">
-            无门票，消耗生命值。通关 = 击败守关精英（普通层）或 Boss（Boss 层）。<br>
-            离线时自动<b>扫荡已通关的最深层</b>（零消耗，收益打 6 折）；想推进层数必须在线手动出击。<br>
-            <b class="down">全灭会失去本局全部掉落</b>；撤退保留金币一半、装备与强化石全部。
-          </div>
-          <div class="layers">${cards.join('')}</div>
-        </div>
-      </section>
+  // 谁装备了什么：买之前先看清当前配置，避免买错
+  const equippedRows = CHAR_KEYS.map(k => {
+    const h = S.heroes[k], P = h.potion ? POTION[h.potion] : null;
+    const where = inTeam(k) ? '编队' : '仓库';
+    return `<div class="kv"><span>${esc(CHARS[k].name)} <span class="dim small">${where}</span></span>` +
+      `<span>${P ? `${P.icon} ${esc(P.name)}` : '<span class="dim">未装备</span>'}</span></div>`;
+  }).join('');
 
-      <section class="block">
-        <div class="block-head"><h3>商城</h3><span class="sp"></span>
-          <span class="muted small">🪙 ${fmtInt(S.gold)}</span></div>
-        <div class="block-body">
-          ${POTION_KEYS.map(shopItem).join('')}
-          <div class="dim small" style="margin-top:4px">
-            药水在「出击」时消耗 1 瓶，扫荡不消耗。价格随已通关层数上涨——<br>
-            越往后单层收益越高，药水始终占单层收益的固定比例。
-          </div>
+  return `<div class="page">
+    <section class="block">
+      <div class="block-head"><h3>商城 · 药水</h3><span class="sp"></span>
+        <span class="muted small">🪙 ${fmtInt(S.gold)}</span></div>
+      <div class="block-body">
+        ${POTION_KEYS.map(shopItem).join('')}
+        <div class="dim small" style="margin-top:4px">
+          药水在「出击」时消耗 1 瓶，扫荡不消耗。价格随已通关层数上涨——<br>
+          越往后单层收益越高，药水始终占单层收益的固定比例。
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h3>当前装备</h3><span class="sp"></span>
+        <span class="muted small">在「主页 · 已装备药水」里更换</span></div>
+      <div class="block-body">${equippedRows}</div>
+    </section>
   </div>`;
 }
 
@@ -2696,6 +2890,9 @@ function runFx(kind, a, b, c) {
     case 'heal':     pushFx(b, 'heal'); sfx('heal'); break;
     case 'potion':   pushFx(b, 'potion'); sfx('potion'); break;
     case 'guard':    sfx('guard'); break;
+    /* 碎岩锤：回血飘字 + 挥锤音；待发状态只响一声提示 */
+    case 'smash':    if (b > 0) pushFx(b, 'heal'); sfx('smash'); break;
+    case 'smashready': sfx('guard'); break;
   }
 }
 
@@ -2723,6 +2920,7 @@ function updateRunView() {
     let txt;
     if (!m.alive) txt = '已倒下';
     else if (m.castLeft > 0) txt = sk.name + ' 咏唱中 ' + m.castLeft.toFixed(1) + 's';
+    else if (m.smashReady) txt = sk.name + ' 已就绪（下一击）';
     else if (m.guardLeft > 0) txt = sk.name + ' 生效中 ' + m.guardLeft.toFixed(1) + 's';
     else txt = sk.name + ' Lv.' + lv + ' · 冷却 ' + Math.max(0, m.skillCd).toFixed(1) + 's';
     if (m.potion) txt += ' · ' + POTION[m.potion].icon + POTION[m.potion].name;
@@ -2812,6 +3010,7 @@ function renderMain() {
     case 'bag': main.innerHTML = viewBag(); break;
     case 'enhance': main.innerHTML = viewEnhance(); break;
     case 'dungeon': main.innerHTML = viewDungeon(); break;
+    case 'shop': main.innerHTML = viewShop(); break;
     case 'tasks': main.innerHTML = viewTasks(); break;
     case 'result': main.innerHTML = viewResult(); break;
     default: main.innerHTML = viewHome();
@@ -2835,11 +3034,21 @@ function syncSheet() {
     if (!sheet.classList.contains('hidden')) { sheet.classList.add('hidden'); sheet.innerHTML = ''; }
     return;
   }
+  /* 「穿戴」「去强化」在手机上移到抽屉头部（关闭按钮左边），
+     免得用户要滚到详情底部才能操作。body 里的同名按钮被 .quick-only 规则隐藏。 */
+  const f = findItem(UI.sel);
+  let quick = '';
+  if (f) {
+    if (f.where === 'bag') {
+      quick += `<button class="btn pri" data-act="equip" data-id="${f.it.id}">穿戴</button>`;
+    }
+    quick += `<button class="btn" data-act="goto-enhance" data-id="${f.it.id}">去强化</button>`;
+  }
   sheet.innerHTML =
     `<div class="sheet-backdrop" data-act="closesheet"></div>
      <div class="sheet-panel">
        <div class="sheet-head"><b>装备详情</b><span class="sp"></span>
-         <button class="btn" data-act="closesheet">✕ 关闭</button></div>
+         ${quick}<button class="btn" data-act="closesheet">✕ 关闭</button></div>
        <div class="sheet-body">${src.innerHTML}</div>
      </div>`;
   sheet.classList.remove('hidden');
@@ -2988,6 +3197,24 @@ function handleAct(act, d) {
       if (i < 0 || j < 0 || j >= S.squad.length) return;
       const t = S.squad[i]; S.squad[i] = S.squad[j]; S.squad[j] = t;
       save(); render(); sfx('click');
+      break;
+    }
+
+    /* 干员仓库：换下进仓库休息，换上回编队 */
+    case 'teamleave': {
+      const r = leaveTeam(d.key);
+      if (!r.ok) { toast(r.msg); sfx('fail'); } else sfx('click');
+      render();
+      break;
+    }
+    case 'teamjoin': {
+      const r = joinTeam(d.key);
+      if (!r.ok) { toast(r.msg); sfx('fail'); } else {
+        UI.cur = d.key;
+        toast(`${CHARS[d.key].name} 已编入队伍`);
+        sfx('click');
+      }
+      render();
       break;
     }
 
@@ -3176,6 +3403,13 @@ function loop() {
       if (S.run.done) { finishRun(); return; }
     }
   }
+  /* 干员仓库：待满 5 分钟的角色回满血。只在状态真的变化时写盘+重绘，
+     否则每 100ms 重绘一次主页会让按钮闪烁。 */
+  if (tickRest()) {
+    save();
+    if (UI.tab === 'home') renderMain();
+  }
+
   if (now - lastSaveAt > CFG.AUTOSAVE_SEC * 1000) save();
   tickUI();
 }
@@ -3365,6 +3599,7 @@ window.__ABYSS = {
   heroStats, calcPower, currentPower, layerBase, expNeed, itemK,
   genItem, storeItem, startRun, advance, settle, simulateOffline,
   buyPotion, equipPotion, consumePotions, potionPrice, upgradeSkill, skillUpCost,
+  leaveTeam, joinTeam, tickRest, restLeftSec, benchKeys, inTeam,
   defaultState, Store, save, render
 };
 
