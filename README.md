@@ -61,9 +61,16 @@ docs/
 | `icon-192.png` | Android / PWA 图标 | 换图标 |
 | `icon-512.png` | 大尺寸图标 | 换图标 |
 | `icon-mask-512.png` | Android 自适应图标 | 换图标 |
+| `char-1.png` | 角色立绘：燧（法师） | 换立绘 |
+| `char-2.png` | 角色立绘：磔（坦克） | 换立绘 |
+| `char-3.png` | 角色立绘：澪（牧师） | 换立绘 |
 
-> 这 6 个文件必须**同时存在**才能装成手机 App：`<head>` 里静态引用了 `manifest.json` 和 `icon-192.png`，
+> 前 6 个文件必须**同时存在**才能装成手机 App：`<head>` 里静态引用了 `manifest.json` 和 `icon-192.png`，
 > 缺任何一个都会导致「添加到主屏幕」拿不到图标。
+>
+> 3 张立绘是透明背景 PNG（约 90–140 KB）。它们**不影响安装**——缺了会自动降级成 emoji
+> （`index.html` 里给每个 `<img>` 加了 `data-fb`，加载失败时换成对应图标），
+> 但只拷走 HTML 单文件时立绘会变成 emoji，所以发版要连这 3 张一起传。
 
 ## 约定
 
@@ -93,7 +100,7 @@ docs/
    禁止使用 `save`、`data`、`state` 这类无前缀的名字——同源下会直接撞车。
 
 7. **缓存名必须带应用代号前缀，且 Service Worker 只能删自己前缀的缓存。**
-   现有：`shape12-0e6f4057`、`abyss-loot-v2`。
+   现有：`shape12-0e6f4057`、`abyss-loot-v3`。
    激活时的正确写法：
    ```js
    caches.keys().then(keys =>

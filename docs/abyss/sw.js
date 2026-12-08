@@ -8,13 +8,15 @@
  *   - 其它同源资源：缓存优先
  * 直接双击打开 HTML（file://）时不会用到本文件，游戏本身已无任何外部依赖。
  */
-const CACHE = 'abyss-loot-v2';
+const CACHE = 'abyss-loot-v3';
 
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE).then(c => c.addAll([
       './', './index.html', './manifest.json',
-      './icon-192.png', './icon-512.png', './icon-mask-512.png'
+      './icon-192.png', './icon-512.png', './icon-mask-512.png',
+      // 角色立绘是独立文件，必须一起预缓存，否则离线时立绘会裂图
+      './char-1.png', './char-2.png', './char-3.png'
     ])).catch(() => {})
   );
   self.skipWaiting();
