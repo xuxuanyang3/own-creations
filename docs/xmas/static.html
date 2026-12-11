@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#050b16" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Ctext%20x='16'%20y='25'%20font-size='26'%20text-anchor='middle'%3E%E2%98%85%3C/text%3E%3C/svg%3E" />
+    <title>今晚，树会亮起来 · 圣诞树（静态版）</title>
+    <meta name="description" content="一棵深蓝雪夜里的圣诞树（静态版）：树梢会呼吸的星，挂满照片的装饰，可以切换视角，也可以换成你自己的照片。" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/static.css" />
+    <script>
+      /* 诊断收集（仅在 ?diag=1 时输出到 DOM，供无头验收读取） */
+      window.__errors = [];
+      window.addEventListener('error', function (e) {
+        window.__errors.push(String((e && e.message) || 'error'));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e && e.reason;
+        window.__errors.push('rejection: ' + String((r && r.message) || r));
+      });
+    </script>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="static-stage">
+        <div class="static-blur" id="shotBlur"></div>
+        <div class="static-shot is-current" id="shotA"></div>
+        <div class="static-shot" id="shotB"></div>
+        <div class="static-hotspots" id="hotspots" aria-label="树上的装饰"></div>
+      </div>
+      <div class="stage-grain" aria-hidden="true"></div>
+      <div class="stage-vignette" aria-hidden="true"></div>
+    </div>
+
+    <!-- 入场 -->
+    <div id="entry" class="entry">
+      <div class="entry-halo" aria-hidden="true"></div>
+      <div class="entry-inner">
+        <p class="kicker">A QUIET CHRISTMAS · 2026</p>
+        <h1 class="entry-title">今晚，树会亮起来</h1>
+        <p class="entry-lede">
+          一场很轻的雪，一颗会呼吸的星，<br />
+          和九张可以换掉的回忆。
+        </p>
+        <button id="enterBtn" class="enter-btn" disabled>
+          <span>点亮圣诞树</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+        <p class="entry-note">建议戴耳机 · 音乐可随时关闭</p>
+      </div>
+      <div class="entry-corner">← → 切换视角 · 点击挂饰</div>
+    </div>
+
+    <!-- 顶部操作 -->
+    <div id="hud" class="hud" role="toolbar" aria-label="场景操作">
+      <button class="hud-btn" data-act="music" aria-pressed="true" title="音乐（M）">
+        <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.6" /><circle cx="16.5" cy="16" r="2.6" />
+        </svg>
+        <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18V6l10-2v12" /><path d="M4 4l16 16" />
+        </svg>
+        <span class="sr-only">背景音乐</span>
+      </button>
+      <button class="hud-btn" data-act="sfx" aria-pressed="true" title="音效">
+        <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 10v4h3l4 3V7L7 10H4z" /><path d="M15 9a4 4 0 0 1 0 6M18 7a7 7 0 0 1 0 10" />
+        </svg>
+        <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 10v4h3l4 3V7L7 10H4z" /><path d="M16 9l5 6M21 9l-5 6" />
+        </svg>
+        <span class="sr-only">音效</span>
+      </button>
+      <button class="hud-btn" data-act="greeting" title="祝福卡（G）">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" />
+        </svg>
+        <span class="sr-only">祝福卡</span>
+      </button>
+      <button class="hud-btn" data-act="help" title="帮助与数据（H）">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" /><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.3" /><path d="M12 16.6v.2" />
+        </svg>
+        <span class="sr-only">帮助</span>
+      </button>
+    </div>
+
+    <div id="hint" class="hint">
+      <span>拖动旋转</span><i></i><span>滚轮缩放</span><i></i><span>点击装饰</span>
+    </div>
+
+    <!-- 照片卡 -->
+    <div id="card" class="overlay card-overlay" hidden>
+      <div class="overlay-backdrop" id="cardBackdrop"></div>
+      <article class="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+        <button class="icon-btn card-close" id="cardClose" aria-label="关闭">✕</button>
+        <div class="card-media" id="cardImgWrap">
+          <img id="cardImg" alt="树上的照片" />
+          <div class="card-media-glow" aria-hidden="true"></div>
+          <div class="card-media-loading" aria-hidden="true">· · ·</div>
+        </div>
+        <div class="card-body">
+          <div class="card-topline">
+            <span id="cardIndex" class="mono">01 / 09</span>
+            <span id="cardTag" class="tag">内置影像</span>
+          </div>
+          <h2 id="cardTitle" class="card-title" contenteditable="true" spellcheck="false" role="textbox" aria-label="照片标题"></h2>
+          <p id="cardDesc" class="card-desc"></p>
+          <div class="card-actions">
+            <button id="cardPrev" class="round-btn" aria-label="上一张">←</button>
+            <button id="cardReplace" class="primary-btn small">更换照片</button>
+            <button id="cardResetPhoto" class="ghost-btn small" hidden>恢复默认</button>
+            <button id="cardNext" class="round-btn" aria-label="下一张">→</button>
+          </div>
+          <button id="cardWish" class="link-btn" hidden>读一句树梢的祝福 →</button>
+        </div>
+        <input type="file" id="cardFile" accept="image/*" hidden />
+      </article>
+    </div>
+
+    <!-- 祝福卡 -->
+    <div id="greeting" class="overlay greet-overlay" hidden>
+      <div class="overlay-backdrop" id="greetBackdrop"></div>
+      <article class="greet-card" role="dialog" aria-modal="true" aria-labelledby="greetTitle">
+        <p class="greet-kicker">A NOTE LEFT ON THE TREE</p>
+        <h2 id="greetTitle" class="greet-title" contenteditable="true" spellcheck="false" role="textbox" aria-label="祝福标题"></h2>
+        <p id="greetBody" class="greet-body" contenteditable="true" spellcheck="false" role="textbox" aria-label="祝福正文"></p>
+        <p id="greetSig" class="greet-sig" contenteditable="true" spellcheck="false" role="textbox" aria-label="落款"></p>
+        <p id="greetSaveHint" class="save-hint">已保存到本机</p>
+        <button id="greetClose" class="primary-btn small">收好这句话</button>
+        <p class="greet-tip">标题、正文、落款都可以直接改写</p>
+      </article>
+    </div>
+
+    <!-- 帮助与数据 -->
+    <div id="help" class="overlay sheet-overlay" hidden>
+      <div class="overlay-backdrop" id="helpBackdrop"></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <header class="sheet-head">
+          <h2 id="helpTitle">关于这棵树</h2>
+          <button class="icon-btn" id="helpClose" aria-label="关闭">✕</button>
+        </header>
+        <div class="sheet-body">
+          <dl class="meta">
+            <div><dt>照片存储</dt><dd id="storageMode">—</dd></div>
+            <div><dt>背景音乐</dt><dd id="audioSource">待启动</dd></div>
+          </dl>
+          <div class="sheet-actions">
+            <button id="btnExport" class="ghost-btn">导出备份</button>
+            <button id="btnImport" class="ghost-btn">导入备份</button>
+            <button id="btnBatch" class="ghost-btn">批量放入照片</button>
+            <button id="btnReplay" class="ghost-btn">重播入场</button>
+          </div>
+          <section class="sheet-section">
+            <h3>怎么玩</h3>
+            <ul>
+              <li>拖动旋转，滚轮或双指缩放，镜头会自动回正。</li>
+              <li>点击树上的照片吊牌或树顶的星，打开一张照片。</li>
+              <li>照片卡里可以直接改标题、换照片，也可以恢复默认。</li>
+              <li>键盘 <kbd>←</kbd> <kbd>→</kbd> 切换照片，<kbd>Esc</kbd> 关闭；<kbd>M</kbd> 音乐，<kbd>G</kbd> 祝福，<kbd>H</kbd> 帮助。</li>
+            </ul>
+          </section>
+          <section class="sheet-section">
+            <h3>照片存在哪里</h3>
+            <p>照片只存在这台设备的浏览器里（IndexedDB），不会上传到任何服务器。刷新后仍会保留；清理浏览器数据会丢失，建议先「导出备份」。</p>
+          </section>
+          <section class="sheet-section">
+            <h3>关于音乐</h3>
+            <p>默认播放的是浏览器实时生成的氛围乐，不加载任何音频文件。若想换成自己的曲子，把 <code>bgm.mp3</code> 放进 <code>assets/music/</code>，刷新即可。</p>
+          </section>
+          <footer class="sheet-foot">
+            <button id="btnReset" class="danger-btn">清空本机数据</button>
+            <span class="credit">Three.js r159 · 手写场景与合成器</span>
+          </footer>
+        </div>
+      </section>
+    </div>
+
+    <input type="file" id="importInput" accept="application/json,.json" hidden />
+    <input type="file" id="batchInput" accept="image/*" multiple hidden />
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <div id="webglError" class="webgl-error" hidden>
+      <h2>这台设备暂时无法显示 3D 场景</h2>
+      <p>请尝试更新 Edge / Chrome，或开启浏览器硬件加速后再打开。</p>
+    </div>
+
+    <script src="js/util/math.js"></script>
+    <script src="js/data/photos.js"></script>
+    <script src="js/data/store.js"></script>
+    <script src="js/data/slides.js"></script>
+    <script src="js/audio/engine.js"></script>
+    <script src="js/ui/overlay.js"></script>
+    <script src="js/ui/hud.js"></script>
+    <script src="js/static.js"></script>
+    <script>
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+    </script>
+  </body>
+</html>

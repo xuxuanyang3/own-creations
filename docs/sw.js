@@ -29,7 +29,10 @@ function navFirst(req) {
     fetch(req, { cache: 'no-store' }).then(res => {
       if (done) return;
       done = true; clearTimeout(timer);
-      put(CORE, res);
+      /* 只有本应用根路径的导航才写回 CORE，避免同源其他应用（如 /xmas/）的页面覆盖首页离线副本 */
+      let pathname = '/';
+      try { pathname = new URL(req.url).pathname; } catch (err) {}
+      if (pathname === new URL(CORE, self.location).pathname) put(CORE, res);
       resolve(res);
     }).catch(() => {
       if (done) return;
