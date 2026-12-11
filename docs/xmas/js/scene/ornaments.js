@@ -33,10 +33,10 @@ window.XMAS = window.XMAS || {};
 
     const goldMat = () =>
       new THREE.MeshStandardMaterial({
-        color: 0xc9a15f,
-        metalness: 0.95,
-        roughness: 0.28,
-        envMapIntensity: 1.5
+        color: 0xd8a862,
+        metalness: 0.72,
+        roughness: 0.38,
+        envMapIntensity: 1.25
       });
 
     const glassSheen = (() => {

@@ -75,11 +75,10 @@
     if (!hit) return;
     const ud = hit.object.userData;
     if (ud.kind === 'photo') {
-      audio.chime('photo');
       overlay.openPhoto(ud.index);
     } else if (ud.kind === 'star') {
       audio.chime('star');
-      overlay.openPhoto(8);
+      overlay.openGreeting();
     } else if (ud.kind === 'bauble') {
       audio.chime('bauble');
       hud.toast(BAUBLE_LINES[ud.index % BAUBLE_LINES.length]);
@@ -220,27 +219,34 @@
   }
 
   async function initData() {
-    await store.init();
-    await slides.init(app.renderer, store, orn);
-    overlay.init(slides);
-    hud.init({
-      audio,
-      store,
-      slides,
-      onEnter: startIntro,
-      onReplay: () => {
-        if (overlay.isOpen) overlay.close();
-        rig.snapTo(-0.36, 1.6, 10.7);
-        startIntro();
-      }
-    });
-
-    const prefs = (await store.getPrefs()) || {};
-    if (prefs.music === false) audio.musicOn = false;
-    if (prefs.sfx === false) audio.sfxOn = false;
-    hud.syncAudio(audio);
-
     const btn = document.getElementById('enterBtn');
+    try {
+      await store.init();
+      await slides.init(app.renderer, store, orn);
+      overlay.init(slides);
+      hud.init({
+        audio,
+        store,
+        slides,
+        onEnter: startIntro,
+        onReplay: () => {
+          if (overlay.isOpen) overlay.close();
+          rig.snapTo(-0.36, 1.6, 10.7);
+          startIntro();
+        }
+      });
+
+      const prefs = (await store.getPrefs()) || {};
+      if (prefs.music === false) audio.musicOn = false;
+      if (prefs.sfx === false) audio.sfxOn = false;
+      hud.syncAudio(audio);
+    } catch (err) {
+      // 数据层异常也要让人进得去场景：提示原因，按钮保持可用
+      if (btn) btn.disabled = false;
+      if (hud && hud.toast) hud.toast('照片数据没能载入，本次先看默认场景');
+      if (window.console) console.error('[xmas] initData failed', err);
+    }
+
     if (btn) btn.disabled = false;
 
     if (SHOT) {

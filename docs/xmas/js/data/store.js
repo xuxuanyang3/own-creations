@@ -169,6 +169,8 @@ window.XMAS = window.XMAS || {};
     },
 
     async get(k) {
+      // 本次会话写入失败的值留在内存覆盖层里：界面保持连续，但不假装已持久化
+      if (state.mem.has(k)) return state.mem.get(k);
       if (state.mode === 'idb') return idbGet(k);
       if (state.mode === 'local') return lsGet(k);
       return state.mem.get(k);
@@ -176,9 +178,8 @@ window.XMAS = window.XMAS || {};
 
     async set(k, v) {
       if (state.mode === 'idb') {
-        const ok = await idbSet(k, v);
-        if (ok) return true;
-        state.mode = 'memory';
+        if (await idbSet(k, v)) return true;
+        // 写失败不改存储模式：UI 里仍显示真实模式，调用方负责提示
         state.mem.set(k, v);
         return false;
       }
@@ -192,16 +193,17 @@ window.XMAS = window.XMAS || {};
     },
 
     async del(k) {
+      state.mem.delete(k);
       if (state.mode === 'idb') return idbDel(k);
       if (state.mode === 'local') return lsDel(k);
-      state.mem.delete(k);
       return true;
     },
 
     async all() {
-      if (state.mode === 'idb') return idbAll();
-      if (state.mode === 'local') {
-        const out = {};
+      const out = {};
+      if (state.mode === 'idb') {
+        Object.assign(out, await idbAll());
+      } else if (state.mode === 'local') {
         try {
           for (let i = 0; i < localStorage.length; i++) {
             const key = localStorage.key(i);
@@ -212,9 +214,8 @@ window.XMAS = window.XMAS || {};
             }
           }
         } catch (e) {}
-        return out;
       }
-      const out = {};
+      // 未落盘的内存覆盖层最后合并，导出内容与界面一致
       state.mem.forEach((v, k) => (out[k] = v));
       return out;
     },
@@ -239,6 +240,10 @@ window.XMAS = window.XMAS || {};
     },
     async setPrefs(data) {
       return this.set('prefs', data);
+    },
+    // 只改写说明文字：不重写 dataUrl，避免为了改一行字整张图重新编码落盘
+    async patchCaption(slotId, text) {
+      return this.set('caption.' + slotId, text);
     }
   };
 

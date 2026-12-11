@@ -158,11 +158,19 @@ window.XMAS = window.XMAS || {};
     },
 
     async openPhoto(i) {
-      if (this.open) return;
-      this.current = i;
-      this.open = true;
+      if (this.open || this._opening) return;
+      if (!(i >= 0 && i < this.slides.count())) return;
+      this._opening = true;
       this._lastFocus = document.activeElement;
-      await this._fill(i);
+      try {
+        this.current = i;
+        await this._fill(i);
+      } catch (e) {
+        this._opening = false;
+        return;
+      }
+      this._opening = false;
+      this.open = true;
       this.el.card.hidden = false;
       this.el.card.classList.add('is-open');
       document.body.classList.add('modal-open');
@@ -220,13 +228,24 @@ window.XMAS = window.XMAS || {};
       XMAS.Audio && XMAS.Audio.tick();
     },
 
-    _commitCaption() {
+    async _commitCaption() {
       if (!this._captionDirty) return;
       const i = this.current;
+      const prev = this.slides.slot(i).caption;
       const text = (this.el.title.textContent || '').trim().slice(0, 40);
-      this.slides.setCaption(i, text);
       this._captionDirty = false;
-      this._toast('标题已保存');
+      try {
+        const r = await this.slides.setCaption(i, text);
+        if (r && r.ok === false) {
+          this._toast('标题已更新，但存储空间不足，仅本次有效');
+        } else {
+          this._toast('标题已保存');
+        }
+      } catch (err) {
+        this.slides.slot(i).caption = prev;
+        this.el.title.textContent = this.slides.caption(i);
+        this._toast('标题没能保存，已恢复原内容');
+      }
     },
 
     async _replace(file) {

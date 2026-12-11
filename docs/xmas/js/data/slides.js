@@ -91,6 +91,7 @@ window.XMAS = window.XMAS || {};
     async setPhoto(i, file) {
       const dataUrl = await XMAS.Photos.fitFile(file);
       const s = this.slots[i];
+      const oldWasCustom = !!s.dataUrl;
       s.dataUrl = dataUrl;
       s.updatedAt = Date.now();
       const ok = await this.store.setPhoto(s.id, {
@@ -98,30 +99,35 @@ window.XMAS = window.XMAS || {};
         caption: s.caption,
         updatedAt: s.updatedAt
       });
-      const tex = this._makeTexture(dataUrl);
-      s.texture = tex;
+      const tex = this._replaceTexture(i, dataUrl, oldWasCustom);
       this._urlCache[i] = dataUrl;
       if (this.ornaments && tex) this.ornaments.setTexture(i, tex);
       this._emit('photo', i);
       return { ok };
     },
 
+    /* 换图统一走这里：只有"自定义图"的旧纹理才 dispose（默认图是共享缓存） */
+    _replaceTexture(i, url, oldWasCustom) {
+      const s = this.slots[i];
+      if (oldWasCustom && s.texture && s.texture.dispose) s.texture.dispose();
+      s.texture = url ? this._makeTexture(url) : this._defaultTexture(i);
+      return s.texture;
+    },
+
     async setCaption(i, text) {
       const s = this.slots[i];
       s.caption = String(text || '').slice(0, 40);
-      await this.store.setPhoto(s.id, {
-        dataUrl: s.dataUrl,
-        caption: s.caption,
-        updatedAt: s.updatedAt
-      });
+      const ok = await this.store.patchCaption(s.id, s.caption);
       this._emit('caption', i);
+      return { ok };
     },
 
     async resetPhoto(i) {
       const s = this.slots[i];
+      const oldWasCustom = !!s.dataUrl;
       s.dataUrl = null;
       s.caption = '';
-      s.texture = this._defaultTexture(i);
+      this._replaceTexture(i, null, oldWasCustom);
       this._urlCache[i] = null;
       await this.store.removePhoto(s.id);
       if (this.ornaments && s.texture) this.ornaments.setTexture(i, s.texture);
@@ -159,22 +165,35 @@ window.XMAS = window.XMAS || {};
 
     async importPack(pack) {
       if (!pack || pack.app !== 'xmas-tree' || !pack.photos) throw new Error('不是有效的圣诞树备份文件');
+      if (pack.version !== 1) throw new Error('备份文件版本不支持（需要 v1）');
+      // 先整包校验，再写入：避免写到一半留下半份数据
+      for (const s of this.slots) {
+        const p = pack.photos[s.id];
+        if (!p || !p.dataUrl) continue;
+        if (typeof p.dataUrl !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/.test(p.dataUrl)) {
+          throw new Error('备份中的图片数据无效：' + s.id);
+        }
+        if (p.dataUrl.length > 2.4 * 1024 * 1024) throw new Error('备份中的图片过大：' + s.id);
+      }
+      if (pack.greeting && typeof pack.greeting !== 'object') throw new Error('备份中的祝福卡数据无效');
       let n = 0;
       for (const s of this.slots) {
         const p = pack.photos[s.id];
         if (!p) continue;
+        const caption = String(p.caption || '').slice(0, 40);
         if (p.dataUrl) {
+          const oldWasCustom = !!s.dataUrl;
           s.dataUrl = p.dataUrl;
           s.updatedAt = p.updatedAt || Date.now();
-          await this.store.setPhoto(s.id, { dataUrl: p.dataUrl, caption: p.caption || '', updatedAt: s.updatedAt });
-          const tex = this._makeTexture(p.dataUrl);
-          s.texture = tex;
+          s.caption = caption;
+          await this.store.setPhoto(s.id, { dataUrl: p.dataUrl, caption, updatedAt: s.updatedAt });
+          this._replaceTexture(s.index, p.dataUrl, oldWasCustom);
           this._urlCache[s.index] = p.dataUrl;
           n++;
         } else {
           await this.resetPhoto(s.index);
+          await this.store.patchCaption(s.id, caption);
         }
-        s.caption = p.caption || '';
         if (this.ornaments) this.ornaments.setTexture(s.index, s.texture);
       }
       if (pack.greeting) await this.setGreeting(pack.greeting);
@@ -204,7 +223,7 @@ window.XMAS = window.XMAS || {};
         await this.store.removePhoto(s.id);
         s.dataUrl = null;
         s.caption = '';
-        s.texture = XMAS.Photos.texture(s.index, this.renderer);
+        s.texture = this._defaultTexture(s.index);
         s.updatedAt = 0;
         this._urlCache[s.index] = null;
         if (this.ornaments) this.ornaments.setTexture(s.index, s.texture);
