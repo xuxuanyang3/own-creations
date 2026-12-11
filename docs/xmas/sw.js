@@ -1,6 +1,6 @@
 /* 圣诞树互动相册的独占 Service Worker。
    作用域只有 /own-creations/xmas/，绝不读写同源其他应用（12 周塑形、深渊拾荒）的缓存。 */
-const CACHE = 'xmas-v2';
+const CACHE = 'xmas-v3';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

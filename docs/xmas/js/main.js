@@ -311,6 +311,10 @@
         }
       },
       pose: (theta, phi, radius) => rig.snapTo(theta, phi, radius),
+      pickAt: (x, y) => {
+        const h = pick(x, y);
+        return h ? { kind: h.object.userData.kind, index: h.object.userData.index } : null;
+      },
       state: () => ({
         ready: !!window.__xmasReady,
         quality: app.qualityLevel,
