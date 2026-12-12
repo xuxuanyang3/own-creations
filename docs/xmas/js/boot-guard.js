@@ -47,25 +47,30 @@
     report('Promise 异常：' + ((e.reason && (e.reason.message || e.reason)) || '未知'));
   });
 
-  /* 两级阈值：8 秒只看「脚本是否装起来了」，20 秒才看「画面是否真的渲染」。
-     软件渲染 / 低端显卡首帧可能要 8~10 秒，用单一阈值会误报。 */
+  /* 两级阈值：先看「脚本是否装起来了」，再看「画面是否真的渲染」。
+     无独显 / 无 GPU 加速时走 SwiftShader 纯 CPU 光栅化，实测首帧要 18 秒以上；
+     离线还要逐个资源走一遍缓存，更慢。所以阈值必须留足余量，否则低端设备会误报。 */
+  var offline = navigator.onLine === false;
+
   window.setTimeout(function () {
     if (!window.XMAS || !window.XMAS.Slides) {
       report(
-        '8 秒内脚本没有装起来：可能是浏览器过旧、JavaScript 被禁用、文件没有拷贝完整，或脚本被旧缓存拦住。UA：' +
+        (offline ? '20' : '10') +
+          ' 秒内脚本没有装起来：可能是浏览器过旧、JavaScript 被禁用、文件没有拷贝完整，或脚本被旧缓存拦住。UA：' +
           navigator.userAgent
       );
     }
-  }, 8000);
+  }, offline ? 20000 : 10000);
 
   window.setTimeout(function () {
     // 3D 版首帧渲染后置 __xmasReady；静态版 boot 成功置 XMAS.staticReady
     var shots = window.__xmasReady || (window.XMAS && window.XMAS.staticReady);
     if (!shots) {
       report(
-        '20 秒内画面仍未渲染：可能是显卡/WebGL 不可用、浏览器标签页被挂起，或初始化过程被中断。UA：' +
+        (offline ? '50' : '35') +
+          ' 秒内画面仍未渲染：可能是显卡/WebGL 不可用、浏览器标签页被挂起，或初始化过程被中断。UA：' +
           navigator.userAgent
       );
     }
-  }, 20000);
+  }, offline ? 50000 : 35000);
 })();
