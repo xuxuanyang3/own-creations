@@ -2,22 +2,25 @@
    作用域只有 /own-creations/xmas/，绝不读写同源其他应用（12 周塑形、深渊拾荒）的缓存。
    策略：网络优先（no-store），成功即回写；离线时逐级回退到本应用自己的缓存。
 
+   v6 变更：移除静态兜底版（static.html / css/static.css / js/static.js / preview 截图）
+   与对应预缓存；新增 xmas 独立 PWA 图标（icon-180/192/512/mask-512.png）。
    v5 变更：首访即完整预缓存。
    旧版只预缓存 3 个外壳页，其余靠「运行时回写」。但首访时 SW 还没接管页面，
    js/css/webp 的请求不经过 fetch 事件，一条也写不进缓存——装完 SW 立刻断网，
    HTML 有、脚本没有，3D 版直接卡在入场层（看门狗报错）。现在改成安装时全量预缓存。
 
-   缓存键统一去 query：页面引用的是 style.css?v=20261212，预缓存清单不带 query，
+   缓存键统一去 query：页面引用的是 style.css?v=20261214，预缓存清单不带 query，
    若按完整 URL 匹配会永远 miss。canon() 把 search 清空，任意 ?v= 都命中同一条目。
  */
-const CACHE = 'xmas-v5';
+const CACHE = 'xmas-v6';
 const BASE = new URL('./', self.location);
 const BASE_PATH = BASE.pathname;                    /* /own-creations/xmas/ */
 
 /* 预缓存清单（不带 ?v=，由 canon() 统一去 query）。新增资源必须同步加到这里。 */
 const PRECACHE = [
-  './', './index.html', './static.html', './manifest.json',
-  './css/style.css', './css/static.css',
+  './', './index.html', './manifest.json',
+  './icon-180.png', './icon-192.png', './icon-512.png', './icon-mask-512.png',
+  './css/style.css',
   './js/vendor/three.min.js',
   './js/util/math.js',
   './js/data/photos.js', './js/data/slides.js', './js/data/store.js',
@@ -25,10 +28,7 @@ const PRECACHE = [
   './js/core/camera-rig.js', './js/core/app.js',
   './js/ui/hud.js', './js/ui/overlay.js',
   './js/audio/engine.js',
-  './js/main.js', './js/static.js', './js/boot-guard.js',
-  './preview/01-hero.webp', './preview/02-side.webp', './preview/03-low.webp',
-  './preview/04-back.webp', './preview/05-crown.webp', './preview/06-wide.webp',
-  './preview/07-star.webp'
+  './js/main.js', './js/boot-guard.js'
 ];
 
 /* 统一缓存键：剥掉 ?v= 之类的查询串 */
@@ -89,8 +89,7 @@ self.addEventListener('fetch', (e) => {
         const hit = await caches.match(key, { cacheName: CACHE });
         if (hit) return hit;
         if (req.mode === 'navigate') {
-          const name = url.pathname === BASE_PATH + 'static.html' ? './static.html' : './index.html';
-          const shell = await caches.match(canon(name), { cacheName: CACHE });
+          const shell = await caches.match(canon('./index.html'), { cacheName: CACHE });
           if (shell) return shell;
         }
         throw err;

@@ -35,11 +35,10 @@ docs/
 │   └── sw.js
 └── xmas/               圣诞树
     ├── index.html       3D 主程序（需 WebGL）
-    ├── static.html      静态兜底版（不依赖 WebGL）
     ├── sw.js            本应用专属离线缓存
+    ├── icon-180/192/512/mask-512.png  本应用独立 PWA 图标
     ├── css/
     ├── js/
-    ├── preview/         静态版使用的七张画面
     └── assets/
 ```
 
@@ -86,14 +85,13 @@ docs/
 | 文件 | 职责 | 什么时候改 |
 | --- | --- | --- |
 | `index.html` | 3D 主程序：WebGL 场景、树顶呼吸星光、9 个可点击装饰、照片卡、许愿卡、镜头旋转缩放 | 改场景、装饰、交互 |
-| `static.html` | 静态兜底版：七张预渲染画面加热区，不依赖 WebGL，弱设备可用 | 换画面、调热区位置 |
-| `sw.js` | 本应用专属离线缓存，缓存名 `xmas-v1`，激活时只清理 `xmas-` 前缀 | 改缓存策略、发版 |
-| `preview/*.png` | 静态版使用的七张 960×1280 画面（英雄/正面/背面/俯视/仰视/近景/树顶） | 场景有变化后重新渲染替换 |
+| `sw.js` | 本应用专属离线缓存，缓存名 `xmas-v6`，激活时只清理 `xmas-` 前缀 | 改缓存策略、发版 |
+| `icon-180/192/512/mask-512.png` | 本应用独立 PWA 图标（从树顶金星近景裁正方形生成） | 换图标 |
 | `js/` | 场景、装饰、相机、音频、存储、UI 源码（经典脚本，无构建步骤，可直接双击运行） | 改功能 |
 | `assets/music/bgm.mp3` | 可选：放进来即替换程序生成的背景乐 | 换音乐 |
 
-> 存储全部带 `xmas` 前缀：IndexedDB `xmas-tree-v1`，localStorage `xmas.v1.*`，CacheStorage `xmas-v1`。
-> `index.html` 与 `static.html` 共用同一份照片数据，任一页面换的照片在另一页也能看到。
+> 存储全部带 `xmas` 前缀：IndexedDB `xmas-tree-v1`，localStorage `xmas.v1.*`，CacheStorage `xmas-v6`。
+> 静态兜底版已于 2026-12-14 移除，只保留 3D 单页。
 
 ## 约定
 

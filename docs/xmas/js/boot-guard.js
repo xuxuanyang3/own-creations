@@ -63,8 +63,8 @@
   }, offline ? 20000 : 10000);
 
   window.setTimeout(function () {
-    // 3D 版首帧渲染后置 __xmasReady；静态版 boot 成功置 XMAS.staticReady
-    var shots = window.__xmasReady || (window.XMAS && window.XMAS.staticReady);
+    // 3D 版首帧渲染后置 __xmasReady
+    var shots = window.__xmasReady;
     if (!shots) {
       report(
         (offline ? '50' : '35') +

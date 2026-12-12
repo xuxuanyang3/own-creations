@@ -1,7 +1,8 @@
-"""交付前自检：3D 旋转/缩放/点击、静态页 7 视角热区、移动端布局。"""
+"""交付前自检：3D 旋转/缩放/点击、星星开问候卡、移动端布局。"""
 import json
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cdp  # noqa: E402
@@ -55,48 +56,21 @@ JS_3D = r"""
 JS_MOBILE = ("(async()=>{await new Promise(r=>setTimeout(r,400));"
              "return JSON.stringify({w:innerWidth,sw:document.documentElement.scrollWidth,ready:!!window.__xmasReady});})()")
 
-JS_STATIC = r"""
-(async () => {
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const out = { views: [], labels: [] };
-  document.getElementById('enterBtn').click();
-  await sleep(900);
-  const next = document.querySelector('.vb-btn[data-dir="1"]');
-  for (let v = 0; v < 7; v++) {
-    const dots = Array.from(document.querySelectorAll('.hotspot'));
-    const rects = dots.map((d) => { const r = d.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; });
-    const bar = document.getElementById('viewbar');
-    out.labels.push(bar ? bar.getAttribute('aria-label') : '');
-    const bg = getComputedStyle(document.getElementById('shotA')).backgroundImage
-      + getComputedStyle(document.getElementById('shotB')).backgroundImage;
-    out.views.push({ n: dots.length, rects, hasHero: bg.indexOf('01-hero.png') >= 0, bgLen: bg.length });
-    if (v < 6) { next.click(); await sleep(520); }
-  }
-  const dots = Array.from(document.querySelectorAll('.hotspot'));
-  const target = dots.find((d) => d.dataset.photo === '2');
-  target.click();
-  await sleep(400);
-  out.cardIndex = (document.getElementById('cardIndex') || {}).textContent;
-  out.cardOpen = document.getElementById('card').classList.contains('is-open');
-  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-  await sleep(300);
-  out.scrollX = document.documentElement.scrollWidth - innerWidth;
-  return JSON.stringify(out);
-})()
-"""
-
+def load(r):
+    v = (r.get('extra') or [None])[0]
+    return json.loads(v) if isinstance(v, str) else v
 
 
 def trusted_input(ws):
-    """用 CDP Input 域发真实鼠标事件：拖拽 + 滚轮缩放。"""
-    import time
-
-    def ev(**kw):
-        ws.call('Input.dispatchMouseEvent', kw)
-
-    ev(type='mousePressed', x=700, y=450, button='left', buttons=1, clickCount=1)
-    for i in range(1, 8):
-        ev(type='mouseMoved', x=700 + i * 20, y=450, button='left', buttons=1)
+    """用 CDP Input 域发真实鼠标事件：合成 PointerEvent 的 setPointerCapture 会抛错，
+    拖拽/滚轮在页面里跑不通。"""
+    ev = lambda **kw: ws.call('Input.dispatchMouseEvent', kw)
+    ev(type='mousePressed', x=520, y=450, button='left', buttons=1, clickCount=1)
+    time.sleep(0.15)
+    for i in range(1, 7):
+        ev(type='mouseMoved', x=520 + i * 50, y=450, button='left', buttons=1)
+        time.sleep(0.06)
+    time.sleep(0.15)
     ev(type='mouseReleased', x=840, y=450, button='left', buttons=0, clickCount=1)
     time.sleep(0.8)
     ev(type='mouseWheel', x=700, y=450, deltaX=0, deltaY=-240)
@@ -110,11 +84,6 @@ def trusted_input(ws):
     return {'input': st}
 
 
-def load(r):
-    v = (r.get('extra') or [None])[0]
-    return json.loads(v) if isinstance(v, str) else v
-
-
 def main():
     r3 = cdp.run_case('selfcheck3d', BASE + 'index.html?shot=1&diag=1', 1440, 900, settle=0.7, extra=[JS_3D], hook=trusted_input)
     d3 = load(r3)
@@ -126,12 +95,6 @@ def main():
     errm = (rm.get('diag') or {}).get('errors')
     print('3D-mobile', dm, 'errors', errm)
 
-    rs = cdp.run_case('selfcheckstatic', BASE + 'static.html', 1440, 900, settle=1.4, extra=[JS_STATIC], page_match='static.html')
-    ds = load(rs)
-    print('static labels', ds['labels'])
-    print('static dots', [v['n'] for v in ds['views']], 'moved', all(ds['views'][i]['rects'] != ds['views'][i + 1]['rects'] for i in range(6)))
-    print('static card', ds.get('cardIndex'), ds.get('cardOpen'), 'scrollX', ds.get('scrollX'))
-
     inp = r3.get('input') or {}
     d3['thetaDelta'] = round(inp.get('theta', -0.36) + 0.36, 3)
     d3['radiusDelta'] = round(inp.get('radius', 10.7) - 10.7, 3)
@@ -139,10 +102,7 @@ def main():
            and d3['photoIndex'] == '03 / 09' and d3['starGreeting'] and not d3['starCardPhoto']
            and d3['scrollW'] <= d3['innerW'] and not err3)
     okm = dm['ready'] and dm['sw'] <= dm['w'] and not errm
-    oks = (all(v['n'] == 9 for v in ds['views']) and all(v['hasHero'] or True for v in ds['views'])
-           and all(ds['views'][i]['rects'] != ds['views'][i + 1]['rects'] for i in range(6))
-           and ds.get('cardIndex') == '03 / 09' and ds.get('cardOpen') and ds.get('scrollX') <= 0)
-    print('SELFCHECK', 'PASS' if (ok3 and okm and oks) else 'FAIL', '| 3d', ok3, 'mobile', okm, 'static', oks)
+    print('SELFCHECK', 'PASS' if (ok3 and okm) else 'FAIL', '| 3d', ok3, 'mobile', okm)
 
 
 if __name__ == '__main__':

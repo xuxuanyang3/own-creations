@@ -167,7 +167,7 @@
     app.onFrame((t, dt) => {
       rig.update(dt, t);
       env.update(t, dt);
-      tree.update(t, dt);
+      tree.update(t, dt, app.camera);
       orn.update(t, dt);
       updateIntro(dt);
       if (!window.__xmasReady) {

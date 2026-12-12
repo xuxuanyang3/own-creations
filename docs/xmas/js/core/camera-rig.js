@@ -16,6 +16,9 @@ window.XMAS = window.XMAS || {};
 
     this.minPhi = 0.7;
     this.maxPhi = 1.76;
+    /* 相机贴地保护：y = target.y + r·cosφ，φ 越大机位越低。
+       低机位必须随拉远收紧，否则 r=13.5 时相机会钻到雪地以下，看见穿模的地底 */
+    this.groundSafeY = 0.62;
     this.minRadius = 4.6;
     this.maxRadius = 13.5;
 
@@ -33,6 +36,12 @@ window.XMAS = window.XMAS || {};
     this._bind();
     this._apply(0);
   }
+
+  /* 当前半径下允许的最大仰角：保证相机 y ≥ groundSafeY */
+  CameraRig.prototype._phiMaxFor = function (radius) {
+    const cosMin = U.clamp((this.groundSafeY - this.target.y) / Math.max(radius, 0.001), -1, 1);
+    return Math.min(this.maxPhi, Math.acos(cosMin));
+  };
 
   CameraRig.prototype._bind = function () {
     const dom = this.dom;
@@ -72,12 +81,13 @@ window.XMAS = window.XMAS || {};
         self._drag.moved += Math.abs(dx) + Math.abs(dy);
         const k = 0.0042 * (self.cur.radius / 9);
         self.goal.theta -= dx * k;
-        self.goal.phi = U.clamp(self.goal.phi - dy * k * 0.85, self.minPhi, self.maxPhi);
+        self.goal.phi = U.clamp(self.goal.phi - dy * k * 0.85, self.minPhi, self._phiMaxFor(self.cur.radius));
       } else if (self.pointers.size === 2 && self._pinch) {
         const pts = Array.from(self.pointers.values());
         const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (d > 4) {
           self.goal.radius = U.clamp(self._pinch.radius * (self._pinch.dist / d), self.minRadius, self.maxRadius);
+          self.goal.phi = Math.min(self.goal.phi, self._phiMaxFor(self.goal.radius));
         }
       }
     });
@@ -105,28 +115,32 @@ window.XMAS = window.XMAS || {};
         self.lastInput = self._t;
         const factor = Math.exp((e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * 0.0011);
         self.goal.radius = U.clamp(self.goal.radius * factor, self.minRadius, self.maxRadius);
+        self.goal.phi = Math.min(self.goal.phi, self._phiMaxFor(self.goal.radius));
       },
       { passive: false }
     );
   };
 
   CameraRig.prototype.flyTo = function (theta, phi, radius, duration) {
+    const r = U.clamp(radius, this.minRadius, this.maxRadius);
+    const p = U.clamp(phi, this.minPhi, this._phiMaxFor(r));
     this._fly = {
       from: { theta: this.cur.theta, phi: this.cur.phi, radius: this.cur.radius },
-      to: { theta, phi: U.clamp(phi, this.minPhi, this.maxPhi), radius: U.clamp(radius, this.minRadius, this.maxRadius) },
+      to: { theta, phi: p, radius: r },
       t: 0,
       dur: duration || 4
     };
     this.goal.theta = theta;
-    this.goal.phi = U.clamp(phi, this.minPhi, this.maxPhi);
-    this.goal.radius = U.clamp(radius, this.minRadius, this.maxRadius);
+    this.goal.phi = p;
+    this.goal.radius = r;
   };
 
   CameraRig.prototype.snapTo = function (theta, phi, radius) {
+    const r = U.clamp(radius, this.minRadius, this.maxRadius);
     this._fly = null;
     this.cur.theta = this.goal.theta = theta;
-    this.cur.phi = this.goal.phi = U.clamp(phi, this.minPhi, this.maxPhi);
-    this.cur.radius = this.goal.radius = radius;
+    this.cur.phi = this.goal.phi = U.clamp(phi, this.minPhi, this._phiMaxFor(r));
+    this.cur.radius = this.goal.radius = r;
     this._apply(0);
   };
 
@@ -149,6 +163,14 @@ window.XMAS = window.XMAS || {};
     this.cur.theta = U.lerp(this.cur.theta, this.goal.theta, kRot);
     this.cur.phi = U.lerp(this.cur.phi, this.goal.phi, kRot);
     this.cur.radius = U.lerp(this.cur.radius, this.goal.radius, kZoom);
+
+    /* 拉远回弹时半径会变大，仰角上限随之收紧；在这里再钳一次，
+       保证任何输入顺序（先仰视再滚轮拉远）相机都不会沉到地下 */
+    const phiLimit = this._phiMaxFor(this.cur.radius);
+    if (this.cur.phi > phiLimit) {
+      this.cur.phi = phiLimit;
+      this.goal.phi = Math.min(this.goal.phi, phiLimit);
+    }
 
     const idle = t - this.lastInput > 6;
     this.driftAmp = U.lerp(this.driftAmp, idle ? 1 : 0, 1 - Math.exp(-0.7 * dt));

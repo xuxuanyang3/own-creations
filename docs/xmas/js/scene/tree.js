@@ -356,7 +356,8 @@ window.XMAS = window.XMAS || {};
     const innerR = 0.145;
     for (let i = 0; i < 10; i++) {
       const r = i % 2 === 0 ? outerR : innerR;
-      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      /* 从正上方起笔：第一个外尖点朝 +Y，星尖竖直朝上 */
+      const a = Math.PI / 2 + (i * Math.PI) / 5;
       const x = Math.cos(a) * r;
       const y = Math.sin(a) * r;
       if (i === 0) shape.moveTo(x, y);
@@ -373,11 +374,11 @@ window.XMAS = window.XMAS || {};
     });
     starGeo.center();
     const starMat = new THREE.MeshStandardMaterial({
-      color: 0xffd88f,
-      emissive: 0xff9e33,
-      emissiveIntensity: 1.45,
-      metalness: 0.92,
-      roughness: 0.22
+      color: 0xffe4b8,
+      emissive: 0xffb066,
+      emissiveIntensity: 1.0,
+      metalness: 0.55,
+      roughness: 0.38
     });
     const starMesh = new THREE.Mesh(starGeo, starMat);
     starMesh.castShadow = true;
@@ -433,7 +434,7 @@ window.XMAS = window.XMAS || {};
     rays2.material.rotation = Math.PI / 4;
     starGlow.add(glowCore, glowWarm, rays, rays2);
 
-    const starLight = new THREE.PointLight(0xfff0c8, 2.0, 6.5, 2);
+    const starLight = new THREE.PointLight(0xffe6bd, 1.9, 5.2, 2);
     starLight.position.copy(starPos);
     group.add(starLight);
 
@@ -476,23 +477,24 @@ window.XMAS = window.XMAS || {};
       pickables,
       radiusAt,
       height: TREE_H,
-      update(t, dt) {
+      update(t, dt, camera) {
         const breath = 0.5 + 0.5 * Math.sin((t * Math.PI * 2) / 4.2 - Math.PI / 2);
         const micro = Math.sin(t * 0.37) * 0.04 + Math.sin(t * 0.19 + 2.1) * 0.02;
         const k = 0.72 + 0.28 * breath + micro * 0.2;
-        glowCore.material.opacity = 0.55 + 0.4 * breath;
-        glowWarm.material.opacity = 0.28 + 0.34 * breath;
-        rays.material.opacity = 0.34 + 0.4 * breath;
-        rays2.material.opacity = 0.16 + 0.22 * (1 - breath);
-        const pulse = 1 + 0.09 * breath;
-        glowCore.scale.setScalar(1.15 * pulse);
-        glowWarm.scale.setScalar(2.4 * (0.94 + 0.12 * breath));
-        rays.scale.setScalar(3.1 * (0.96 + 0.1 * breath));
-        rays.material.rotation += dt * 0.05;
-        rays2.material.rotation -= dt * 0.08;
-        starLight.intensity = 1.35 + 1.0 * breath;
-        starMesh.rotation.y = Math.sin(t * 0.35) * 0.22;
-        starMesh.rotation.z = Math.sin(t * 0.27 + 0.6) * 0.05;
+        /* 星永远正面朝镜头：整组对齐相机朝向。父级（树）没有旋转，
+           所以直接拷贝相机四元数即可；星不再左右摇摆 */
+        if (camera) starGroup.quaternion.copy(camera.quaternion);
+        glowCore.material.opacity = 0.42 + 0.3 * breath;
+        glowWarm.material.opacity = 0.2 + 0.26 * breath;
+        rays.material.opacity = 0.22 + 0.28 * breath;
+        rays2.material.opacity = 0.1 + 0.16 * (1 - breath);
+        const pulse = 1 + 0.07 * breath;
+        glowCore.scale.setScalar(1.05 * pulse);
+        glowWarm.scale.setScalar(2.15 * (0.95 + 0.1 * breath));
+        rays.scale.setScalar(2.85 * (0.97 + 0.08 * breath));
+        rays.material.rotation += dt * 0.03;
+        rays2.material.rotation -= dt * 0.05;
+        starLight.intensity = 0.92 + 0.32 * breath;
         starMesh.scale.setScalar(state.starScale * (0.98 + 0.02 * k));
         bulbMat.uniforms.uTime.value = t;
         bulbMat.uniforms.uReveal.value = state.reveal;
