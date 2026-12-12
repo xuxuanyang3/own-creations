@@ -463,8 +463,7 @@ window.XMAS = window.XMAS || {};
 
     const state = {
       reveal: 1,
-      starScale: 1,
-      starBreath: 1
+      starScale: 1
     };
 
     return {

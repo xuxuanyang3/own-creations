@@ -16,7 +16,7 @@ window.XMAS = window.XMAS || {};
     _qualityCbs: [],
     _samples: [],
     _sampleStart: 0,
-    _paused: false,
+    _lastShift: 0,
     _lost: false,
     fps: 60,
 
@@ -56,14 +56,20 @@ window.XMAS = window.XMAS || {};
       }
       if (!renderer) throw lastError || new Error('WebGL context unavailable');
 
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      /* 已经退到低配渲染器时不要从最高画质起步：低功耗档 1.0 像素比，普通档 1.25 */
+      if (this.renderMode > 0) {
+        this.qualityLevel = this.renderMode === 2 ? 0 : 1;
+        document.body.classList.add('is-degraded');
+      }
+      renderer.setPixelRatio(
+        this.qualityLevel === 2 ? Math.min(window.devicePixelRatio || 1, 2) : this.qualityLevel === 1 ? 1.25 : 1.0
+      );
       renderer.setSize(window.innerWidth, window.innerHeight, false);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
       renderer.shadowMap.enabled = this.renderMode === 0;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      if (this.renderMode > 0) document.body.classList.add('is-degraded');
       this.renderer = renderer;
 
       const scene = new THREE.Scene();
@@ -122,7 +128,7 @@ window.XMAS = window.XMAS || {};
         requestAnimationFrame(loop);
         const raw = clock.getDelta();
         const dt = Math.min(raw, 0.1);
-        if (this._lost || this._paused) return;
+        if (this._lost) return;
         this.time += dt;
         this.dt = dt;
         this.fps = this.fps * 0.92 + (1 / Math.max(dt, 1e-4)) * 0.08;
@@ -135,19 +141,30 @@ window.XMAS = window.XMAS || {};
 
     _monitor(raw) {
       if (this.time < 4) return;
+      /* 切标签页/系统睡眠回来会给出一个巨大的 delta。丢弃它并清空样本，
+         否则一次长帧就足以把画质永久压到最低档 */
+      if (raw > 0.25) {
+        this._samples.length = 0;
+        return;
+      }
       this._samples.push(raw);
       if (this._samples.length > 180) this._samples.shift();
-      if (this._samples.length === 180 && this.time - this._sampleStart > 6) {
-        this._sampleStart = this.time;
-        const avg = this._samples.reduce((a, b) => a + b, 0) / this._samples.length;
-        this._samples.length = 0;
-        if (avg > 0.028 && this.qualityLevel > 0) this.setQuality(this.qualityLevel - 1);
-        else if (avg > 0.022 && this.qualityLevel > 1) this.setQuality(1);
-      }
-    },
+      if (this._samples.length < 180 || this.time - this._sampleStart < 6) return;
+      this._sampleStart = this.time;
 
-    setPaused(p) {
-      this._paused = p;
+      // 用中位数而不是均值：个别尖刺不会污染整窗判断
+      const sorted = this._samples.slice().sort((a, b) => a - b);
+      const med = sorted[sorted.length >> 1];
+      this._samples.length = 0;
+
+      if (med > 0.028 && this.qualityLevel > 0) {
+        this._lastShift = this.time;
+        this.setQuality(this.qualityLevel - 1);
+      } else if (med < 0.019 && this.qualityLevel < 2 && this.time - (this._lastShift || 0) > 15) {
+        /* 稳定在 52fps 以上持续 15 秒才升一档，避免降了又升来回抖 */
+        this._lastShift = this.time;
+        this.setQuality(this.qualityLevel + 1);
+      }
     }
   };
 

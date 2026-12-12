@@ -228,7 +228,6 @@ window.XMAS = window.XMAS || {};
     group.add(hoverGlow);
 
     let hoverTarget = null;
-    let activeIndex = -1;
     let entranceProgress = 1;
 
     return {
@@ -242,9 +241,6 @@ window.XMAS = window.XMAS || {};
         f.photoMat.map = tex;
         f.photoMat.needsUpdate = true;
       },
-      getFrame(i) {
-        return frames[i];
-      },
       setHover(target) {
         hoverTarget = target;
         if (target) {
@@ -256,9 +252,6 @@ window.XMAS = window.XMAS || {};
             hoverGlow.scale.setScalar(target.kind === 'photo' ? frames[target.index].cfg.s * 2.6 : 0.55);
           }
         }
-      },
-      setActive(i) {
-        activeIndex = i;
       },
       setEntrance(p) {
         entranceProgress = U.clamp(p, 0, 1);
@@ -278,12 +271,10 @@ window.XMAS = window.XMAS || {};
           f.holder.rotation.y = Math.sin(t * 0.35 + f.phase) * 0.035;
 
           const hover = hoverTarget && hoverTarget.kind === 'photo' && hoverTarget.index === i;
-          const active = activeIndex === i;
-          const target = hover || active ? 1 : 0;
-          f.hover = U.damp(f.hover, target, 10, dt);
+          f.hover = U.damp(f.hover, hover ? 1 : 0, 10, dt);
           f.frame.scale.setScalar(1 + f.hover * 0.05);
           f.fMat.emissive.setRGB(f.hover * 0.22, f.hover * 0.14, f.hover * 0.05);
-          f.photoMat.color.setScalar(0.94 + f.hover * 0.1 + (active ? 0.02 : 0));
+          f.photoMat.color.setScalar(0.94 + f.hover * 0.1);
         });
 
         baubles.forEach((b) => {
@@ -315,9 +306,6 @@ window.XMAS = window.XMAS || {};
           hoverGlow.material.opacity = U.damp(hoverGlow.material.opacity, 0, 8, dt);
           hoverGlow.visible = hoverGlow.material.opacity > 0.01;
         }
-      },
-      getHoverScreen() {
-        return null;
       }
     };
   }

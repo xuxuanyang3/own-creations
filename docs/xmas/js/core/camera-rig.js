@@ -171,28 +171,6 @@ window.XMAS = window.XMAS || {};
     this.camera.lookAt(this.target);
   };
 
-  CameraRig.prototype.setPose = function (theta, phi, radius) {
-    this.goal.theta = theta;
-    this.goal.phi = U.clamp(phi, this.minPhi, this.maxPhi);
-    this.goal.radius = U.clamp(radius, this.minRadius, this.maxRadius);
-  };
-
-  CameraRig.prototype.reset = function (instant) {
-    this.goal.theta = HOME.theta;
-    this.goal.phi = HOME.phi;
-    this.goal.radius = HOME.radius;
-    if (instant) {
-      this.cur.theta = HOME.theta;
-      this.cur.phi = HOME.phi;
-      this.cur.radius = HOME.radius;
-      this._apply(0);
-    }
-  };
-
-  CameraRig.prototype.tapAt = function (x, y) {
-    if (this.tapCallback) this.tapCallback(x, y);
-  };
-
   CameraRig.prototype.getState = function () {
     return { theta: this.cur.theta, phi: this.cur.phi, radius: this.cur.radius };
   };

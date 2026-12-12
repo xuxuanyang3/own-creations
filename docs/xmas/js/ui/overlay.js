@@ -137,6 +137,10 @@ window.XMAS = window.XMAS || {};
         else this.closeGreeting();
         return;
       }
+      if (this.greetOpen && e.key === 'Tab') {
+        this._trapFocus(e, this.el.greet);
+        return;
+      }
       if (this.open) {
         if (e.key === 'ArrowRight' && document.activeElement !== this.el.title) {
           e.preventDefault();
@@ -150,14 +154,24 @@ window.XMAS = window.XMAS || {};
       }
     },
 
-    _trapFocus(e) {
-      const focusables = [this.el.close, this.el.prev, this.el.next, this.el.replace, this.el.title].filter(
-        (n) => n && !n.disabled
-      );
-      if (!focusables.length) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+    /* 焦点陷阱：root 缺省为照片卡。help / greeting 复用同一套逻辑，
+       否则 Tab 会把焦点跑到弹层背后的 HUD 上 */
+    _trapFocus(e, root) {
+      const el = root || this.el.card;
+      const nodes = Array.prototype.slice
+        .call(
+          el.querySelectorAll(
+            'button:not([disabled]), [href], input:not([type="hidden"]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])'
+          )
+        )
+        .filter((n) => n.offsetParent !== null);
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (!el.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {

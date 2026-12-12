@@ -55,6 +55,10 @@ window.XMAS = window.XMAS || {};
 
       document.addEventListener('keydown', (e) => {
         if (e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
+        if (e.key === 'Tab' && !this.el.help.hidden) {
+          this._trapHelp(e);
+          return;
+        }
         if (e.key === 'Escape' && !this.el.help.hidden) this.closeHelp();
         else if ((e.key === 'm' || e.key === 'M') && !XMAS.Overlay.isOpen) this.toggleMusic();
         else if ((e.key === 'g' || e.key === 'G') && !XMAS.Overlay.isOpen) XMAS.Overlay.openGreeting();
@@ -180,6 +184,26 @@ window.XMAS = window.XMAS || {};
       setTimeout(() => {
         if (!this.el.help.classList.contains('is-open')) this.el.help.hidden = true;
       }, 320);
+    },
+
+    /* 帮助面板是 dialog，Tab 不能跑到背后的 HUD 上 */
+    _trapHelp(e) {
+      const nodes = Array.prototype.slice
+        .call(this.el.help.querySelectorAll('button:not([disabled]), [href]'))
+        .filter((n) => n.offsetParent !== null);
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (!this.el.help.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     },
 
     async _export() {
