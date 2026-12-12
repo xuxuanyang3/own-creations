@@ -28,6 +28,7 @@ window.XMAS = window.XMAS || {};
   function buildOrnaments(scene, renderer, tree) {
     const group = new THREE.Group();
     group.name = 'ornaments';
+    group.position.y = tree.lift || 0;
     scene.add(group);
     const rng = U.rng(4812);
 
@@ -63,7 +64,7 @@ window.XMAS = window.XMAS || {};
       const h = cfg.s * 1.25;
       const border = Math.max(0.016, cfg.s * 0.075);
       const a = (cfg.a * Math.PI) / 180;
-      const r = tree.radiusAt(cfg.h) + 0.06;
+      const r = tree.radiusAt(cfg.h) + 0.15;
 
       const pivot = new THREE.Group();
       pivot.position.set(Math.sin(a) * r, cfg.h + h / 2 + 0.07, Math.cos(a) * r);
@@ -160,6 +161,9 @@ window.XMAS = window.XMAS || {};
         hover: 0
       });
     });
+
+    /* 相框外移后，把相框窗口内的松针缩小、内收，避免穿模与遮挡 */
+    if (tree.clearNearFrames) tree.clearNearFrames(FRAME_LAYOUT);
 
     BAUBLE_LAYOUT.forEach((cfg, i) => {
       const a = (cfg.a * Math.PI) / 180;
