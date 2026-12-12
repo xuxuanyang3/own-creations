@@ -1,0 +1,12 @@
+# 会话/工具数据
+.workbuddy/
+
+# 日志与临时产物
+*.log
+**/test/*.err
+**/test/edge.err
+
+# 系统文件
+Thumbs.db
+.DS_Store
+desktop.ini
