@@ -256,13 +256,8 @@ window.XMAS = window.XMAS || {};
     for (let i = 0; i < pineCount; i++) {
       const a = (i / pineCount) * Math.PI * 2 + U.range(rng, -0.08, 0.08);
       const ring = i % 3;
-      const r =
-        ring === 0
-          ? U.range(rng, 15.5, 19.8)
-          : ring === 1
-            ? U.range(rng, 21, 28.5)
-            : U.range(rng, 29.8, 38.4);
-      const s = (ring === 0 ? U.range(rng, 0.9, 1.7) : U.range(rng, 1.2, 2.6)) * 1.1;
+      const r = ring === 0 ? U.range(rng, 12.5, 16) : ring === 1 ? U.range(rng, 17, 23) : U.range(rng, 24, 31);
+      const s = ring === 0 ? U.range(rng, 0.9, 1.7) : U.range(rng, 1.2, 2.6);
       dummy.position.set(Math.sin(a) * r, U.range(rng, 0, 0.4), Math.cos(a) * r);
       dummy.rotation.y = rng() * Math.PI;
       dummy.scale.set(s * U.range(rng, 0.8, 1.2), s, s * U.range(rng, 0.8, 1.2));
@@ -276,7 +271,7 @@ window.XMAS = window.XMAS || {};
     const bokeh = makePoints(46, ({ pos, size, phase, color, alpha, count }) => {
       for (let i = 0; i < count; i++) {
         const a = rng() * Math.PI * 2;
-        const r = U.range(rng, 9.3, 21.5);
+        const r = U.range(rng, 7.5, 19);
         pos[i * 3] = Math.sin(a) * r;
         pos[i * 3 + 1] = U.range(rng, 0.5, 3.4);
         pos[i * 3 + 2] = Math.cos(a) * r;

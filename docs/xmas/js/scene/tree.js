@@ -6,10 +6,6 @@ window.XMAS = window.XMAS || {};
 
   const TREE_H = 3.45;
   const BASE_R = 1.15;
-  /* 树整体抬高，露出树根；装饰组在 ornaments.js 同步抬同一高度 */
-  const TREE_LIFT = 0.14;
-  /* 星体基准缩放：0.90 比 1.0 更收，但仍保留优势 */
-  const STAR_SCALE = 0.9;
 
   function radiusAt(h) {
     const t = U.clamp(h / TREE_H, 0, 1);
@@ -107,21 +103,20 @@ window.XMAS = window.XMAS || {};
   function buildTree(scene, renderer, env) {
     const group = new THREE.Group();
     group.name = 'tree';
-    group.position.y = TREE_LIFT;
     scene.add(group);
     const rng = U.rng(1225);
 
-    /* ---- 光照：月亮方向的冷光投影 + 前右暖补光（不投影） ---- */
-    const key = new THREE.DirectionalLight(0xc9d9ff, 1.9);
-    key.position.set(-5.0, 4.2, -12.5);
+    /* ---- 光照 ---- */
+    const key = new THREE.DirectionalLight(0xffcf9a, 2.35);
+    key.position.set(4.2, 7.5, 5.6);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.near = 1;
     key.shadow.camera.far = 26;
-    key.shadow.camera.left = -7;
-    key.shadow.camera.right = 8;
+    key.shadow.camera.left = -6;
+    key.shadow.camera.right = 6;
     key.shadow.camera.top = 8;
-    key.shadow.camera.bottom = -4.5;
+    key.shadow.camera.bottom = -3;
     key.shadow.bias = -0.0012;
     key.shadow.normalBias = 0.02;
     scene.add(key);
@@ -130,12 +125,7 @@ window.XMAS = window.XMAS || {};
     rim.position.set(-6, 4.2, -5.5);
     scene.add(rim);
 
-    /* 前右暖补光：补回树正面的暖色，不参与阴影 */
-    const fill = new THREE.DirectionalLight(0xffcf9a, 0.85);
-    fill.position.set(4.2, 7.5, 5.6);
-    scene.add(fill);
-
-    const hemi = new THREE.HemisphereLight(0x5b7fb0, 0x1b2a3d, 0.72);
+    const hemi = new THREE.HemisphereLight(0x5b7fb0, 0x1b2a3d, 0.6);
     scene.add(hemi);
 
     const under = new THREE.PointLight(0xffb066, 1.5, 5.5, 2);
@@ -150,27 +140,6 @@ window.XMAS = window.XMAS || {};
     trunk.position.y = 0.34;
     trunk.castShadow = true;
     group.add(trunk);
-
-    /* ---- 树根：从雪面探出的几段根脊 ---- */
-    const rootMat = new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.95 });
-    const rootUp = new THREE.Vector3(0, 1, 0);
-    const rootDir = new THREE.Vector3();
-    const rootQ = new THREE.Quaternion();
-    const rootRng = U.rng(7001);
-    for (let i = 0; i < 5; i++) {
-      const a = 0.42 + (i * Math.PI * 2) / 5;
-      const len = U.range(rootRng, 0.5, 0.62);
-      const root = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.062, len, 6), rootMat);
-      const dx = Math.sin(a);
-      const dz = Math.cos(a);
-      root.position.set(dx * (0.16 + len / 2), 0.15 - 0.03 * (i % 2), dz * (0.16 + len / 2));
-      rootDir.set(dx, -0.1, dz).normalize();
-      rootQ.setFromUnitVectors(rootUp, rootDir);
-      root.quaternion.copy(rootQ);
-      root.castShadow = true;
-      root.receiveShadow = true;
-      group.add(root);
-    }
 
     const profile = [];
     for (let i = 0; i <= 26; i++) {
@@ -508,7 +477,6 @@ window.XMAS = window.XMAS || {};
       pickables,
       radiusAt,
       height: TREE_H,
-      lift: TREE_LIFT,
       get cleared() {
         return state.cleared || 0;
       },
@@ -524,13 +492,13 @@ window.XMAS = window.XMAS || {};
         rays.material.opacity = 0.22 + 0.28 * breath;
         rays2.material.opacity = 0.1 + 0.16 * (1 - breath);
         const pulse = 1 + 0.07 * breath;
-        glowCore.scale.setScalar(1.05 * pulse * STAR_SCALE);
-        glowWarm.scale.setScalar(2.15 * (0.95 + 0.1 * breath) * STAR_SCALE);
-        rays.scale.setScalar(2.85 * (0.97 + 0.08 * breath) * STAR_SCALE);
+        glowCore.scale.setScalar(1.05 * pulse);
+        glowWarm.scale.setScalar(2.15 * (0.95 + 0.1 * breath));
+        rays.scale.setScalar(2.85 * (0.97 + 0.08 * breath));
         rays.material.rotation += dt * 0.03;
         rays2.material.rotation -= dt * 0.05;
         starLight.intensity = 0.92 + 0.32 * breath;
-        starMesh.scale.setScalar(state.starScale * STAR_SCALE * (0.98 + 0.02 * k));
+        starMesh.scale.setScalar(state.starScale * (0.98 + 0.02 * k));
         bulbMat.uniforms.uTime.value = t;
         bulbMat.uniforms.uReveal.value = state.reveal;
         under.intensity = 1.3 + 0.35 * Math.sin(t * 0.9);
@@ -545,7 +513,7 @@ window.XMAS = window.XMAS || {};
       },
       setStarScale(s) {
         state.starScale = s;
-        starMesh.scale.setScalar(s * STAR_SCALE);
+        starMesh.scale.setScalar(s);
       },
       /* 相框周围让出空间：角度/高度窗口内的松针缩小并向内收，
          边缘用 smoothstep 做软过渡，避免出现一圈生硬的洞 */

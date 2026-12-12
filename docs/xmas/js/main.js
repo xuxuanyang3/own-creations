@@ -15,7 +15,6 @@
   let env = null;
   let tree = null;
   let orn = null;
-  let meteors = null;
   let rig = null;
   let raycaster = null;
   const ndc = new THREE.Vector2();
@@ -149,7 +148,6 @@
     env = window.XMAS.Environment.build(app.scene, app.renderer);
     tree = window.XMAS.Tree.build(app.scene, app.renderer, env);
     orn = window.XMAS.Ornaments.build(app.scene, app.renderer, tree);
-    meteors = window.XMAS.Meteors ? window.XMAS.Meteors.build(app.scene, { disabled: SHOT }) : null;
     rig = new window.XMAS.CameraRig(app.camera, app.canvas);
     rig.snapTo(-0.36, 1.6, 10.7);
     rig.tapCallback = onTap;
@@ -171,7 +169,6 @@
       env.update(t, dt);
       tree.update(t, dt, app.camera);
       orn.update(t, dt);
-      if (meteors) meteors.update(dt, app.camera);
       updateIntro(dt);
       if (!window.__xmasReady) {
         window.__xmasReady = true;
@@ -206,7 +203,6 @@
       env,
       tree,
       orn,
-      meteors,
       rig,
       slides,
       overlay,

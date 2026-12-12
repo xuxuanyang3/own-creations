@@ -28,7 +28,6 @@ window.XMAS = window.XMAS || {};
   function buildOrnaments(scene, renderer, tree) {
     const group = new THREE.Group();
     group.name = 'ornaments';
-    group.position.y = tree.lift || 0;
     scene.add(group);
     const rng = U.rng(4812);
 

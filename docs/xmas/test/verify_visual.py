@@ -36,37 +36,14 @@ JS = r"""
   out.tipAbove = tp.y > cp.y;
   out.tipDx = Math.abs(tp.x - cp.x) < 0.02;
 
-  // 3) 永远正对镜头：组四元数与相机一致（先手动同步一帧，避免无头 rAF 节流导致读到旧值）
+  // 3) 永远正对镜头：组四元数与相机一致（先手动同步一帧，避免无头 rAF 节流读到旧值）
   s.update(performance.now() / 1000, 0.016, X.app.camera);
   out.billboardDeg = +(s.starGroup.quaternion.angleTo(X.app.camera.quaternion) * 180 / Math.PI).toFixed(2);
 
-  // 4) 树抬高 + 根脊 + 星星缩放
-  out.treeLift = +s.group.position.y.toFixed(3);
-  const og = X.app.scene.getObjectByName('ornaments');
-  out.ornLift = og ? +og.position.y.toFixed(3) : null;
-  out.rootCount = 0;
-  s.group.children.forEach((o) => {
-    if (o.isMesh && o.geometry && o.geometry.type === 'CylinderGeometry' &&
-        o.material.color && o.material.color.getHex() === 0x3a2a20) out.rootCount++;
-  });
-  out.starScale = +s.starMesh.scale.x.toFixed(3);
-
-  // 5) 相框外移 + 局部稀疏
+  // 3.5) 相框外移 + 局部稀疏
   const f = X.orn.frames && X.orn.frames[0];
   out.frameGap = f ? +(Math.hypot(f.pivot.position.x, f.pivot.position.z) - s.radiusAt(f.cfg.h)).toFixed(2) : null;
   out.tuftsThinned = s.cleared;
-
-  // 6) 远景松林离镜头更远（避免裁切穿帮）
-  let pines = null;
-  X.app.scene.traverse((o) => { if (o.isInstancedMesh && o.count === 42) pines = o; });
-  if (pines) {
-    const m = new THREE.Matrix4();
-    const p = new THREE.Vector3();
-    let min = 1e9;
-    for (let i = 0; i < pines.count; i++) { pines.getMatrixAt(i, m); p.setFromMatrixPosition(m); min = Math.min(min, Math.hypot(p.x, p.z)); }
-    out.pineMinR = +min.toFixed(1);
-  }
-  out.meteorShotDisabled = X.meteors ? X.meteors.enabled === false : null;
 
   // 4) 柔和光源
   out.light = { color: '#' + s.starLight.color.getHexString(), intensity: +s.starLight.intensity.toFixed(2), distance: s.starLight.distance };
