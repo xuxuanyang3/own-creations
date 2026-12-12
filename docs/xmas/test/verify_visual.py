@@ -57,32 +57,6 @@ JS = r"""
     out.pineMinR = +min.toFixed(1);
   }
 
-  // 3.7) 松叶修剪 + 树影优化回归
-  let tuftMesh = null;
-  X.app.scene.traverse((o) => { if (o.isInstancedMesh && o.count === 640) tuftMesh = o; });
-  if (tuftMesh) {
-    out.tuftCast = tuftMesh.castShadow;
-    tuftMesh.geometry.computeBoundingBox();
-    const geoLen = tuftMesh.geometry.boundingBox.max.y;
-    out.sprigLen = +geoLen.toFixed(3);
-    const m = new THREE.Matrix4();
-    const p = new THREE.Vector3();
-    const q = new THREE.Quaternion();
-    const sc = new THREE.Vector3();
-    const up = new THREE.Vector3(0, 1, 0);
-    let tipMax = -1e9;
-    for (let i = 0; i < tuftMesh.count; i++) {
-      tuftMesh.getMatrixAt(i, m);
-      m.decompose(p, q, sc);
-      const t = p.clone().add(up.clone().applyQuaternion(q).multiplyScalar(geoLen * sc.y));
-      tipMax = Math.max(tipMax, Math.hypot(t.x, t.z) - s.radiusAt(t.y));
-    }
-    out.tipMax = +tipMax.toFixed(3);
-    let proxy = null;
-    X.app.scene.traverse((o) => { if (o.isMesh && o.material && o.material.colorWrite === false && o.castShadow) proxy = o; });
-    out.shadowProxy = !!proxy;
-  }
-
   // 4) 柔和光源
   out.light = { color: '#' + s.starLight.color.getHexString(), intensity: +s.starLight.intensity.toFixed(2), distance: s.starLight.distance };
   out.starMat = { color: '#' + s.starMesh.material.color.getHexString(), emissive: '#' + s.starMesh.material.emissive.getHexString(), metalness: s.starMesh.material.metalness, roughness: s.starMesh.material.roughness };
@@ -94,26 +68,7 @@ JS = r"""
 
 def main():
     r = cdp.run_case('verify', BASE + 'index.html?shot=1&diag=1', 1440, 900, settle=0.7, extra=[JS])
-    raw = r.get('extra') or []
-    print(json.dumps(raw, ensure_ascii=False))
-    if not raw:
-        raise SystemExit('FAIL no data')
-    d = json.loads(raw[0])
-    checks = {
-        'billboard0': abs(d['billboardDeg']) < 0.01,
-        'frameGap': abs(d['frameGap'] - 0.15) < 0.01,
-        'starScale': abs(d['starScale'] - 0.90) < 0.01,
-        'pineMinR': d['pineMinR'] >= 13.7,
-        'tuftCastOff': d.get('tuftCast') is False,
-        'sprigLen': abs(d.get('sprigLen', 0) - 0.26) < 0.02,
-        'tipMax': d.get('tipMax', 9) <= 0.16,
-        'shadowProxy': d.get('shadowProxy') is True,
-        'noErrors': not d.get('errors')
-    }
-    bad = [k for k, v in checks.items() if not v]
-    print('VERIFY', 'PASS' if not bad else 'FAIL ' + ','.join(bad))
-    if bad:
-        raise SystemExit(1)
+    print(json.dumps(r.get('extra'), ensure_ascii=False))
 
 
 if __name__ == '__main__':

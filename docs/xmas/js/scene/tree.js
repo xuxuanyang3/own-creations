@@ -16,8 +16,8 @@ window.XMAS = window.XMAS || {};
 
   /* 三片交叉面片，作为一簇松针 */
   function sprigGeometry() {
-    const w = 0.42;
-    const h = 0.26;
+    const w = 0.46;
+    const h = 0.3;
     const pos = [];
     const nor = [];
     const uv = [];
@@ -109,26 +109,25 @@ window.XMAS = window.XMAS || {};
     const rng = U.rng(1225);
 
     /* ---- 光照 ---- */
-    const key = new THREE.DirectionalLight(0xffcf9a, 2.15);
+    const key = new THREE.DirectionalLight(0xffcf9a, 2.35);
     key.position.set(4.2, 7.5, 5.6);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     key.shadow.camera.near = 1;
     key.shadow.camera.far = 26;
-    key.shadow.camera.left = -5;
-    key.shadow.camera.right = 5;
-    key.shadow.camera.top = 7;
-    key.shadow.camera.bottom = -2.5;
-    key.shadow.bias = -0.0006;
-    key.shadow.normalBias = 0.03;
-    key.shadow.radius = 2.5;
+    key.shadow.camera.left = -6;
+    key.shadow.camera.right = 6;
+    key.shadow.camera.top = 8;
+    key.shadow.camera.bottom = -3;
+    key.shadow.bias = -0.0012;
+    key.shadow.normalBias = 0.02;
     scene.add(key);
 
     const rim = new THREE.DirectionalLight(0x8fb7e8, 1.35);
     rim.position.set(-6, 4.2, -5.5);
     scene.add(rim);
 
-    const hemi = new THREE.HemisphereLight(0x5b7fb0, 0x1b2a3d, 0.7);
+    const hemi = new THREE.HemisphereLight(0x5b7fb0, 0x1b2a3d, 0.6);
     scene.add(hemi);
 
     const under = new THREE.PointLight(0xffb066, 1.5, 5.5, 2);
@@ -158,42 +157,9 @@ window.XMAS = window.XMAS || {};
         flatShading: false
       })
     );
-    core.castShadow = false;
+    core.castShadow = true;
     core.receiveShadow = true;
     group.add(core);
-
-    /* 影子壳体：平滑锥面参与投影，让树影轮廓干净、不碎裂（自身不渲染） */
-    const shadowProfile = [];
-    for (let i = 0; i <= 20; i++) {
-      const h = 0.22 + (i / 20) * (TREE_H - 0.5);
-      shadowProfile.push(new THREE.Vector2(radiusAt(h) * 0.985, h));
-    }
-    const shadowProxy = new THREE.Mesh(
-      new THREE.LatheGeometry(shadowProfile, 40),
-      new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })
-    );
-    shadowProxy.castShadow = true;
-    group.add(shadowProxy);
-
-    /* 接地柔影：与土丘同形的球冠贴片，顶部深、边缘透明，坐实树根不浮空 */
-    const aoCanvas = document.createElement('canvas');
-    aoCanvas.width = 4;
-    aoCanvas.height = 64;
-    const actx = aoCanvas.getContext('2d');
-    const aog = actx.createLinearGradient(0, 0, 0, 64);
-    aog.addColorStop(0, 'rgba(7,12,19,0.55)');
-    aog.addColorStop(0.55, 'rgba(7,12,19,0.26)');
-    aog.addColorStop(1, 'rgba(7,12,19,0)');
-    actx.fillStyle = aog;
-    actx.fillRect(0, 0, 4, 64);
-    const aoTex = new THREE.CanvasTexture(aoCanvas);
-    const ao = new THREE.Mesh(
-      new THREE.SphereGeometry(1.47, 32, 10, 0, Math.PI * 2, 0, Math.PI * 0.5),
-      new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false })
-    );
-    ao.scale.set(1, 0.222, 1);
-    ao.position.y = -0.018;
-    group.add(ao);
 
     /* ---- 松针簇 ---- */
     const needleTex = U.needleTexture(renderer);
@@ -207,7 +173,7 @@ window.XMAS = window.XMAS || {};
     });
     const TUFT_COUNT = 640;
     const tufts = new THREE.InstancedMesh(sprigGeometry(), tuftMat, TUFT_COUNT);
-    tufts.castShadow = false;   /* 松针逐簇投影会碎，改用下方影子壳体 */
+    tufts.castShadow = true;
     tufts.receiveShadow = true;
     const dummy = new THREE.Object3D();
     const up = new THREE.Vector3(0, 1, 0);
@@ -217,19 +183,16 @@ window.XMAS = window.XMAS || {};
     for (let i = 0; i < TUFT_COUNT; i++) {
       const t = Math.pow(rng(), 1.22);
       const h = 0.16 + t * (TREE_H - 0.28);
-      const a = i * 2.399963 + U.range(rng, -0.10, 0.10);
-      const s = U.range(rng, 0.70, 1.14) * (1.0 - t * 0.16);
-      const sy = s * U.range(rng, 0.92, 1.06);
-      /* 修剪：按簇长回算落点，让针尖贴住锥面略内收，轮廓不再“炸毛” */
-      const reach = 0.26 * sy;
-      const r = Math.max(radiusAt(h) * 0.42, radiusAt(h) * 0.91 - reach * U.range(rng, 1.0, 1.15));
-      const y = h + U.range(rng, -0.03, 0.03);
+      const r = radiusAt(h) * U.range(rng, 0.66, 1.0);
+      const a = i * 2.399963 + U.range(rng, -0.22, 0.22);
+      const y = h + U.range(rng, -0.05, 0.05);
       dummy.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
-      dir.set(Math.sin(a), -U.range(rng, 0.32, 0.72), Math.cos(a)).normalize();
+      dir.set(Math.sin(a), -U.range(rng, 0.25, 0.7), Math.cos(a)).normalize();
       q.setFromUnitVectors(up, dir);
       dummy.quaternion.copy(q);
       dummy.rotateY(rng() * Math.PI * 2);
-      dummy.scale.set(s, sy, s);
+      const s = U.range(rng, 0.72, 1.32) * (1.15 - t * 0.28);
+      dummy.scale.set(s, s * U.range(rng, 0.9, 1.2), s);
       dummy.updateMatrix();
       tufts.setMatrixAt(i, dummy.matrix);
       const shade = U.range(rng, 0.55, 1.0);
