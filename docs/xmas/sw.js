@@ -12,7 +12,7 @@
    缓存键统一去 query：页面引用的是 style.css?v=20261214，预缓存清单不带 query，
    若按完整 URL 匹配会永远 miss。canon() 把 search 清空，任意 ?v= 都命中同一条目。
  */
-const CACHE = 'xmas-v9';
+const CACHE = 'xmas-v10';
 const BASE = new URL('./', self.location);
 const BASE_PATH = BASE.pathname;                    /* /own-creations/xmas/ */
 
