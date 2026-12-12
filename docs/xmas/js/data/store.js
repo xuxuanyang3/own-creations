@@ -160,7 +160,10 @@ window.XMAS = window.XMAS || {};
         state.lsBytes = 0;
         for (let i = 0; i < localStorage.length; i++) {
           const key = localStorage.key(i);
-          if (key && key.indexOf(LS_PREFIX) === 0) state.lsBytes += key.length * 2;
+          if (!key || key.indexOf(LS_PREFIX) !== 0) continue;
+          const raw = localStorage.getItem(key) || '';
+          // key + value 的 UTF-16 字节数；只算 key 会让 LS_LIMIT 严重失真
+          state.lsBytes += (key.length + raw.length) * 2;
         }
       } catch (e) {
         state.mode = 'memory';
@@ -242,8 +245,15 @@ window.XMAS = window.XMAS || {};
       return this.set('prefs', data);
     },
     // 只改写说明文字：不重写 dataUrl，避免为了改一行字整张图重新编码落盘
+    // caption.<id> 是标题的唯一权威来源；photo:<id> 里的 caption 字段只作旧版兼容
     async patchCaption(slotId, text) {
       return this.set('caption.' + slotId, text);
+    },
+    async getCaption(slotId) {
+      return this.get('caption.' + slotId);
+    },
+    async removeCaption(slotId) {
+      return this.del('caption.' + slotId);
     }
   };
 

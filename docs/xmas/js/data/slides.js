@@ -26,13 +26,25 @@ window.XMAS = window.XMAS || {};
       this._urlCache = {};
       for (let i = 0; i < XMAS.Photos.SLOTS.length; i++) {
         const meta = XMAS.Photos.SLOTS[i];
-        const saved = await store.getPhoto(meta.id);
+        // 两次读取并行，避免启动路径上多出 9 次串行 IO
+        const [saved, storedCap] = await Promise.all([
+          store.getPhoto(meta.id),
+          store.getCaption(meta.id)
+        ]);
+        // 标题以 caption.<id> 为权威来源（patchCaption 写的就是它）。
+        // 缺失时才回退到旧版写在 photo 记录里的值，并补种一次，之后都走独立键。
+        const legacy = saved && saved.caption ? String(saved.caption) : '';
+        let cap = storedCap;
+        if (cap === undefined || cap === null) {
+          cap = legacy;
+          if (legacy) await store.patchCaption(meta.id, legacy);
+        }
         const slot = {
           index: i,
           id: meta.id,
           defaultCaption: meta.caption,
           dataUrl: saved && saved.dataUrl ? saved.dataUrl : null,
-          caption: saved && saved.caption ? saved.caption : '',
+          caption: String(cap || ''),
           texture: null,
           updatedAt: saved && saved.updatedAt ? saved.updatedAt : 0
         };
@@ -130,6 +142,7 @@ window.XMAS = window.XMAS || {};
       this._replaceTexture(i, null, oldWasCustom);
       this._urlCache[i] = null;
       await this.store.removePhoto(s.id);
+      await this.store.removeCaption(s.id);
       if (this.ornaments && s.texture) this.ornaments.setTexture(i, s.texture);
       this._emit('photo', i);
     },
@@ -202,25 +215,35 @@ window.XMAS = window.XMAS || {};
     },
 
     async batchImport(files) {
-      const imgs = Array.from(files).filter((f) => /^image\//.test(f.type)).slice(0, 9);
+      const all = Array.from(files).filter((f) => /^image\//.test(f.type));
+      const imgs = all.slice(0, this.slots.length);
       if (!imgs.length) throw new Error('没有可用的图片');
-      // 先填空白位，再从头覆盖
+      // 先填空白位，剩余按 01~09 顺序覆盖已有照片（覆盖列表排除刚填的位，避免重复命中）
       const empty = [];
       for (let i = 0; i < this.slots.length; i++) if (!this.slots[i].dataUrl) empty.push(i);
-      const order = empty.length ? empty : this.slots.map((s) => s.index);
-      let done = 0;
-      for (let k = 0; k < imgs.length && k < order.length; k++) {
+      const rest = this.slots.map((s) => s.index).filter((i) => empty.indexOf(i) === -1);
+      const order = empty.concat(rest);
+      let filled = 0;
+      let replaced = 0;
+      let failed = 0;
+      for (let k = 0; k < imgs.length; k++) {
+        const idx = order[k];
+        const wasCustom = !!this.slots[idx].dataUrl;
         try {
-          await this.setPhoto(order[k], imgs[k]);
-          done++;
-        } catch (e) {}
+          await this.setPhoto(idx, imgs[k]);
+          if (wasCustom) replaced++;
+          else filled++;
+        } catch (e) {
+          failed++;
+        }
       }
-      return done;
+      return { filled, replaced, failed, dropped: all.length - imgs.length };
     },
 
     async clearAll() {
       for (const s of this.slots) {
         await this.store.removePhoto(s.id);
+        await this.store.removeCaption(s.id);
         s.dataUrl = null;
         s.caption = '';
         s.texture = this._defaultTexture(s.index);

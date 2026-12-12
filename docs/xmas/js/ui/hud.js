@@ -230,8 +230,13 @@ window.XMAS = window.XMAS || {};
     async _batch(files) {
       if (!files || !files.length) return;
       try {
-        const n = await this.ctx.slides.batchImport(files);
-        this.toast(n ? `已放入 ${n} 张照片` : '没有可用的图片');
+        const r = await this.ctx.slides.batchImport(files);
+        const parts = [];
+        if (r.filled) parts.push('填入 ' + r.filled + ' 张');
+        if (r.replaced) parts.push('覆盖 ' + r.replaced + ' 张');
+        if (r.failed) parts.push('失败 ' + r.failed + ' 张');
+        if (r.dropped) parts.push('超出 ' + r.dropped + ' 张未使用');
+        this.toast(parts.length ? '已导入：' + parts.join('，') : '没有可用的图片');
         if (XMAS.Overlay.open) XMAS.Overlay._fill(XMAS.Overlay.current);
       } catch (e) {
         this.toast(e.message || '导入失败');
