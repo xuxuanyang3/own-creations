@@ -109,25 +109,31 @@ window.XMAS = window.XMAS || {};
     const rng = U.rng(1225);
 
     /* ---- 光照 ---- */
-    const key = new THREE.DirectionalLight(0xffcf9a, 2.35);
+    const key = new THREE.DirectionalLight(0xffcf9a, 2.3);
     key.position.set(4.2, 7.5, 5.6);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.near = 1;
-    key.shadow.camera.far = 26;
-    key.shadow.camera.left = -6;
-    key.shadow.camera.right = 6;
-    key.shadow.camera.top = 8;
-    key.shadow.camera.bottom = -3;
-    key.shadow.bias = -0.0012;
-    key.shadow.normalBias = 0.02;
     scene.add(key);
 
-    const rim = new THREE.DirectionalLight(0x8fb7e8, 1.35);
+    /* 月光：与画面上月亮同方位（后左上方），树影因此落在远离月亮的右前方 */
+    const moonLight = new THREE.DirectionalLight(0xa9c4f0, 1.15);
+    const moonDir = new THREE.Vector3(-13.5, 15.5, -34).normalize();
+    moonLight.position.copy(moonDir.multiplyScalar(20));
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.set(2048, 2048);
+    moonLight.shadow.camera.near = 2;
+    moonLight.shadow.camera.far = 50;
+    moonLight.shadow.camera.left = -10;
+    moonLight.shadow.camera.right = 10;
+    moonLight.shadow.camera.top = 12;
+    moonLight.shadow.camera.bottom = -12;
+    moonLight.shadow.bias = -0.0008;
+    moonLight.shadow.normalBias = 0.03;
+    scene.add(moonLight);
+
+    const rim = new THREE.DirectionalLight(0x8fb7e8, 1.1);
     rim.position.set(-6, 4.2, -5.5);
     scene.add(rim);
 
-    const hemi = new THREE.HemisphereLight(0x5b7fb0, 0x1b2a3d, 0.6);
+    const hemi = new THREE.HemisphereLight(0x5b7fb0, 0x1b2a3d, 0.62);
     scene.add(hemi);
 
     const under = new THREE.PointLight(0xffb066, 1.5, 5.5, 2);
