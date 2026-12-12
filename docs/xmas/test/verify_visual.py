@@ -45,6 +45,18 @@ JS = r"""
   out.frameGap = f ? +(Math.hypot(f.pivot.position.x, f.pivot.position.z) - s.radiusAt(f.cfg.h)).toFixed(2) : null;
   out.tuftsThinned = s.cleared;
 
+  // 3.6) 星星 0.90 + 远景松林后移 10%
+  out.starScale = +s.starMesh.scale.x.toFixed(3);
+  let pines = null;
+  X.app.scene.traverse((o) => { if (o.isInstancedMesh && o.count === 42) pines = o; });
+  if (pines) {
+    const m = new THREE.Matrix4();
+    const p = new THREE.Vector3();
+    let min = 1e9;
+    for (let i = 0; i < pines.count; i++) { pines.getMatrixAt(i, m); p.setFromMatrixPosition(m); min = Math.min(min, Math.hypot(p.x, p.z)); }
+    out.pineMinR = +min.toFixed(1);
+  }
+
   // 4) 柔和光源
   out.light = { color: '#' + s.starLight.color.getHexString(), intensity: +s.starLight.intensity.toFixed(2), distance: s.starLight.distance };
   out.starMat = { color: '#' + s.starMesh.material.color.getHexString(), emissive: '#' + s.starMesh.material.emissive.getHexString(), metalness: s.starMesh.material.metalness, roughness: s.starMesh.material.roughness };

@@ -6,6 +6,8 @@ window.XMAS = window.XMAS || {};
 
   const TREE_H = 3.45;
   const BASE_R = 1.15;
+  /* 星体基准缩放 0.90；光晕/光芒同比收一档，保持“亮而不糊” */
+  const STAR_SCALE = 0.9;
 
   function radiusAt(h) {
     const t = U.clamp(h / TREE_H, 0, 1);
@@ -492,13 +494,13 @@ window.XMAS = window.XMAS || {};
         rays.material.opacity = 0.22 + 0.28 * breath;
         rays2.material.opacity = 0.1 + 0.16 * (1 - breath);
         const pulse = 1 + 0.07 * breath;
-        glowCore.scale.setScalar(1.05 * pulse);
-        glowWarm.scale.setScalar(2.15 * (0.95 + 0.1 * breath));
-        rays.scale.setScalar(2.85 * (0.97 + 0.08 * breath));
+        glowCore.scale.setScalar(1.05 * pulse * STAR_SCALE);
+        glowWarm.scale.setScalar(2.15 * (0.95 + 0.1 * breath) * STAR_SCALE);
+        rays.scale.setScalar(2.85 * (0.97 + 0.08 * breath) * STAR_SCALE);
         rays.material.rotation += dt * 0.03;
         rays2.material.rotation -= dt * 0.05;
         starLight.intensity = 0.92 + 0.32 * breath;
-        starMesh.scale.setScalar(state.starScale * (0.98 + 0.02 * k));
+        starMesh.scale.setScalar(state.starScale * STAR_SCALE * (0.98 + 0.02 * k));
         bulbMat.uniforms.uTime.value = t;
         bulbMat.uniforms.uReveal.value = state.reveal;
         under.intensity = 1.3 + 0.35 * Math.sin(t * 0.9);
@@ -513,7 +515,7 @@ window.XMAS = window.XMAS || {};
       },
       setStarScale(s) {
         state.starScale = s;
-        starMesh.scale.setScalar(s);
+        starMesh.scale.setScalar(s * STAR_SCALE);
       },
       /* 相框周围让出空间：角度/高度窗口内的松针缩小并向内收，
          边缘用 smoothstep 做软过渡，避免出现一圈生硬的洞 */
