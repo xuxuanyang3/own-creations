@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cdp  # noqa: E402
 
-STATIC = 'file:///E:/deepseek%20workspace/2/static.html'
+STATIC = cdp.BASE.replace('index.html', 'static.html')
 
 JS_STATIC = """
 (async () => {
@@ -64,7 +64,7 @@ def main():
     ok1 = (d1.get('afterPhoto') == ['photo'] and d1.get('afterStar') == ['photo', 'star']
            and d1.get('clearErr') is None and d1.get('count') == 9 and d1.get('custom') == 0)
 
-    r2 = cdp.run_case('p0open', 'file:///E:/deepseek%20workspace/2/index.html?open=abc&shot=1&diag=1',
+    r2 = cdp.run_case('p0open', cdp.BASE + '?open=abc&shot=1&diag=1',
                       1440, 900, settle=0.6, extra=[JS_OPEN])
     e2 = (r2.get('extra') or [None])[0]
     print('case2 raw:', e2)
@@ -74,4 +74,5 @@ def main():
     print('RESULT', 'PASS' if (ok1 and ok2) else 'CHECK', 'case1', ok1, 'case2', ok2)
 
 
-main()
+if __name__ == '__main__':
+    main()

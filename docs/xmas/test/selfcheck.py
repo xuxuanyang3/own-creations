@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cdp  # noqa: E402
 
-BASE = 'file:///E:/deepseek%20workspace/2/'
+BASE = cdp.BASE.rsplit('/', 1)[0] + '/'
 
 JS_3D = r"""
 (async () => {
@@ -145,4 +145,5 @@ def main():
     print('SELFCHECK', 'PASS' if (ok3 and okm and oks) else 'FAIL', '| 3d', ok3, 'mobile', okm, 'static', oks)
 
 
-main()
+if __name__ == '__main__':
+    main()

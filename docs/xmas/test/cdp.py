@@ -3,6 +3,7 @@
 import base64
 import json
 import os
+import pathlib
 import socket
 import struct
 import subprocess
@@ -13,9 +14,9 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pngstats import stats  # noqa: E402
 
-ROOT = r'E:\deepseek workspace\2'
-EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
-BASE = 'file:///E:/deepseek%20workspace/2/index.html'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EDGE = os.environ.get('EDGE_BIN') or r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+BASE = pathlib.Path(ROOT, 'index.html').as_uri()
 OUT = os.path.join(ROOT, 'test', 'out')
 os.makedirs(OUT, exist_ok=True)
 

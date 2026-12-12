@@ -19,7 +19,7 @@ VIEWS = [
     ('07-star', 0.05, 0.95, 7.4),
 ]
 
-URL = 'file:///E:/deepseek%20workspace/2/docs/xmas/index.html?shot=1&diag=1'
+URL = cdp.BASE + '?shot=1&diag=1'
 
 
 def one(cdpmod, name, th, ph, r):

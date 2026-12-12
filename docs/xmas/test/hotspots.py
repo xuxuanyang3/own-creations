@@ -68,7 +68,7 @@ JS = """(function(){
 
 
 def main():
-    url = 'file:///E:/deepseek%20workspace/2/index.html?shot=1&diag=1'
+    url = cdp.BASE + '?shot=1&diag=1'
     extras = [JS % dict(th=th, ph=ph, r=r) for _, th, ph, r in VIEWS]
     res = cdp.run_case('hotspots', url, 1280, 800, mobile=False, settle=0.5,
                        extra=extras, portoff=7)

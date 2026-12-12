@@ -78,7 +78,7 @@ def capture(cdp, name, th, ph, r, outdir='preview'):
     t0 = time.time()
     res = cdp.run_case(
         'shot' + name,
-        'file:///E:/deepseek%20workspace/2/index.html?pose=0,1.55,9',
+        cdp.BASE + '?pose=0,1.55,9',
         1280,
         800,
         mobile=False,

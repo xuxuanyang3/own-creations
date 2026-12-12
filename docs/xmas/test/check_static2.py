@@ -6,7 +6,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cdp  # noqa: E402
 
-URL = 'file:///E:/deepseek%20workspace/2/static.html'
+URL = cdp.BASE.replace('index.html', 'static.html')
 
 JS = """
 (async () => {
@@ -65,4 +65,5 @@ def main():
     print('RESULT', 'PASS' if ok else 'CHECK')
 
 
-main()
+if __name__ == '__main__':
+    main()
