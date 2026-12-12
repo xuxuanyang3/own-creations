@@ -88,7 +88,7 @@
     </div>
 
     <div id="hint" class="hint">
-      <span>拖动旋转</span><i></i><span>滚轮缩放</span><i></i><span>点击装饰</span>
+      <span>← →</span><i></i><span>切换视角</span><i></i><span>点击挂饰</span>
     </div>
 
     <!-- 照片卡 -->
@@ -130,6 +130,7 @@
         <p id="greetSig" class="greet-sig" contenteditable="true" spellcheck="false" role="textbox" aria-label="落款"></p>
         <p id="greetSaveHint" class="save-hint">已保存到本机</p>
         <button id="greetClose" class="primary-btn small">收好这句话</button>
+        <button id="greetLook" class="link-btn greet-look">看树梢那颗星的照片 →</button>
         <p class="greet-tip">标题、正文、落款都可以直接改写</p>
       </article>
     </div>
@@ -156,7 +157,7 @@
           <section class="sheet-section">
             <h3>怎么玩</h3>
             <ul>
-              <li>拖动旋转，滚轮或双指缩放，镜头会自动回正。</li>
+              <li>按 <kbd>←</kbd> <kbd>→</kbd> 切换七个机位，也可以点底部的视角条。</li>
               <li>点击树上的照片吊牌或树顶的星，打开一张照片。</li>
               <li>照片卡里可以直接改标题、换照片，也可以恢复默认。</li>
               <li>键盘 <kbd>←</kbd> <kbd>→</kbd> 切换照片，<kbd>Esc</kbd> 关闭；<kbd>M</kbd> 音乐，<kbd>G</kbd> 祝福，<kbd>H</kbd> 帮助。</li>
@@ -172,7 +173,7 @@
           </section>
           <footer class="sheet-foot">
             <button id="btnReset" class="danger-btn">清空本机数据</button>
-            <span class="credit">Three.js r159 · 手写场景与合成器</span>
+            <span class="credit">静态机位 · 与 3D 版共用同一份照片数据</span>
           </footer>
         </div>
       </section>

@@ -38,6 +38,7 @@ window.XMAS = window.XMAS || {};
         greetBody: $('greetBody'),
         greetSig: $('greetSig'),
         greetClose: $('greetClose'),
+        greetLook: $('greetLook'),
         greetSave: $('greetSaveHint')
       };
 
@@ -101,6 +102,14 @@ window.XMAS = window.XMAS || {};
       // 问候卡
       this.el.greetBackdrop.addEventListener('click', () => this.closeGreeting());
       this.el.greetClose.addEventListener('click', () => this.closeGreeting());
+      if (this.el.greetLook) {
+        /* 第 9 张照片（树梢那颗星）的主界面入口：从问候卡反向跳过去，
+           否则只能在照片卡里连翻 8 次才能看到它 */
+        this.el.greetLook.addEventListener('click', () => {
+          this.closeGreeting();
+          setTimeout(() => this.openPhoto(this.slides.count() - 1), 340);
+        });
+      }
       ['title', 'body', 'sig'].forEach((k) => {
         const node = this.el['greet' + k[0].toUpperCase() + k.slice(1)];
         node.addEventListener('focus', () => (this._lastFocus = node));

@@ -786,6 +786,20 @@ img {
   color: rgba(70, 55, 32, 0.45);
 }
 
+/* 祝福卡里跳去「树梢那颗星」照片的入口：纸质卡片是浅色底，需要另一套配色 */
+.greet-look {
+  align-self: center;
+  margin: 14px 0 0;
+  padding: 3px 0;
+  color: rgba(112, 82, 40, 0.85);
+  border-bottom: 1px solid rgba(150, 116, 62, 0.4);
+}
+
+.greet-look:hover {
+  color: rgba(80, 56, 24, 0.95);
+  border-color: rgba(120, 88, 40, 0.65);
+}
+
 .save-hint {
   margin: 0 0 14px;
   font-size: 11px;

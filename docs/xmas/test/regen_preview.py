@@ -19,7 +19,7 @@ VIEWS = [
     ('07-star', 0.05, 0.95, 7.4),
 ]
 
-URL = 'file:///E:/deepseek%20workspace/2/index.html?shot=1&diag=1'
+URL = 'file:///E:/deepseek%20workspace/2/docs/xmas/index.html?shot=1&diag=1'
 
 
 def one(cdpmod, name, th, ph, r):
@@ -42,8 +42,18 @@ def one(cdpmod, name, th, ph, r):
         raw = zlib.decompress(comp)
     except zlib.error:
         raw = zlib.decompress(comp, -15)
-    shots.write_png(os.path.join('preview', name + '.png'), w, h, raw)
-    print('[%s] %dx%d bytes=%d %.1fs pts=%s' % (name, w, h, len(raw), time.time() - t0, obj.get('pts')))
+    # 先落 PNG 再转 WebP：shots.write_png 输出的 raw 带行首 filter 字节，不能直接喂 PIL
+    png = os.path.join('preview', name + '.png')
+    shots.write_png(png, w, h, raw)
+    try:
+        from PIL import Image
+        webp = os.path.join('preview', name + '.webp')
+        Image.open(png).convert('RGB').save(webp, 'WEBP', quality=82, method=6)
+        os.remove(png)
+        print('[%s] %dx%d webp=%.1fKB %.1fs pts=%s'
+              % (name, w, h, os.path.getsize(webp) / 1024, time.time() - t0, obj.get('pts')))
+    except Exception as exc:
+        print('[%s] %dx%d 保留 PNG（PIL 不可用：%s）' % (name, w, h, exc))
     return obj.get('pts')
 
 

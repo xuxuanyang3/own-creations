@@ -11,13 +11,13 @@
 
   /* 七张预设机位图，顺序与预览一致 */
   const VIEWS = [
-    { file: 'preview/01-hero.png', name: '正面' },
-    { file: 'preview/02-side.png', name: '侧面' },
-    { file: 'preview/03-low.png', name: '仰看' },
-    { file: 'preview/04-back.png', name: '背面' },
-    { file: 'preview/05-crown.png', name: '树顶' },
-    { file: 'preview/06-wide.png', name: '全景' },
-    { file: 'preview/07-star.png', name: '星星' }
+    { file: 'preview/01-hero.webp', name: '正面' },
+    { file: 'preview/02-side.webp', name: '侧面' },
+    { file: 'preview/03-low.webp', name: '仰看' },
+    { file: 'preview/04-back.webp', name: '背面' },
+    { file: 'preview/05-crown.webp', name: '树顶' },
+    { file: 'preview/06-wide.webp', name: '全景' },
+    { file: 'preview/07-star.webp', name: '星星' }
   ];
 
   /* 7 个视角 × 9 个热区（8 张照片 + 星星）：[x%, y%, visible]。
@@ -168,7 +168,7 @@
     const ox = shot.offsetLeft + (W - dw) / 2;
     const oy = shot.offsetTop + (H - dh) / 2;
     const list = wrap.querySelectorAll('.hotspot');
-    const pts = HOTSPOTS[VIEWS[viewer.idx].file.split('/').pop().replace('.png', '')] || HOTSPOTS['01-hero'];
+    const pts = HOTSPOTS[VIEWS[viewer.idx].file.split('/').pop().replace('.webp', '')] || HOTSPOTS['01-hero'];
     for (let i = 0; i < list.length; i++) {
       const b = list[i];
       const slot = Number(b.dataset.slot);
