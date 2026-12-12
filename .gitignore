@@ -5,6 +5,7 @@
 *.log
 **/test/*.err
 **/test/edge.err
+**/test/out/
 
 # 系统文件
 Thumbs.db

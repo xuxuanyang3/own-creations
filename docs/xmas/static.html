@@ -6,58 +6,10 @@
     <meta name="theme-color" content="#050b16" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Ctext%20x='16'%20y='25'%20font-size='26'%20text-anchor='middle'%3E%E2%98%85%3C/text%3E%3C/svg%3E" />
     <title>今晚，树会亮起来 · 圣诞树（静态版）</title>
-    <script>
-      /* 启动自检：出错时把原因直接显示在页面上，避免“打不开”时无从排查 */
-      (function () {
-        var shown = 0;
-        function report(msg) {
-          if (shown > 3) return;
-          shown += 1;
-          var d = document.getElementById('bootError');
-          if (!d) {
-            d = document.createElement('div');
-            d.id = 'bootError';
-            d.style.cssText =
-              'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#3a0d12;' +
-              'color:#ffdede;font:12px/1.6 "Segoe UI",-apple-system,sans-serif;padding:10px 14px;' +
-              'white-space:pre-wrap;max-height:46vh;overflow:auto;border-top:1px solid #7a2a33';
-            (document.body || document.documentElement).appendChild(d);
-            var t = document.createElement('div');
-            t.style.cssText = 'font-weight:600;margin-bottom:4px';
-            t.textContent = '页面启动失败（请把下面这段文字发给开发者）';
-            d.appendChild(t);
-          }
-          var line = document.createElement('div');
-          line.textContent = msg;
-          d.appendChild(line);
-        }
-        window.addEventListener(
-          'error',
-          function (e) {
-            if (e.target && e.target !== window && e.target.nodeType === 1) {
-              report('资源加载失败：' + (e.target.src || e.target.href || e.target.tagName));
-              return;
-            }
-            report('脚本错误：' + (e.message || '未知') + (e.filename ? ' @ ' + e.filename + ':' + e.lineno : ''));
-          },
-          true
-        );
-        window.addEventListener('unhandledrejection', function (e) {
-          report('Promise 异常：' + ((e.reason && (e.reason.message || e.reason)) || '未知'));
-        });
-        window.setTimeout(function () {
-          if (!window.XMAS) {
-            report(
-              '8 秒内脚本未初始化：可能是浏览器过旧、JavaScript 被禁用，或文件没有拷贝完整。UA：' +
-                navigator.userAgent
-            );
-          }
-        }, 8000);
-      })();
-    </script>
+    <script src="js/boot-guard.js?v=20261212"></script>
     <meta name="description" content="一棵深蓝雪夜里的圣诞树（静态版）：树梢会呼吸的星，挂满照片的装饰，可以切换视角，也可以换成你自己的照片。" />
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/static.css" />
+    <link rel="stylesheet" href="css/style.css?v=20261212" />
+    <link rel="stylesheet" href="css/static.css?v=20261212" />
     <script>
       /* 诊断收集（仅在 ?diag=1 时输出到 DOM，供无头验收读取） */
       window.__errors = [];
@@ -231,13 +183,23 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="js/util/math.js"></script>
-    <script src="js/data/photos.js"></script>
-    <script src="js/data/store.js"></script>
-    <script src="js/data/slides.js"></script>
-    <script src="js/audio/engine.js"></script>
-    <script src="js/ui/overlay.js"></script>
-    <script src="js/ui/hud.js"></script>
-    <script src="js/static.js"></script>
+    <script src="js/util/math.js?v=20261212"></script>
+    <script src="js/data/photos.js?v=20261212"></script>
+    <script src="js/data/store.js?v=20261212"></script>
+    <script src="js/data/slides.js?v=20261212"></script>
+    <script src="js/audio/engine.js?v=20261212"></script>
+    <script src="js/ui/overlay.js?v=20261212"></script>
+    <script src="js/ui/hud.js?v=20261212"></script>
+    <script src="js/static.js?v=20261212"></script>
+
+    <script>
+      /* 本应用独占的离线缓存。作用域 /own-creations/xmas/，与根 SW 的 /own-creations/ 互不接管；
+         老版本升级时靠它脱离根 SW 缓存里的旧脚本。file:// 下不注册。 */
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
+        });
+      }
+    </script>
   </body>
 </html>
