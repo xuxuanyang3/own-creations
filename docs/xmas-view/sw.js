@@ -12,7 +12,7 @@
    缓存键统一去 query：页面引用的是 style.css?v=20261214，预缓存清单不带 query，
    若按完整 URL 匹配会永远 miss。canon() 把 search 清空，任意 ?v= 都命中同一条目。
  */
-const CACHE = 'xmas-view-v2';
+const CACHE = 'xmas-view-v3';
 const BASE = new URL('./', self.location);
 const BASE_PATH = BASE.pathname;                    /* /own-creations/xmas/ */
 
@@ -29,7 +29,7 @@ const PRECACHE = [
   './js/ui/hud.js', './js/ui/overlay.js',
   './js/audio/engine.js',
   './js/main.js', './js/boot-guard.js'
-  ,'./assets/photos/01.jpg', './assets/photos/02.jpg', './assets/photos/03.jpg', './assets/photos/04.jpg', './assets/photos/05.jpg'
+  ,'./assets/photos/01.png', './assets/photos/02.png', './assets/photos/03.png', './assets/photos/04.png', './assets/photos/05.png'
 ];
 
 /* 统一缓存键：剥掉 ?v= 之类的查询串 */
