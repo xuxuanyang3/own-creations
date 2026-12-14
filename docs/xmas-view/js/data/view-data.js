@@ -19,6 +19,13 @@ window.XMAS.VIEW = {
     p8: '照片 8',
     p9: '照片 9'
   },
-  /* 尚未放真人照片：留空则用内置冬夜画面。之后替换为真实图片地址（同目录相对路径更稳） */
-  photos: {}
+  /* 真人照片：p1~p5 已放入，p6~p9 留空则显示内置冬夜画面。
+     换图：把 4:5 竖图放进 assets/photos/，改这里对应的路径即可。 */
+  photos: {
+    p1: 'assets/photos/01.jpg',
+    p2: 'assets/photos/02.jpg',
+    p3: 'assets/photos/03.jpg',
+    p4: 'assets/photos/04.jpg',
+    p5: 'assets/photos/05.jpg'
+  }
 };
