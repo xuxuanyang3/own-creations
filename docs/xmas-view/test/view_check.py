@@ -4,6 +4,7 @@ import json
 import sys
 import os
 import pathlib
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cdp
@@ -89,6 +90,30 @@ CASES = [
 ]
 
 
+def _ghost_click_check(ws):
+    """手机抬手时浏览器补发的 click 会落到刚出现的遮罩上：打开后 0.1s 内点一下必须不关闭，
+    0.8s 之后再点才关闭。"""
+    def ev(expr):
+        r = ws.call('Runtime.evaluate', {'expression': expr, 'returnByValue': True, 'awaitPromise': True})
+        return r.get('result', {}).get('value')
+
+    def tap(x, y):
+        for kind in ('mousePressed', 'mouseReleased'):
+            ws.call('Input.dispatchMouseEvent', {'type': kind, 'x': x, 'y': y, 'button': 'left', 'clickCount': 1})
+            time.sleep(0.03)
+
+    ev('XMAS.debug.openGreeting()')
+    time.sleep(0.1)
+    tap(195, 176)
+    time.sleep(0.4)
+    kept = ev('JSON.stringify([XMAS.Overlay.greetOpen, document.getElementById("greeting").hidden])')
+    time.sleep(0.5)
+    tap(195, 176)
+    time.sleep(0.4)
+    closed = ev('JSON.stringify([XMAS.Overlay.greetOpen, document.getElementById("greeting").hidden])')
+    return {'ghostKept': kept, 'ghostClosed': closed}
+
+
 def main():
     failures = []
     for name, url, w, h, mobile, settle, page_match, extra in CASES:
@@ -114,8 +139,8 @@ def main():
                 failures.append(name + ': store 非只读')
             if data['store']['ls'] != 0:
                 failures.append(name + ': 写入了 localStorage')
-            if data['customCount'] != 0:
-                failures.append(name + ': 出现自定义照片')
+            if data['customCount'] != 5:
+                failures.append(name + ': 预设照片数应为 5，实际 %s' % data['customCount'])
             if data['captions'] != ['照片 %d' % i for i in range(1, 10)]:
                 failures.append(name + ': 照片标题不符')
             if not data['meta']['replaceHidden'] or not data['meta']['resetHidden'] or data['meta']['editButtons']:
@@ -151,6 +176,17 @@ def main():
                 failures.append(name + ': 兜底页标题不符')
             if data['title'] != '爸，生日快乐':
                 failures.append(name + ': 兜底页标题不符')
+
+    ghost = cdp.run_case('view-ghost', cdp.BASE + '?shot=1&diag=1', 390, 844, mobile=True,
+                         settle=1.5, page_match='index.html', hook=_ghost_click_check)
+    print('\n== view-ghost', json.dumps({k: v for k, v in ghost.items()
+                                         if k in ('ghostKept', 'ghostClosed', 'hook_error')}, ensure_ascii=False))
+    if ghost.get('hook_error'):
+        failures.append('view-ghost: ' + ghost['hook_error'])
+    if ghost.get('ghostKept') != '[true,false]':
+        failures.append('view-ghost: 打开瞬间被误关 %s' % ghost.get('ghostKept'))
+    if ghost.get('ghostClosed') != '[false,true]':
+        failures.append('view-ghost: 遮罩点击不再关闭 %s' % ghost.get('ghostClosed'))
 
     print('\n=== summary ===')
     if failures:

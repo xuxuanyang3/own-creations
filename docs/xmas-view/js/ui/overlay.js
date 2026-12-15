@@ -14,6 +14,9 @@ window.XMAS = window.XMAS || {};
     _lastFocus: null,
     _captionDirty: false,
     _swipe: null,
+    /* 刚打开时吞掉紧随其后的合成 click：手机上抬手那一瞬浏览器补发的 click
+       会落在刚出现的遮罩上，表现为“打开立刻关闭” */
+    _swallowUntil: 0,
 
     init(slides) {
       this.slides = slides;
@@ -136,6 +139,20 @@ window.XMAS = window.XMAS || {};
       });
 
       document.addEventListener('keydown', (e) => this._onKey(e), true);
+      document.addEventListener(
+        'click',
+        (e) => {
+          if (performance.now() < this._swallowUntil) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        },
+        true
+      );
+    },
+
+    _guardGhostClick() {
+      this._swallowUntil = performance.now() + 450;
     },
 
     _onKey(e) {
@@ -196,6 +213,7 @@ window.XMAS = window.XMAS || {};
     async openPhoto(i) {
       if (this.open || this._opening) return;
       if (!(i >= 0 && i < this.slides.count())) return;
+      this._guardGhostClick();
       this._opening = true;
       this._lastFocus = document.activeElement;
       try {
@@ -318,6 +336,7 @@ window.XMAS = window.XMAS || {};
 
     async openGreeting() {
       if (this.greetOpen) return;
+      this._guardGhostClick();
       this.greetOpen = true;
       const g = await this.slides.getGreeting();
       this.el.greetTitle.textContent = g.title;
