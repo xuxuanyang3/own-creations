@@ -235,3 +235,18 @@ python test/selfcheck.py           # 交付前自检（3D 交互 + 移动端布�
 - **方位**：新增月光 `DirectionalLight(0xa9c4f0, 1.15)`，位置沿月亮方向（`(-13.5, 15.5, -34)` 归一化 ×20），仰角比画面月亮略高（23° vs 17°），让影子长度留在画面内；暖色主光保留但**不再投影**，rim 降到 1.1、半球光 0.62。
 - **效果**：树影从原来的“指向月亮（左后）”改为“远离月亮（右前）”，实测地面影子质心相对树基 `dx +413px、dy +68px`（右下），影子覆盖率 2.69%，投影范围放大到 ±10 / 12 / −12 避免截断。
 - **回归**：`verify_visual.py` 断言 `shadowLightDot=1`、`shadowCoverage>1%`、`shadowDx>50`、`shadowDy>20`；`selfcheck.py` PASS。缓存 `xmas-v11`，资源版本 `20261219`。
+
+## 附录 H：2026-12-20 相框照片空白修复（占位 / 预解码 / 失败回退 / 移动端压缩）
+
+现象：手机端偶发空框，且部分换过的照片长期空白。
+原因：自定义照片纹理经 `TextureLoader` 异步解码，纹理未就绪时相框已采样空纹理（纯黑/灰白）且无错误回退；个别 data URL 解码失败即永久空白。
+
+改动（`js/data/slides.js`）：
+
+1. **占位纹理**：`_placeholderCanvas()` 暖色暗调 200×250 底图，`setTexture` 之前相框就有画面。
+2. **预解码**：`new Image()` → `img.decode()` 成功后再替换纹理，保证像素已就绪。
+3. **三段式回退**：首次失败 600ms 后重试 → `fetch + createImageBitmap` 再解一次 → 仍失败则显示虚线相框 + × 的失败底图并 `console.warn`，不再空框。
+4. **移动端压缩**：`_lowMem()`（粗指针或 `qualityLevel 0`）时把 800×1000 压到 640×800 再上传，显存与解码压力减半。
+5. **释放保护**：旧纹理 `dispose` 前打 `userData.disposed`，迟到的加载回调不再写入已释放纹理。
+
+回归：`test/probe_photo_tex.py` PASS（立刻占位为 CANVAS、正常图 60ms 就绪且 800×1000、坏 URL 回退 200×250 失败底图、`_fit` 输出 640×800、占位像素非纯黑）；`cdp.py base/mobile` 无 JS 错误，画面统计不变（107 calls / 75k tris）。缓存 `xmas-v12`，资源版本 `20261220`。

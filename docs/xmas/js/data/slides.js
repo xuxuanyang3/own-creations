@@ -59,11 +59,131 @@ window.XMAS = window.XMAS || {};
       return !!(window.THREE && this.renderer);
     },
 
+    /* 占位底图：解码完成前相框里显示这块暖色暗调，不会出现空框 */
+    _placeholderCanvas() {
+      if (this._phCanvasC) return this._phCanvasC;
+      const W = 200, H = 250;
+      const c = U.canvas(W, H);
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, W * 0.4, H);
+      g.addColorStop(0, '#33303a');
+      g.addColorStop(0.5, '#2a2631');
+      g.addColorStop(1, '#1e1b24');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      const r = ctx.createRadialGradient(W / 2, H * 0.46, 8, W / 2, H * 0.46, W * 0.8);
+      r.addColorStop(0, 'rgba(255, 236, 205, 0.22)');
+      r.addColorStop(1, 'rgba(255, 236, 205, 0)');
+      ctx.fillStyle = r;
+      ctx.fillRect(0, 0, W, H);
+      this._phCanvasC = c;
+      return c;
+    },
+
+    /* 三段式解码全失败后的底图：虚线相框 + ×，提示「这张没载入」 */
+    _failedTexture() {
+      if (this._failedTex) return this._failedTex;
+      const W = 200, H = 250;
+      const c = U.canvas(W, H);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#221e27';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(240, 226, 200, 0.20)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([9, 9]);
+      ctx.strokeRect(14, 18, W - 28, H - 36);
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(240, 226, 200, 0.34)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.37, H * 0.4);
+      ctx.lineTo(W * 0.63, H * 0.6);
+      ctx.moveTo(W * 0.63, H * 0.4);
+      ctx.lineTo(W * 0.37, H * 0.6);
+      ctx.stroke();
+      this._failedTex = U.tagTexture(new THREE.Texture(c), this.renderer);
+      return this._failedTex;
+    },
+
     _makeTexture(url) {
       if (!this._hasGL()) return null;
-      const tex = new THREE.TextureLoader().load(url);
-      if (U && U.tagTexture) U.tagTexture(tex, this.renderer);
+      const tex = this._placeholderTexture();
+      tex.userData = { url, ready: false, failed: false, disposed: false };
+      this._loadPhoto(tex, url, 0);
       return tex;
+    },
+
+    _placeholderTexture() {
+      return U.tagTexture(new THREE.Texture(this._placeholderCanvas()), this.renderer);
+    },
+
+    /* <img> 解码 → 重试一次 → createImageBitmap → 失败占位图（任何路径都不留空框） */
+    _loadPhoto(tex, url, attempt) {
+      const done = (source) => {
+        if (!tex.userData || tex.userData.disposed) return;
+        tex.image = source;
+        tex.needsUpdate = true;
+        tex.userData.ready = true;
+        tex.userData.failed = false;
+      };
+      const fail = () => {
+        if (attempt === 0) {
+          setTimeout(() => this._loadPhoto(tex, url, 1), 600);
+        } else if (attempt === 1 && window.fetch && window.createImageBitmap) {
+          window.fetch(url)
+            .then((r) => r.blob())
+            .then((b) => (this._lowMem()
+              ? window.createImageBitmap(b, { resizeWidth: 640, resizeHeight: 800, resizeQuality: 'high' })
+              : window.createImageBitmap(b)))
+            .then(done)
+            .catch(() => this._markFailed(tex, url));
+        } else {
+          this._markFailed(tex, url);
+        }
+      };
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        const fit = () => done(this._fit(img));
+        if (img.decode) img.decode().then(fit, fit);
+        else fit();
+      };
+      img.onerror = fail;
+      img.src = url;
+    },
+
+    /* 移动端把 800×1000 的图压到 640×800 再上传，显存/解码压力减半 */
+    _fit(img) {
+      if (!this._lowMem()) return img;
+      const nw = img.naturalWidth || img.width;
+      const nh = img.naturalHeight || img.height;
+      if (!nw || !nh) return img;
+      if (nw <= 640 && nh <= 800) return img;
+      const s = Math.min(640 / nw, 800 / nh);
+      const c = U.canvas(Math.max(1, Math.round(nw * s)), Math.max(1, Math.round(nh * s)));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c;
+    },
+
+    _lowMem() {
+      if (this._lowMemCache !== undefined) return this._lowMemCache;
+      const A = window.XMAS.App;
+      const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      this._lowMemCache = (A && A.qualityLevel === 0) || coarse;
+      return this._lowMemCache;
+    },
+
+    _markFailed(tex, url) {
+      if (!tex.userData || tex.userData.disposed) return;
+      tex.image = this._failedTexture().image;
+      tex.needsUpdate = true;
+      tex.userData.failed = true;
+      this._warned = this._warned || {};
+      const key = String(url || '').slice(0, 32);
+      if (!this._warned[key]) {
+        this._warned[key] = true;
+        window.console.warn('[xmas] 照片解码失败（已回退占位图，可在卡片里重新换图）：' + key);
+      }
     },
 
     _defaultTexture(i) {
@@ -121,7 +241,10 @@ window.XMAS = window.XMAS || {};
     /* 换图统一走这里：只有"自定义图"的旧纹理才 dispose（默认图是共享缓存） */
     _replaceTexture(i, url, oldWasCustom) {
       const s = this.slots[i];
-      if (oldWasCustom && s.texture && s.texture.dispose) s.texture.dispose();
+      if (oldWasCustom && s.texture) {
+        if (s.texture.userData) s.texture.userData.disposed = true;
+        if (s.texture.dispose) s.texture.dispose();
+      }
       s.texture = url ? this._makeTexture(url) : this._defaultTexture(i);
       return s.texture;
     },
