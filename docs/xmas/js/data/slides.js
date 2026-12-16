@@ -133,7 +133,7 @@ window.XMAS = window.XMAS || {};
           window.fetch(url)
             .then((r) => r.blob())
             .then((b) => (this._lowMem()
-              ? window.createImageBitmap(b, { resizeWidth: 640, resizeHeight: 800, resizeQuality: 'high' })
+              ? window.createImageBitmap(b, { resizeWidth: 720, resizeHeight: 900, resizeQuality: 'high' })
               : window.createImageBitmap(b)))
             .then(done)
             .catch(() => this._markFailed(tex, url));
@@ -152,14 +152,14 @@ window.XMAS = window.XMAS || {};
       img.src = url;
     },
 
-    /* 移动端把 800×1000 的图压到 640×800 再上传，显存/解码压力减半 */
+    /* 移动端把 800×1000 的图压到 720×900 再上传（显存省 ~19%，清晰度仍够） */
     _fit(img) {
       if (!this._lowMem()) return img;
       const nw = img.naturalWidth || img.width;
       const nh = img.naturalHeight || img.height;
       if (!nw || !nh) return img;
-      if (nw <= 640 && nh <= 800) return img;
-      const s = Math.min(640 / nw, 800 / nh);
+      if (nw <= 720 && nh <= 900) return img;
+      const s = Math.min(720 / nw, 900 / nh);
       const c = U.canvas(Math.max(1, Math.round(nw * s)), Math.max(1, Math.round(nh * s)));
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       return c;

@@ -91,7 +91,7 @@ def main():
               and data.get('bImmediateKind') == 'CANVAS'
               and data.get('bFailed') and data.get('bKindAfter') == 'CANVAS'
               and data.get('bMapIsTex')
-              and data.get('cFitSize') == [640, 800]
+              and data.get('cFitSize') == [720, 900]
               and (data.get('dPlaceholderPixel') or [0])[0] > 20)
         print('VERDICT', 'PASS' if ok else 'FAIL')
     else:

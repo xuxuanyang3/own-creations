@@ -246,7 +246,7 @@ python test/selfcheck.py           # 交付前自检（3D 交互 + 移动端布�
 1. **占位纹理**：`_placeholderCanvas()` 暖色暗调 200×250 底图，`setTexture` 之前相框就有画面。
 2. **预解码**：`new Image()` → `img.decode()` 成功后再替换纹理，保证像素已就绪。
 3. **三段式回退**：首次失败 600ms 后重试 → `fetch + createImageBitmap` 再解一次 → 仍失败则显示虚线相框 + × 的失败底图并 `console.warn`，不再空框。
-4. **移动端压缩**：`_lowMem()`（粗指针或 `qualityLevel 0`）时把 800×1000 压到 640×800 再上传，显存与解码压力减半。
+4. **移动端压缩**：`_lowMem()`（粗指针或 `qualityLevel 0`）时把 800×1000 压到 720×900 再上传（显存约省 19%）。
 5. **释放保护**：旧纹理 `dispose` 前打 `userData.disposed`，迟到的加载回调不再写入已释放纹理。
 
-回归：`test/probe_photo_tex.py` PASS（立刻占位为 CANVAS、正常图 60ms 就绪且 800×1000、坏 URL 回退 200×250 失败底图、`_fit` 输出 640×800、占位像素非纯黑）；`cdp.py base/mobile` 无 JS 错误，画面统计不变（107 calls / 75k tris）。缓存 `xmas-v12`，资源版本 `20261220`。
+回归：`test/probe_photo_tex.py` PASS（立刻占位为 CANVAS、正常图 60ms 就绪且 800×1000、坏 URL 回退 200×250 失败底图、`_fit` 输出 720×900、占位像素非纯黑）；`cdp.py base/mobile` 无 JS 错误，画面统计不变（107 calls / 75k tris）。缓存 `xmas-v13`，资源版本 `20261221`。
