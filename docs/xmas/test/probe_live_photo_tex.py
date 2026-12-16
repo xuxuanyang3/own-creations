@@ -20,7 +20,7 @@ def main():
         ok = (data.get('ver') and data.get('aImmediate', {}).get('kind') == 'CANVAS'
               and data.get('aReady') and not data.get('aFailed')
               and data.get('bFailed') and data.get('bKindAfter') == 'CANVAS'
-              and data.get('cFitSize') == [640, 800])
+              and data.get('cFitSize') == [720, 900])
         print('VERDICT', 'PASS' if ok else 'FAIL')
     else:
         print('VERDICT FAIL', r.get('error'))
